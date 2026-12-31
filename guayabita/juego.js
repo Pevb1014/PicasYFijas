@@ -5,8 +5,9 @@
 //   6        toma una base del pozo
 //   2 a 5    puede apostar hasta todo el pozo y lanzar otra vez: si saca un número
 //            mayor, gana lo apostado; si es igual o menor, lo pone en el pozo
-// Si el pozo queda vacío, todos ponen otra base. El dinero es de mentira: `puntos`
-// es lo que tiene cada jugador.
+// Si el pozo queda vacío, todos ponen otra base. `puntos` es lo que tiene cada jugador
+// y `montos`, con lo que empezó: gana quien más haya ganado, no quien trajo más.
+// Al terminar, lo que quede en el pozo se reparte por igual, para que las cuentas cuadren.
 //
 // Termina al completar las vueltas o cuando alguien se queda con todo. Sin límite de
 // vueltas (0), también cuando todos quieren dejar de jugar; en línea no se espera a quien
@@ -19,12 +20,23 @@ const Juego = (() => {
   const TIEMPOS = { previa: 5000, lanzar: 25000, decidir: 30000, ausente: 5000, cierre: 3500 };
   const HISTORIA = 12;
 
-  const opcionesValidas = o => BASES.includes(o.base) && VUELTAS.includes(o.vueltas);
+  // De a 100, para que siempre alcance justo para las apuestas de cualquier base.
+  const MONTO = { min: 100, max: 10000000, paso: 100 };
+  const montoValido = x => Number.isInteger(x) && x >= MONTO.min && x <= MONTO.max && x % MONTO.paso === 0;
 
-  function crearMesa({ opciones, jugadores, modo, anterior }, ahora) {
+  // En `montos` va lo de cada uno, o null para empezar con 20 bases. En línea lo envía cada jugador.
+  const opcionesValidas = o => BASES.includes(o.base) && VUELTAS.includes(o.vueltas)
+    && (o.montos === undefined || (Array.isArray(o.montos) && o.montos.every(x => x === null || montoValido(x))));
+  const propioValido = x => Boolean(x) && montoValido(x.monto);
+  const masNuevo = () => false; // el monto no se cambia después de entrar
+
+  function crearMesa({ opciones, jugadores, modo, anterior, propios = [] }, ahora) {
+    const montos = Array.from({ length: jugadores }, (_, j) => (propioValido(propios[j]) ? propios[j].monto : opciones.montos?.[j]) || opciones.base * INICIAL);
     const inicio = anterior ? (anterior.inicio + 1) % jugadores : modo === 'linea' ? A.sortear(jugadores) : 0;
     const m = { fase: 'previa', limite: 0, modo, base: opciones.base, total: opciones.vueltas, vuelta: 1, inicio, turno: inicio, pozo: 0, dado: 0,
-      puntos: Array(jugadores).fill(opciones.base * INICIAL), ausentes: Array(jugadores).fill(false), quierenParar: Array(jugadores).fill(false),
+      montos, puntos: [...montos], repartido: 0,
+      saldo: anterior?.saldo || Array(jugadores).fill(0), partidas: anterior?.partidas || 0, // cuentas sumando las revanchas
+      ausentes: Array(jugadores).fill(false), quierenParar: Array(jugadores).fill(false),
       numero: anterior?.numero || 0, historia: [], ganadores: [], victorias: anterior?.victorias || Array(jugadores).fill(0) };
     ponerBases(m);
     if (modo === 'linea') m.limite = ahora + TIEMPOS.previa;
@@ -122,12 +134,32 @@ const Juego = (() => {
     m.ausentes[j] = false;
     return true;
   }
+  const neto = (m, j) => m.puntos[j] - (m.montos ? m.montos[j] : m.base * INICIAL);
+  function terminar(m) {
+    const netos = m.puntos.map((_, j) => neto(m, j)), mayor = Math.max(...netos), n = netos.length;
+    Object.assign(m, { fase: 'fin', limite: 0, ganadores: netos.flatMap((x, j) => x === mayor ? [j] : []), repartido: m.pozo });
+    if (m.ganadores.length === 1) m.victorias[m.ganadores[0]]++;
+    // Si no da exacto, los pesos que sobran van de a uno.
+    m.puntos.forEach((_, j) => { m.puntos[j] += Math.floor(m.pozo / n) + (j < m.pozo % n ? 1 : 0); });
+    m.pozo = 0;
+    m.saldo = m.puntos.map((_, j) => (m.saldo?.[j] || 0) + neto(m, j));
+    m.partidas = (m.partidas || 0) + 1;
+  }
+  // Quién le paga a quién para quedar a mano: [{ de, a, monto }], con pocos pagos.
+  function pagos(saldo) {
+    const resto = [...saldo], lista = [];
+    for (;;) {
+      const de = resto.indexOf(Math.min(...resto)), a = resto.indexOf(Math.max(...resto)), monto = Math.min(-resto[de], resto[a]);
+      if (!(monto > 0)) return lista;
+      resto[de] += monto;
+      resto[a] -= monto;
+      lista.push({ de, a, monto });
+    }
+  }
   function latir(m, ahora, azar = Math.random) {
     if (!m.limite || ahora < m.limite) return false;
     if (m.fase === 'cierre') {
-      const mayor = Math.max(...m.puntos);
-      Object.assign(m, { fase: 'fin', limite: 0, ganadores: m.puntos.flatMap((x, j) => x === mayor ? [j] : []) });
-      if (m.ganadores.length === 1) m.victorias[m.ganadores[0]]++;
+      terminar(m);
     } else if (m.fase === 'previa') plazo(m, 'lanzar', ahora);
     else {
       // No jugó a tiempo: se lanza por esa persona, o pasa sin apostar.
@@ -158,6 +190,6 @@ const Juego = (() => {
     return m.dado === 2 ? apostar(Math.max(m.base, m.puntos[j] / 3)) : { t: 'pasar' };
   }
 
-  return { BASES, VUELTAS, INICIAL, TIEMPOS, ESPERA, opcionesValidas, crearMesa, paso, maximo, accion, latir, visible, jugarMaquina };
+  return { BASES, VUELTAS, INICIAL, MONTO, TIEMPOS, ESPERA, opcionesValidas, propioValido, masNuevo, neto, pagos, crearMesa, paso, maximo, accion, latir, visible, jugarMaquina };
 })();
 if (typeof module !== 'undefined') module.exports = Juego;

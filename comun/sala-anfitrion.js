@@ -8,21 +8,23 @@
 //
 // El juego aporta:
 //   opcionesValidas(o)
-//   crearMesa({ opciones, jugadores, modo, anterior }, ahora) → mesa con fase, limite y puntos[]
+//   crearMesa({ opciones, jugadores, modo, anterior, propios }, ahora) → mesa con fase, limite y puntos[]
 //   accion(mesa, j, a, ahora) → si cambió algo. Lo que llega puede ser cualquier cosa.
 //   latir(mesa, ahora) → si cambió algo por el paso del tiempo
 //   visible(mesa) → copia sin lo que todavía es secreto
-//   propioValido(x) (opcional): dato que cada jugador publica por su cuenta, como un dibujo
+//   propioValido(x) (opcional): dato que cada jugador publica por su cuenta, como un dibujo.
+//     El que se conoce antes de empezar llega a crearMesa en `propios`, por asiento
 //   masNuevo(a, b) (opcional): si el dato a debe reemplazar a b
 const SalaAnfitrion = (() => {
   const A = typeof Asientos !== 'undefined' ? Asientos : require('./asientos.js');
 
   return J => {
-    const nuevaMesa = (p, anterior) => J.crearMesa({ opciones: p.opciones, jugadores: p.jugadores, modo: p.modo, anterior }, Date.now());
+    const nuevaMesa = (p, anterior) => J.crearMesa({ opciones: p.opciones, jugadores: p.jugadores, modo: p.modo, anterior,
+      propios: Array.from({ length: p.jugadores }, (_, j) => (j === yo(p) ? p.propio : p.ajenos[j]) || null) }, Date.now());
 
-    function crear({ modo, nivel = '', jugadores, nombres = [], opciones, ...datos }) {
+    function crear({ modo, nivel = '', jugadores, nombres = [], opciones, propio = null, ...datos }) {
       const p = { modo, nivel, jugadores, nombres, victorias: [], opciones, mesa: null, version: 0, limite: 0,
-        acciones: [], contador: 0, propio: null, ajenos: {}, privado: null };
+        acciones: [], contador: 0, propio, ajenos: {}, privado: null };
       if (modo === 'linea') {
         p.sala = { ...A.crear({ jugadores, ...datos }), oido: {} };
         p.nombres = A.nombres(p.sala);
