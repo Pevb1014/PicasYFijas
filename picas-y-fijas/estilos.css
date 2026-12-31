@@ -1,16 +1,29 @@
 /* Propio de Picas y Fijas; lo común está en ../comun/estilos.css */
 .fila b.f{border:4px solid var(--fija)}.fila b.p{border:4px dashed var(--pica)}
-.cuaderno{display:grid;grid-template-columns:1fr 1fr;max-height:640px}
+#cuaderno{display:grid;max-height:640px;min-height:0}
+.dos{grid-template-columns:1fr 1fr}
 .pagina{display:flex;flex-direction:column;min-height:0;padding:14px 12px 10px}
 .pagina+.pagina{border-left:3px double var(--borde)}
-.pagina.activa h2{text-decoration:underline 3px var(--fija);text-underline-offset:5px}
 h2{font-size:16px;font-weight:900;line-height:1.2;margin:0;overflow-wrap:anywhere}
-.pagina p{margin:4px 0 6px;font:400 22px/1.2 "Patrick Hand",cursive;letter-spacing:.03em;color:var(--tinta)}
-ol{list-style:none;margin:0;padding:0;flex:1;overflow-y:auto;overscroll-behavior:contain}
-li.jugada{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;column-gap:8px;padding:3px 2px;border-bottom:1px solid var(--linea)}
-.jugada span{font:400 27px/1.15 "Patrick Hand",cursive;letter-spacing:.1em;color:var(--tinta)}
-.jugada em{font-style:normal;font-weight:900;font-size:15px;white-space:nowrap}
-.jugada.gana{background:light-dark(#ffe48a,#46549b)}
+.activa h2,.activa .quien{text-decoration:underline 3px var(--fija);text-underline-offset:5px}
+.buscado{margin:4px 0 6px;font:400 22px/1.2 "Patrick Hand",cursive;letter-spacing:.03em;color:var(--tinta)}
+.lista{flex:1;overflow-y:auto;overscroll-behavior:contain}
+.jugada{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;column-gap:8px;padding:3px 2px;border-bottom:1px solid var(--linea)}
+.numero{font:400 27px/1.15 "Patrick Hand",cursive;letter-spacing:.1em;color:var(--tinta)}
+.pista{font-weight:900;font-size:15px;white-space:nowrap}
+.gana{background:light-dark(#ffe48a,#46549b)}
+
+/* Tres jugadores: una fila por intento y una columna por número buscado */
+.tres{padding:10px 8px;overflow-y:auto;overscroll-behavior:contain;align-content:start}
+.tres table{width:100%;border-collapse:collapse;table-layout:fixed}
+.tres th{position:sticky;top:-10px;z-index:1;background:var(--papel);text-align:left;vertical-align:bottom;padding:8px 6px;border-bottom:3px double var(--borde);font-size:14px;line-height:1.2;overflow-wrap:anywhere}
+.tres th b{display:block;font:400 21px/1.2 "Patrick Hand",cursive;letter-spacing:.05em;color:var(--tinta)}
+.tres td{padding:3px 6px;border-bottom:1px solid var(--linea)}
+.tres td:not(:first-child),.tres th:not(:first-child){border-left:1px solid var(--linea);width:23%}
+.tres .numero{font-size:25px}
+.tres .autor{display:block;font-size:13px;line-height:1.1;font-weight:700;overflow-wrap:anywhere}
+.tres .mia{background:light-dark(#eef4ff,#2f3d85)}
+.tres td.gana{background:light-dark(#ffe48a,#46549b)}
 #casillas{justify-content:center}
 #casillas b.sigue{border-color:var(--fija)}
 #teclado{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
@@ -24,10 +37,10 @@ li.jugada{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:
 
 @media(max-width:700px){
   .sin-cuaderno#partida{grid-template:auto auto/minmax(0,1fr);align-content:start}
-  .cuaderno{max-height:none}
+  #cuaderno{max-height:none}
   #casillas b{width:48px;height:48px;font-size:34px}
   #teclado button{min-height:44px}
   .acciones .suave{padding-inline:6px}
   .acciones .grande{flex:1 0 30%;min-height:44px}
 }
-@media(max-height:560px) and (max-width:700px){#partida{height:auto}.cuaderno{height:220px}}
+@media(max-height:560px) and (max-width:700px){#partida{height:auto}#cuaderno{height:220px}}

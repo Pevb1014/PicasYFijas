@@ -21,21 +21,21 @@ test('cierra quien pone la última línea, y juega otra vez', () => {
 });
 
 test('rechaza líneas repetidas o inexistentes', () => {
-  const p = { fase: 'juego', n: 5, inicia: 0, jugadas: [], victorias: [0, 0] };
+  const p = { fase: 'juego', n: 5, inicia: 0, jugadores: 2, jugadas: [], victorias: [0, 0] };
   assert.ok(J.registrar(p, 3));
   for (const malo of [3, -1, 40, 1.5, '4', null]) assert.equal(J.registrar(p, malo), false);
   assert.ok(!J.jugadasValidas(5, [1, 1]) && !J.jugadasValidas(6, []) && J.jugadasValidas(7, [83, 0]));
 });
 
 function jugar(n, inicia, niveles) {
-  const p = { fase: 'juego', n, inicia, jugadas: [], victorias: [0, 0] };
+  const p = { fase: 'juego', n, inicia, jugadores: 2, jugadas: [], victorias: [0, 0] };
   while (p.fase === 'juego') {
     const { turno } = J.tablero(n, inicia, p.jugadas);
     assert.ok(J.registrar(p, J.jugarMaquina(n, p.jugadas, niveles[turno])));
   }
   const { puntos } = J.tablero(n, inicia, p.jugadas);
   assert.equal(puntos[0] + puntos[1], n * n);
-  return p.ganador;
+  return p.ganadores.length > 1 ? 'empate' : p.ganadores[0];
 }
 const victorias = (n, partidas, niveles) => {
   let g = 0;
@@ -52,4 +52,15 @@ for (const [n, partidas] of [[5, 40], [7, 40], [10, 12]]) test(`difícil supera 
   const v = victorias(n, partidas, ['dificil', 'normal']);
   console.log(`difícil contra normal ${n}×${n}:`, v);
   assert.ok(v > 0.6);
+});
+
+test('con 3 y 4 jugadores los turnos rotan y la partida termina', () => {
+  for (const jugadores of [3, 4]) {
+    assert.equal(J.tablero(5, jugadores - 1, [12], jugadores).turno, 0);
+    const p = { fase: 'juego', n: 5, inicia: 1, jugadores, jugadas: [], victorias: Array(jugadores).fill(0) };
+    while (p.fase === 'juego') assert.ok(J.registrar(p, J.jugarMaquina(5, p.jugadas, p.jugadas.length < 30 ? 'normal' : 'dificil', jugadores)));
+    const { puntos } = J.tablero(5, 1, p.jugadas, jugadores);
+    assert.equal(puntos.reduce((a, b) => a + b), 25);
+    assert.deepEqual(p.ganadores, puntos.flatMap((x, j) => x === Math.max(...puntos) ? [j] : []));
+  }
 });

@@ -1,26 +1,46 @@
 // Piezas de interfaz que comparten todos los juegos: formulario de inicio,
 // guardado de la partida, invitación y conexión de la sala.
-// Cada página debe tener los elementos con los id que se usan aquí.
+//
+// La página necesita un <form id="config"> con <div id="opciones"> y un botón
+// #empezar, y en la partida los elementos vacíos #invitacion y #conexion.
 const Menu = (() => {
   const $ = id => document.getElementById(id);
+  const NOMBRE = 'juegos-de-cuaderno/nombre';
 
-  const TEXTO_CONEXION = {
-    conectando: 'Conectando…',
-    esperando: 'Esperando a que entre tu oponente. Deja esta página abierta.',
-    buscando: 'Entrando a la sala…',
-    noexiste: 'No hay ninguna sala abierta con ese código. Quien la creó debe tener la página abierta. Si nadie la ha creado, vuelve al menú y elige "Crear sala". Sigo buscando…',
-    perdido: 'No recibo señal de tu oponente. Debe tener esta partida abierta en pantalla. Sigo intentando…',
-    sinservidor: 'No logro conectar. Revisa tu internet. Sigo intentando…',
-    llena: 'Esta sala ya tiene dos jugadores. Vuelve al menú y crea otra.',
-  };
+  const radios = (nombre, opciones, marcada) => `<div class="opciones">${opciones.map(([valor, texto]) =>
+    `<label><input type="radio" name="${nombre}" id="${nombre}-${valor}" value="${valor}"${valor === marcada ? ' checked' : ''}><span>${texto}</span></label>`).join('')}</div>`;
 
-  // La partida en línea se guarda por pestaña, para poder abrir dos en un mismo navegador.
+  function montar(maximo) {
+    const cantidades = [2, 3, 4].filter(n => n <= maximo);
+    $('opciones').innerHTML = `
+      <fieldset><legend>¿Cómo juegas?</legend>
+        ${radios('modo', [['linea', 'En línea'], ['maquina', 'Con la máquina'], ['local', 'Mismo equipo']], 'maquina')}</fieldset>
+      <fieldset id="en-linea" hidden><legend>Sala</legend>
+        ${radios('sala', [['crear', 'Crear sala'], ['unir', 'Tengo un código']], 'crear')}
+        <p class="nota" id="ayuda-linea" role="status"></p>
+        <input id="codigo" maxlength="10" placeholder="Código recibido" aria-label="Código de sala que recibiste" autocomplete="off" autocapitalize="characters" spellcheck="false"></fieldset>
+      <fieldset id="cantidad"><legend>Jugadores en total</legend>
+        ${radios('jugadores', cantidades.map(n => [n, n]), 2)}</fieldset>
+      <fieldset id="niveles"><legend>Nivel</legend>
+        ${radios('nivel', [['facil', 'Fácil'], ['normal', 'Normal'], ['dificil', 'Difícil']], 'normal')}</fieldset>
+      <fieldset><legend id="titulo-nombres"></legend><div id="nombres">
+        ${cantidades.concat(1).sort().map(n => `<input id="nombre-${n}" maxlength="12" aria-label="Nombre del jugador ${n}" autocomplete="off">`).join('')}</div></fieldset>`;
+    $('invitacion').innerHTML = `
+      <p>Código de sala: <strong id="codigo-sala"></strong></p>
+      <button id="copiar" class="grande">Copiar enlace</button>
+      <input id="enlace" readonly aria-label="Enlace de invitación">`;
+    try { $('nombre-1').value = localStorage.getItem(NOMBRE) || ''; } catch { /* sin nombre recordado */ }
+  }
+
+  const elegido = nombre => document.querySelector(`[name=${nombre}]:checked`).value;
+
+  // La partida en línea se guarda por pestaña, para poder abrir varias en un mismo navegador.
   function leer(clave, esSana) {
     for (const almacen of ['sessionStorage', 'localStorage']) {
       try {
         const p = JSON.parse(window[almacen].getItem(clave));
-        if (p && ['maquina', 'dos', 'linea'].includes(p.modo) && p.nombres.length === 2 && p.victorias.length === 2
-          && (p.modo !== 'linea' || p.sala) && esSana(p)) return p;
+        if (p && ['maquina', 'local', 'linea'].includes(p.modo) && Array.isArray(p.nombres) && Array.isArray(p.victorias)
+          && p.jugadores >= 2 && (p.modo !== 'linea' || p.sala.asientos) && esSana(p)) return p;
       } catch { /* no hay partida o está dañada */ }
     }
     return null;
@@ -34,14 +54,20 @@ const Menu = (() => {
   }
 
   function ajustarFormulario() {
-    const linea = $('modo-linea').checked, unir = $('sala-unir').checked;
-    $('niveles').hidden = !$('modo-maquina').checked;
-    $('nombres').hidden = !$('modo-dos').checked;
+    const modo = elegido('modo'), linea = modo === 'linea', unir = linea && $('sala-unir').checked;
+    const nombres = modo === 'local' ? Number(elegido('jugadores')) : 1;
     $('en-linea').hidden = !linea;
     $('codigo').hidden = !unir;
+    $('cantidad').hidden = unir; // lo decide quien crea la sala
+    $('niveles').hidden = modo !== 'maquina';
+    $('titulo-nombres').textContent = nombres > 1 ? 'Nombres' : 'Tu nombre';
+    [...$('nombres').children].forEach((e, i) => {
+      e.hidden = i >= nombres;
+      e.placeholder = nombres > 1 ? `Jugador ${i + 1}` : 'Opcional';
+    });
     $('empezar').textContent = !linea ? 'Nueva partida' : unir ? 'Unirme a la sala' : 'Crear sala';
     avisar(unir ? 'Escribe el código que te envió quien creó la sala.'
-      : 'Al crearla recibes un enlace y un código para enviarle a tu oponente.');
+      : 'Al crearla recibes un enlace y un código para enviarles a los demás.');
   }
   function avisar(texto, esError = false) {
     $('ayuda-linea').textContent = texto;
@@ -50,11 +76,13 @@ const Menu = (() => {
 
   // Devuelve lo elegido, o null si falta corregir algo.
   function leerFormulario() {
-    if (!$('modo-linea').checked) {
-      const modo = $('modo-dos').checked ? 'dos' : 'maquina';
-      return { modo, nivel: document.querySelector('[name=nivel]:checked').value,
-        nombres: modo === 'maquina' ? ['Tú', 'Máquina'] : [1, 2].map(n => $(`nombre-${n}`).value.trim() || `Jugador ${n}`) };
-    }
+    const modo = elegido('modo'), jugadores = Number(elegido('jugadores')), nombre = $('nombre-1').value.trim();
+    try { localStorage.setItem(NOMBRE, nombre); } catch { /* no se recuerda */ }
+    if (modo === 'local') return { modo, jugadores, nivel: '',
+      nombres: Array.from({ length: jugadores }, (_, i) => $(`nombre-${i + 1}`).value.trim() || `Jugador ${i + 1}`) };
+    if (modo === 'maquina') return { modo, jugadores, nivel: elegido('nivel'),
+      nombres: [nombre, ...Array.from({ length: jugadores - 1 }, (_, i) => jugadores === 2 ? 'Máquina' : `Máquina ${i + 1}`)] };
+
     const unir = $('sala-unir').checked, codigo = unir ? Codigos.limpiar($('codigo').value) : Codigos.nuevo();
     if (!Codigos.valido(codigo)) {
       avisar('Ese código no es válido. Los códigos los genera el juego y tienen 6 letras y números. Si no tienes uno, elige "Crear sala".', true);
@@ -66,8 +94,7 @@ const Menu = (() => {
       return null;
     }
     $('codigo').value = '';
-    return { modo: 'linea', codigo, anfitrion: !unir,
-      nombre: $('nombre-linea').value.trim() || (unir ? 'Invitado' : 'Anfitrión') };
+    return { modo, codigo, anfitrion: !unir, nombre, jugadores };
   }
 
   const base = () => location.href.split('#')[0];
@@ -75,7 +102,9 @@ const Menu = (() => {
   // alElegir(opciones) recibe lo que devuelve leerFormulario.
   // alEntrar(codigo) recibe el código del enlace de invitación, o ''.
   function iniciar({ alElegir, alEntrar }) {
-    $('config').onchange = $('codigo').oninput = ajustarFormulario;
+    // Un campo de texto avisa `change` justo al tocar el botón: reaccionar ahí lo movería bajo el dedo.
+    $('config').onchange = e => { if (e.target.type === 'radio') ajustarFormulario(); };
+    $('codigo').oninput = ajustarFormulario;
     $('config').onsubmit = e => {
       e.preventDefault();
       const opciones = leerFormulario();
@@ -102,41 +131,82 @@ const Menu = (() => {
     $('codigo').value = codigo;
   }
 
-  // Une la sala de la partida con la red. `ultimo` es el último estado del rival.
-  function crearEnlace({ juego, estado, esRival, alRecibir, pintar }) {
-    let conexion = null, situacion = '';
+  const enumerar = lista => lista.length < 2 ? lista.join('') : `${lista.slice(0, -1).join(', ')} y ${lista.at(-1)}`;
+
+  // Une la partida con la red. `Sala` es el protocolo del juego:
+  //   publico(p), presentar(p, mensaje) → si pertenece, avanzar(p, ultimos).
+  // ultimos[clave] es el último estado recibido de cada jugador.
+  // alCambiar() se llama cuando hay que guardar y volver a pintar.
+  function crearEnlace({ juego, partida, Sala, alCambiar, pintar }) {
+    let conexion = null, ultimos = {}, texto = '';
+
+    function situacion() {
+      const s = partida()?.sala;
+      if (!s || !conexion) return '';
+      const larga = conexion.esperaLarga();
+      if (s.llena) return 'Esta sala ya está completa. Vuelve al menú y crea otra.';
+      if (!conexion.hayServidor()) return larga ? 'No logro conectar. Revisa tu internet. Sigo intentando…' : 'Conectando…';
+      if (Asientos.yo(s) < 0) return larga
+        ? 'No hay ninguna sala abierta con ese código. Quien la creó debe tener la página abierta. Si nadie la ha creado, vuelve al menú y elige "Crear sala". Sigo buscando…'
+        : 'Entrando a la sala…';
+      if (!Asientos.completa(s)) {
+        const otros = Asientos.nombres(s).filter((_, i) => i !== Asientos.yo(s));
+        return `Hay ${s.asientos.length} de ${s.jugadores} jugadores${otros.length ? `: tú y ${enumerar(otros)}` : ''}. Deja esta página abierta mientras entran los demás.`;
+      }
+      const ausentes = conexion.ausentes().map(c => Asientos.nombres(s)[s.asientos.findIndex(a => a.clave === c)]);
+      return ausentes.length ? `No recibo señal de ${enumerar(ausentes)}. Debe tener esta partida abierta en pantalla. Sigo intentando…` : '';
+    }
+
+    function aplicar(cambio, propio) {
+      const p = partida(), antes = JSON.stringify(p);
+      const pertenece = cambio ? cambio(p) : true;
+      Sala.avanzar(p, ultimos);
+      if (!propio && JSON.stringify(p) === antes) return pertenece;
+      alCambiar();
+      if (conexion) conexion.enviar();
+      return pertenece;
+    }
+
     const enlace = {
-      ultimo: null,
-      conectar(sala) {
+      conectar() {
         enlace.desconectar();
-        conexion = Conexion.abrir({ juego, codigo: sala.codigo, anfitrion: sala.anfitrion, estado,
-          rival: () => sala.rival,
-          alCambiar: s => { situacion = s; pintar(); },
-          alMensaje: m => {
-            if (!esRival(m)) return false;
-            enlace.ultimo = m;
-            alRecibir();
-          } });
+        const s = partida().sala;
+        conexion = Conexion.abrir({ juego, codigo: s.codigo,
+          estado: () => Sala.publico(partida()),
+          otros: () => s.asientos.map(a => a.clave).filter(c => c !== s.clave),
+          alLatir: () => { if (situacion() !== texto) pintar(); },
+          alMensaje: m => aplicar(p => {
+            const pertenece = Sala.presentar(p, m);
+            if (pertenece) ultimos[m.clave] = m;
+            return pertenece;
+          }) });
       },
       desconectar() {
         if (conexion) conexion.cerrar();
-        conexion = null; situacion = ''; enlace.ultimo = null;
+        conexion = null; ultimos = {}; texto = '';
       },
-      enviar() { if (conexion) conexion.enviar(); },
+      // Tras un cambio hecho en este dispositivo.
+      sincronizar: () => aplicar(null, true),
       // Muestra la invitación y los avisos de conexión. Sin sala, los oculta.
-      pintar(sala) {
-        const invitar = Boolean(sala && sala.anfitrion && !sala.rival);
+      pintar() {
+        const s = partida()?.sala;
+        const invitar = Boolean(s && s.anfitrion && !Asientos.completa(s));
         $('invitacion').hidden = !invitar;
         if (invitar) {
-          $('codigo-sala').textContent = sala.codigo;
-          $('enlace').value = `${base()}#sala-${sala.codigo}`;
+          $('codigo-sala').textContent = s.codigo;
+          $('enlace').value = `${base()}#sala-${s.codigo}`;
         }
-        $('conexion').hidden = !sala || situacion === 'conectado';
-        $('conexion').textContent = TEXTO_CONEXION[situacion] || '';
+        texto = situacion();
+        $('conexion').hidden = !texto;
+        $('conexion').textContent = texto;
       },
     };
     return enlace;
   }
 
-  return { leer, guardar, iniciar, ajustarFormulario, proponerCodigo, crearEnlace };
+  // Nombre visible: el propio lleva "(tú)", y sin nombre es solo "Tú".
+  const nombreDe = (nombres, j, yo) => j !== yo ? nombres[j] || `Jugador ${j + 1}`
+    : nombres[j] && !/^Jugador \d$/.test(nombres[j]) ? `${nombres[j]} (tú)` : 'Tú';
+
+  return { montar, leer, guardar, iniciar, ajustarFormulario, proponerCodigo, crearEnlace, enumerar, nombreDe };
 })();

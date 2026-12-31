@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Picas y Fijas</title>
-<meta name="claude:search" content="Juego de Picas y Fijas: adivina el número secreto de cuatro dígitos diferentes de tu oponente antes de que descubra el tuyo. Se juega por turnos en línea con un enlace de invitación, contra la máquina o entre dos personas en el mismo dispositivo. Parece un cuaderno cuadriculado sobre un fondo amarillo. También se conoce como Toros y Vacas, Bulls and Cows o Mastermind numérico.">
+<meta name="claude:search" content="Juego de Picas y Fijas: adivina el número secreto de cuatro dígitos diferentes de tu oponente antes de que descubra el tuyo. Se juega por turnos entre dos o tres, en línea con un enlace de invitación, contra la máquina o en el mismo dispositivo. Parece un cuaderno cuadriculado sobre un fondo amarillo. También se conoce como Toros y Vacas, Bulls and Cows o Mastermind numérico.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;900&family=Patrick+Hand&display=swap">
 <link rel="stylesheet" href="../comun/estilos.css">
@@ -25,45 +25,11 @@
   <form id="config">
     <a class="volver" href="../">Todos los juegos</a>
     <h1>Picas y Fijas</h1>
-    <p>Descubre el número de cuatro dígitos diferentes de tu oponente antes de que descubra el tuyo.</p>
+    <p>Descubre el número de cuatro dígitos diferentes de cada rival antes de que descubran el tuyo.</p>
     <button type="button" id="continuar" class="grande" hidden>Continuar partida</button>
-    <fieldset>
-      <legend>¿Contra quién juegas?</legend>
-      <div class="opciones">
-        <label><input type="radio" name="modo" id="modo-linea" value="linea"><span>En línea</span></label>
-        <label><input type="radio" name="modo" id="modo-maquina" value="maquina" checked><span>La máquina</span></label>
-        <label><input type="radio" name="modo" id="modo-dos" value="dos"><span>Mismo equipo</span></label>
-      </div>
-    </fieldset>
-    <fieldset id="niveles">
-      <legend>Nivel</legend>
-      <div class="opciones">
-        <label><input type="radio" name="nivel" id="nivel-facil" value="facil"><span>Fácil</span></label>
-        <label><input type="radio" name="nivel" id="nivel-normal" value="normal" checked><span>Normal</span></label>
-        <label><input type="radio" name="nivel" id="nivel-dificil" value="dificil"><span>Difícil</span></label>
-      </div>
-    </fieldset>
-    <fieldset id="nombres" hidden>
-      <legend>Nombres</legend>
-      <div class="opciones">
-        <input id="nombre-1" maxlength="12" placeholder="Jugador 1" aria-label="Nombre del jugador 1" autocomplete="off">
-        <input id="nombre-2" maxlength="12" placeholder="Jugador 2" aria-label="Nombre del jugador 2" autocomplete="off">
-      </div>
-    </fieldset>
-    <fieldset id="en-linea" hidden>
-      <legend>Sala</legend>
-      <div class="opciones">
-        <label><input type="radio" name="sala" id="sala-crear" value="crear" checked><span>Crear sala</span></label>
-        <label><input type="radio" name="sala" id="sala-unir" value="unir"><span>Tengo un código</span></label>
-      </div>
-      <p class="nota" id="ayuda-linea" role="status"></p>
-      <div class="opciones">
-        <input id="nombre-linea" maxlength="12" placeholder="Tu nombre" aria-label="Tu nombre" autocomplete="off">
-        <input id="codigo" maxlength="10" placeholder="Código recibido" aria-label="Código de sala que recibiste" autocomplete="off" autocapitalize="characters" spellcheck="false">
-      </div>
-    </fieldset>
+    <div id="opciones"></div>
     <button class="grande" id="empezar">Nueva partida</button>
-    <p class="nota">Ambos juegan la misma cantidad de turnos. Si los dos aciertan en la misma ronda, es empate. El número puede empezar por 0.</p>
+    <p class="nota">Entre tres, cada número que dices se prueba contra los dos rivales a la vez, y todos ven las respuestas. Gana quien descubra a todos. Se juega la misma cantidad de turnos: si varios lo logran en la misma ronda, es empate. El número puede empezar por 0.</p>
   </form>
 </main>
 
@@ -72,16 +38,9 @@
     <button id="salir" class="suave">Menú</button>
     <span id="marcador"></span>
   </header>
-  <section class="hoja cuaderno" id="cuaderno" aria-label="Historial de intentos">
-    <div class="pagina"><h2 id="titulo-0"></h2><p id="secreto-0"></p><ol id="lista-0" tabindex="0"></ol></div>
-    <div class="pagina"><h2 id="titulo-1"></h2><p id="secreto-1"></p><ol id="lista-1" tabindex="0"></ol></div>
-  </section>
+  <section class="hoja" id="cuaderno" aria-label="Historial de intentos"></section>
   <section class="panel">
-    <div id="invitacion" hidden>
-      <p>Invita a tu oponente. Código de sala: <strong id="codigo-sala"></strong></p>
-      <button id="copiar" class="grande">Copiar enlace</button>
-      <input id="enlace" readonly aria-label="Enlace de invitación">
-    </div>
+    <div id="invitacion" hidden></div>
     <p id="conexion" role="status" hidden></p>
     <p id="estado" role="status"></p>
     <div id="entrada">
@@ -96,12 +55,13 @@
     </div>
     <div id="final" hidden>
       <button id="revancha" class="grande">Revancha</button>
-      <button id="otra" class="suave">Cambiar oponente</button>
+      <button id="otra" class="suave">Cambiar de partida</button>
     </div>
   </section>
 </main>
 
 <script src="../comun/codigos.js"></script>
+<script src="../comun/asientos.js"></script>
 <script src="../comun/conexion.js"></script>
 <script src="../comun/menu.js"></script>
 <script src="juego.js"></script>
