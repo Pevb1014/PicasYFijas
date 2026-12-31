@@ -6,6 +6,7 @@ const Agua = (() => {
   const RADIO = 21;    // medio ancho de un aro visto de lado
   const HUECO = 14;    // cuánto puede estar corrido el centro para entrar en el palito
   const GRUESO = 9;    // lo que ocupa cada aro encholado
+  const JUEGO = 8;     // cuánto se corre a los lados un aro encholado
   const PALITOS = [{ x: 90, punta: 225 }, { x: 150, punta: 190 }, { x: 210, punta: 225 }];
   const CHORROS = [45, 255];
   const PESO = 130, ARRASTRE = 2.5; // hundirse solo va a 52 por segundo
@@ -42,10 +43,13 @@ const Agua = (() => {
 
   function mover(t, a) {
     if (a.palito >= 0) {
-      const p = PALITOS[a.palito];
-      a.x += (p.x - a.x) * 0.2;
-      a.giro *= 0.85;
-      a.y = Math.min(FONDO - 5 - a.puesto * GRUESO, a.y + 1.8);
+      // Encholado: el chorro lo levanta, lo ladea y lo corre un poco, pero no lo saca.
+      const p = PALITOS[a.palito], [ux, uy] = corriente(t, p.x, a.y), signo = Math.sign(ux) || 1;
+      a.vy += (ARRASTRE * (uy - a.vy) + PESO) * PASO;
+      a.y += a.vy * PASO;
+      a.x += (p.x + Math.max(-JUEGO, Math.min(JUEGO, ux * 0.12)) - a.x) * 0.12;
+      const sacude = Math.min(1, Math.hypot(ux, uy) / 160);
+      a.giro += (sacude * (0.22 * signo + 0.16 * Math.sin(t.tiempo * 11 + a.fase)) - a.giro) * 0.15;
       return;
     }
     const [ux, uy] = corriente(t, a.x, a.y), antes = a.y;
@@ -75,6 +79,18 @@ const Agua = (() => {
     if (a.y < 14) { a.y = 14; a.vy = Math.abs(a.vy) * 0.3; }
     if (a.y > FONDO - 6) { a.y = FONDO - 6; a.vy = 0; a.vx *= 0.9; }
   }
+  // Los encholados de cada palito siguen en su orden, sin atravesarse ni llegar a la punta.
+  function apilar(t) {
+    PALITOS.forEach((p, i) => {
+      const pila = t.aros.filter(a => a.palito === i).sort((a, b) => a.puesto - b.puesto);
+      let piso = FONDO - 5;
+      pila.forEach((a, k) => {
+        if (a.y < p.punta + 14 + (pila.length - 1 - k) * GRUESO) a.vy = Math.max(a.vy, 30);
+        if (a.y > piso) { a.y = piso; a.vy = Math.min(a.vy, 0); }
+        piso = a.y - GRUESO;
+      });
+    });
+  }
   function separar(t) {
     const libres = t.aros.filter(a => a.palito < 0);
     libres.forEach((a, i) => libres.slice(i + 1).forEach(b => {
@@ -94,6 +110,7 @@ const Agua = (() => {
       t.tiempo += PASO;
       t.fuerza = t.fuerza.map(s => s * Math.exp(-2.4 * PASO));
       t.aros.forEach(a => mover(t, a));
+      apilar(t);
       separar(t);
       t.burbujas = t.burbujas.filter(b => {
         const [ux, uy] = corriente(t, b.x, b.y);

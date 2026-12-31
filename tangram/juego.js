@@ -8,6 +8,7 @@
 // En línea todos arman a la vez. En multijugador local se pasan el dispositivo y se
 // comparan los tiempos. Quien dirige comprueba cada solución con Geometria.completa.
 const Juego = (() => {
+  const A = typeof Asientos !== 'undefined' ? Asientos : require('../comun/asientos.js');
   const G = typeof Geometria !== 'undefined' ? Geometria : require('./geometria.js');
   const F = typeof Figuras !== 'undefined' ? Figuras : require('./figuras.js');
   const PREVIA = 3000, RESULTADO = 9000, CREAR = 5 * 60000, ULTIMOS = 90000, MULTA = 15000;
@@ -42,6 +43,7 @@ const Juego = (() => {
     const vacio = x => Array(jugadores).fill(x);
     const m = { fase: 'previa', limite: ahora + PREVIA, tipo: o.tipo, modo, serie: (anterior?.serie || 0) + 1,
       paso: anterior?.paso || 0, // cambia en cada figura y cada turno: descarta lo que llega tarde
+      inicio: anterior ? (anterior.inicio + 1) % jugadores : modo === 'linea' ? A.sortear(jugadores) : 0, // el primero que inventa
       ronda: 0, rondas: o.tipo === 'duelo' ? o.rondas : o.tipo === 'creativo' ? jugadores : 1,
       figura: -1, nombre: '', silueta: null, solucion: null, autor: -1, turno: -1, orden: [], desde: 0,
       tiempos: vacio(null), gano: vacio(0), puntos: vacio(0), ganadores: [], victorias: anterior?.victorias || vacio(0) };
@@ -67,13 +69,13 @@ const Juego = (() => {
   }
   const tiempoDe = m => ARMAR[m.figura < 0 ? 1 : F[m.figura].nivel];
   // Quiénes arman en esta ronda, en orden. En local empieza uno distinto cada vez.
-  const arman = m => m.puntos.map((_, i) => (i + m.ronda - 1 + (m.autor >= 0 ? 1 : 0)) % m.puntos.length).filter(j => j !== m.autor);
+  const arman = m => m.puntos.map((_, i) => (i + m.inicio + m.ronda - 1 + (m.autor >= 0 ? 1 : 0)) % m.puntos.length).filter(j => j !== m.autor);
 
   function siguiente(m, ahora) {
     m.ronda++;
     Object.assign(m, { tiempos: m.puntos.map(() => null), gano: m.puntos.map(() => 0), solucion: null, silueta: null, nombre: '', figura: -1, turno: -1 });
     if (m.tipo === 'creativo') {
-      m.autor = m.ronda - 1;
+      m.autor = (m.inicio + m.ronda - 1) % m.puntos.length;
       if (m.modo === 'local') return pasar(m, m.autor);
       return empezar(m, 'crear', ahora);
     }

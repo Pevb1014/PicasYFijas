@@ -7,8 +7,13 @@
 //            mayor, gana lo apostado; si es igual o menor, lo pone en el pozo
 // Si el pozo queda vacío, todos ponen otra base. El dinero es de mentira: `puntos`
 // es lo que tiene cada jugador.
+//
+// Termina al completar las vueltas o cuando alguien se queda con todo. Sin límite de
+// vueltas (0), también cuando todos quieren dejar de jugar; en línea no se espera a quien
+// dejó pasar su turno.
 const Juego = (() => {
-  const BASES = [100, 500, 1000], VUELTAS = [5, 10, 20], INICIAL = 20; // bases con las que empieza cada uno
+  const A = typeof Asientos !== 'undefined' ? Asientos : require('../comun/asientos.js');
+  const BASES = [100, 500, 1000], VUELTAS = [5, 10, 20, 0], INICIAL = 20; // bases con las que empieza cada uno
   // En milisegundos. Los de lanzar y decidir solo cuentan en línea; `ausente` es para
   // quien dejó pasar su turno anterior.
   const TIEMPOS = { previa: 5000, lanzar: 25000, decidir: 30000, ausente: 5000, cierre: 3500 };
@@ -17,9 +22,9 @@ const Juego = (() => {
   const opcionesValidas = o => BASES.includes(o.base) && VUELTAS.includes(o.vueltas);
 
   function crearMesa({ opciones, jugadores, modo, anterior }, ahora) {
-    const inicio = anterior ? (anterior.inicio + 1) % jugadores : 0;
+    const inicio = anterior ? (anterior.inicio + 1) % jugadores : modo === 'linea' ? A.sortear(jugadores) : 0;
     const m = { fase: 'previa', limite: 0, modo, base: opciones.base, total: opciones.vueltas, vuelta: 1, inicio, turno: inicio, pozo: 0, dado: 0,
-      puntos: Array(jugadores).fill(opciones.base * INICIAL), ausentes: Array(jugadores).fill(false),
+      puntos: Array(jugadores).fill(opciones.base * INICIAL), ausentes: Array(jugadores).fill(false), quierenParar: Array(jugadores).fill(false),
       numero: anterior?.numero || 0, historia: [], ganadores: [], victorias: anterior?.victorias || Array(jugadores).fill(0) };
     ponerBases(m);
     if (modo === 'linea') m.limite = ahora + TIEMPOS.previa;
@@ -50,14 +55,20 @@ const Juego = (() => {
     m.historia.push({ n: ++m.numero, j: m.turno, previo: 0, monto: 0, repuso: false, ...suceso });
     m.historia = m.historia.slice(-HISTORIA);
   }
+  function cerrar(m, ahora) {
+    m.fase = 'cierre'; // da tiempo de ver el último dado
+    m.limite = ahora + TIEMPOS.cierre;
+  }
+  // Contra la máquina y en un solo dispositivo basta con pedirlo una vez.
+  function pararSiQuieren(m, ahora) {
+    const l = m.quierenParar;
+    if (m.total || !['previa', 'lanzar', 'decidir'].includes(m.fase) || !l.some(Boolean)) return;
+    if (m.modo !== 'linea' || l.every((si, j) => si || m.ausentes[j])) cerrar(m, ahora);
+  }
   function terminarTurno(m, ahora) {
     m.dado = 0;
     const ultimo = (m.turno + 1) % m.puntos.length === m.inicio && m.vuelta === m.total;
-    if (ultimo || (!m.pozo && m.puntos.filter(Boolean).length < 2)) {
-      m.fase = 'cierre'; // da tiempo de ver el último dado
-      m.limite = ahora + TIEMPOS.cierre;
-      return;
-    }
+    if (ultimo || (!m.pozo && m.puntos.filter(Boolean).length < 2)) return cerrar(m, ahora);
     if (!m.pozo) {
       ponerBases(m);
       m.historia.at(-1).repuso = true;
@@ -88,6 +99,12 @@ const Juego = (() => {
   }
 
   function accion(m, j, a, ahora, azar = Math.random) {
+    if (a.t === 'parar') {
+      if (m.total || !['previa', 'lanzar', 'decidir'].includes(m.fase) || typeof a.si !== 'boolean' || m.quierenParar[j] === a.si) return false;
+      m.quierenParar[j] = a.si;
+      pararSiQuieren(m, ahora);
+      return true;
+    }
     if (j !== m.turno) return false;
     if (a.t === 'lanzar' && m.fase === 'lanzar') {
       m.ausentes[j] = false;
@@ -116,6 +133,7 @@ const Juego = (() => {
       // No jugó a tiempo: se lanza por esa persona, o pasa sin apostar.
       m.ausentes[m.turno] = true;
       if (m.fase === 'lanzar') lanzar(m, ahora, azar); else pasar(m, ahora);
+      pararSiQuieren(m, ahora);
     }
     return true;
   }

@@ -51,7 +51,7 @@ test('cada nivel le gana al anterior', () => {
     }
     return puntos / partidas;
   };
-  const normal = duelo('facil', 'normal', 40), dificil = duelo('normal', 'dificil', 12);
+  const normal = duelo('facil', 'normal', 40), dificil = duelo('normal', 'dificil', 48);
   console.log('Normal contra fácil:', normal, 'Difícil contra normal:', dificil);
   assert.ok(normal > 0.7 && dificil > 0.6);
 });

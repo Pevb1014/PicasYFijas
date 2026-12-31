@@ -2,24 +2,29 @@
 //
 // El anfitrión ocupa el asiento 0, reparte los demás por orden de llegada y
 // publica la lista; los invitados la copian. `clave` identifica a cada jugador.
+// También sortea quién empieza; en cada revancha empieza el siguiente.
 const Asientos = (() => {
   const { aleatorio } = typeof Codigos !== 'undefined' ? Codigos : require('./codigos.js');
   const MAXIMO = 8;
 
+  // Un asiento al azar.
+  const sortear = n => Math.floor(Math.random() * n);
+
   function crear({ codigo, anfitrion, nombre, jugadores }) {
     const clave = aleatorio(20);
     return { codigo, anfitrion, nombre, clave, jugadores, asientos: anfitrion ? [{ clave, nombre }] : [],
-      llena: false, ronda: 1, rondas: {} };
+      llena: false, ronda: 1, rondas: {}, empieza: anfitrion ? api.sortear(jugadores) : 0 };
   }
 
   const yo = s => s.asientos.findIndex(a => a.clave === s.clave);
+  const inicia = s => ((s.empieza || 0) + s.ronda - 1) % s.jugadores;
   const completa = s => s.asientos.length === s.jugadores && yo(s) >= 0;
   const nombres = s => s.asientos.map((a, i) => a.nombre || `Jugador ${i + 1}`);
   // Quienes ya pidieron la revancha mientras aquí sigue la ronda anterior.
   const adelantados = s => nombres(s).filter((_, i) => s.rondas[s.asientos[i].clave] > s.ronda);
 
   const publico = s => ({ tipo: 'estado', clave: s.clave, nombre: s.nombre, ronda: s.ronda,
-    ...(s.anfitrion && { asientos: s.asientos, jugadores: s.jugadores }) });
+    ...(s.anfitrion && { asientos: s.asientos, jugadores: s.jugadores, empieza: s.empieza || 0 }) });
 
   const claveValida = c => typeof c === 'string' && /^[A-Z0-9]{20}$/.test(c);
   const limpiarNombre = n => String(n ?? '').trim().slice(0, 12);
@@ -45,12 +50,14 @@ const Asientos = (() => {
       }
       s.llena = false;
       s.jugadores = m.jugadores;
+      s.empieza = Number.isInteger(m.empieza) && m.empieza >= 0 && m.empieza < m.jugadores ? m.empieza : 0;
       s.asientos = lista.map(a => ({ clave: a.clave, nombre: limpiarNombre(a.nombre) }));
     } else if (!s.asientos.some(a => a.clave === m.clave)) return false;
     s.rondas[m.clave] = m.ronda;
     return true;
   }
 
-  return { crear, yo, completa, nombres, adelantados, publico, recibir };
+  const api = { sortear, crear, yo, inicia, completa, nombres, adelantados, publico, recibir };
+  return api;
 })();
 if (typeof module !== 'undefined') module.exports = Asientos;

@@ -5,6 +5,9 @@ const P = require('../comun/palabras.js');
 const A = require('../comun/asientos.js');
 const red = require('./red.js');
 const de = juego => [require(`../${juego}/juego.js`), require(`../${juego}/sala.js`)];
+
+// Aquí empieza siempre el primer asiento; el sorteo se prueba en quien-empieza.test.js.
+require('../comun/asientos.js').sortear = () => 0;
 const [H, SH] = de('ahorcado'), [L, SL] = de('sopa'), [D, SD] = de('dibuja');
 
 const sala = (S, n, opciones, otras) => {

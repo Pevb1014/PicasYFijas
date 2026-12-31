@@ -54,7 +54,7 @@ De 2 a 8 jugadores, con un dado y dinero de mentira. Cada uno empieza con 20 bas
 - **6**: toma una base del pozo.
 - **De 2 a 5**: puede apostar todo el pozo o una parte y lanzar otra vez. Si saca un número mayor, gana lo apostado; si es igual o menor, lo pone en el pozo.
 
-Solo se puede apostar lo que se alcanza a pagar. Si el pozo queda vacío, todos ponen otra base. Quien se queda sin dinero sigue lanzando y puede volver con un 6. Al completar las vueltas gana quien tenga más dinero; lo que quede en el pozo no es de nadie. En línea, el dado lo lanza el dispositivo de quien creó la sala.
+Solo se puede apostar lo que se alcanza a pagar. Si el pozo queda vacío, todos ponen otra base. Quien se queda sin dinero sigue lanzando y puede volver con un 6. Al completar las vueltas gana quien tenga más dinero; lo que quede en el pozo no es de nadie. Se juega a 5, 10 o 20 vueltas, o sin límite: hasta que alguien se quede con todo el dinero, incluido el pozo, o hasta que todos quieran terminar (en línea no se espera a quien dejó pasar su turno). En línea, el dado lo lanza el dispositivo de quien creó la sala.
 
 ## Cuatro en línea
 
@@ -75,7 +75,7 @@ De 3 a 8 jugadores con micrófono, en línea o pasándose un mismo dispositivo.
 - El juego sortea el orden y una frase que solo ve el primero. La graba en 10 segundos como máximo.
 - Cada quien oye una sola vez lo que grabó el anterior, con la llamada dañada, espera 4 segundos y graba lo que entendió. En línea hay 45 segundos para escuchar y 60 para grabar; quien no alcance pierde el turno y la cadena sigue.
 - Al final se muestra la frase y se puede oír cada grabación, tal como se dijo y tal como la oyó el siguiente.
-- La dificultad cambia el daño: **Fácil** filtra un poco; **Normal** mezcla dos de ruido, velocidad y filtro; **Caótico** suena a radio, con cortes breves y a veces eco o cambio de velocidad. Son efectos de Web Audio, sin IA.
+- La dificultad cambia el daño. En los tres niveles la voz se parte en pedacitos que suenan al revés y se oye gente hablando encima (la misma voz, invertida). **Fácil** lo hace poco y suena detrás de una pared o por teléfono; **Normal** sube todo y agrega cambio de velocidad, cortes o eco; **Caótico** suma radio, soplo y cortes seguidos. Son efectos de Web Audio, sin IA, en `telefono-roto/distorsion.js`.
 
 Cómo viajan los audios: el dispositivo convierte la voz a un formato propio de 8 KB por segundo, que suena igual en todos los navegadores, y la entrega cifrada solo a quien le toca oírla. A los demás no les llega hasta el final. No quedan en ningún servidor propio: se guardan en la pestaña y se borran al empezar otra ronda, al salir después del final, a los 15 minutos de terminar o al cerrar la pestaña.
 
@@ -87,7 +87,7 @@ Para probarlo sin otras personas, elige «Multijugador local», o abre la sala e
 
 De 1 a 8 jugadores; dos en multijugador local. Es el juguete de los dos botones: cada uno empuja el agua de su lado para encholar ocho aros en tres palitos.
 
-- Un toque empuja un poco y varios seguidos, más. El aro encholado ya no se sale.
+- Un toque empuja un poco y varios seguidos, más. Los aros encholados se levantan y se ladean con el agua, pero ya no se salen.
 - Cada jugador tiene su tanque. Gana quien enchole los ocho primero o quien lleve más al acabarse el tiempo (1, 2 o 3 minutos). En solitario no hay límite y se guarda el mejor tiempo.
 - La máquina no simula el agua: enchola uno cada cierto tiempo, según el nivel.
 
@@ -159,6 +159,7 @@ Los navegadores se comunican por tres servidores [MQTT](https://mqtt.org) públi
 - Son servicios públicos sin garantía de disponibilidad, y algunas redes de empresa pueden bloquearlos.
 - En Picas y Fijas y en Batalla naval, el número o la flota no se envían hasta el final. Al empezar se comparte su hash, y al terminar se comprueba que nadie lo cambió ni dio respuestas falsas.
 
+- En línea se sortea quién empieza, y en cada revancha empieza el siguiente. En Dominó sale el doble más alto.
 - En Dibuja y adivina, Ahorcado, Sopa de letras, Guayabita, Dominó, Teléfono Roto, Aros en el agua, Pinball, Tangram, Culebrita y Buscaminas dirige el dispositivo de quien crea la sala, así que esa persona no puede cerrar la partida. Cada fase tiene un límite de tiempo: si otro se va, la partida sigue. Las palabras secretas y las fichas de los demás no se muestran en pantalla, pero llegan a los dispositivos; alguien con conocimientos técnicos podría verlas.
 
 Para usar otros servidores, define `window.SERVIDORES_SALA` con sus direcciones `wss://` antes de abrir una sala.

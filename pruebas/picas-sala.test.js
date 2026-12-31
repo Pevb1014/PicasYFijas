@@ -6,6 +6,9 @@ const A = require('../comun/asientos.js');
 const C = require('../comun/codigos.js');
 const red = require('./red.js');
 
+// Aquí empieza siempre el primer asiento; el sorteo se prueba en quien-empieza.test.js.
+require('../comun/asientos.js').sortear = () => 0;
+
 const SECRETOS = ['1234', '5678', '9012'];
 const crear = n => Array.from({ length: n }, (_, i) =>
   S.crear({ codigo: 'ABCDEF', anfitrion: i === 0, nombre: `J${i}`, jugadores: i ? 2 : n }));

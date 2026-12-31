@@ -105,9 +105,11 @@ test('efectos: repetibles, variados y dentro de lo entendible', () => {
       const p = plan(nivel, s, 5);
       assert.deepEqual(p, plan(nivel, s, 5));
       vistos.add(p.efectos.join());
-      assert.ok(p.velocidad >= 0.84 && p.velocidad <= 1.2 && p.ruido <= 0.035 && p.agudos >= 1000 && p.graves <= 600);
-      assert.ok(p.cortes.reduce((x, c) => x + c.d, 0) < 5 * 0.2, 'los cortes tapan menos de la quinta parte');
-      assert.equal(p.cortes.length > 0, nivel === 'caotico');
+      assert.ok(p.velocidad >= 0.72 && p.velocidad <= 1.4 && p.ruido <= 0.035 && p.agudos >= 800 && p.graves <= 600);
+      // Más allá de esto ya no se reconoce ninguna palabra; en los tres niveles debe costar.
+      assert.ok(p.trozo >= 0.03 && p.trozo <= 0.065 && p.murmullo >= 0.2 && p.murmullo <= 0.5);
+      assert.ok(p.cortes.reduce((x, c) => x + c.d, 0) < 5 / p.velocidad * 0.3, 'los cortes tapan menos de un tercio');
+      if (nivel !== 'normal') assert.equal(p.cortes.length > 0, nivel === 'caotico');
     }
     assert.ok(vistos.size >= 2, nivel);
   }

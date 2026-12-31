@@ -4,6 +4,9 @@ const G = require('../tangram/geometria.js');
 const Figuras = require('../tangram/figuras.js');
 const Juego = require('../tangram/juego.js');
 
+// Aquí empieza siempre el primer asiento; el sorteo se prueba en quien-empieza.test.js.
+require('../comun/asientos.js').sortear = () => 0;
+
 const casi = (a, b, eps = 1e-3) => assert.ok(Math.abs(a - b) < eps, `${a} no es ${b}`);
 const figura = nombre => Figuras.find(f => f.nombre === nombre);
 const p = (x, y, r = 0, e = false) => ({ x, y, r, e });

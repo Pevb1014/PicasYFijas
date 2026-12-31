@@ -5,6 +5,9 @@ const S = require('../guayabita/sala.js');
 const A = require('../comun/asientos.js');
 const red = require('./red.js');
 
+// Aquí empieza siempre el primer asiento; el sorteo se prueba en quien-empieza.test.js.
+require('../comun/asientos.js').sortear = () => 0;
+
 const nueva = (jugadores = 2, modo = 'local', vueltas = 5) => J.crearMesa({ opciones: { base: 100, vueltas }, jugadores, modo }, 0);
 const dado = n => () => (n - 0.5) / 6;
 const suma = m => m.pozo + m.puntos.reduce((a, b) => a + b);
@@ -88,4 +91,45 @@ test('en línea: mensajes perdidos, alguien que no juega y revancha', () => {
   S.revancha(ps[0]);
   repartir();
   assert.ok(ps.every(p => p.mesa.fase === 'previa' && p.mesa.turno === 1));
+});
+
+test('sin límite: sigue hasta que alguien se queda con todo', () => {
+  const largos = [];
+  for (let k = 0; k < 300; k++) {
+    const n = 2 + k % 3, m = nueva(n, 'maquina', 0);
+    let i = 0;
+    for (; m.fase !== 'cierre'; i++) {
+      assert.ok(i < 200000, 'no termina');
+      J.accion(m, m.turno, J.jugarMaquina(m, m.turno, ['facil', 'normal', 'dificil'][k % 3]), 0);
+    }
+    assert.equal(m.pozo, 0);
+    assert.equal(m.puntos.filter(Boolean).length, 1);
+    assert.equal(suma(m), 2000 * n);
+    largos.push(m.vuelta);
+  }
+  largos.sort((a, b) => a - b);
+  console.log('Vueltas hasta quedarse con todo: mitad', largos[150], 'máximo', largos.at(-1));
+});
+
+test('sin límite: en línea termina cuando todos quieren, sin esperar a los ausentes', () => {
+  const quiere = (m, j, si = true) => J.accion(m, j, { t: 'parar', si }, 100);
+  assert.ok(!quiere(nueva(2, 'linea', 5), 0), 'con vueltas no se puede');
+  const m = nueva(3, 'linea', 0);
+  J.latir(m, 5000);
+  assert.ok(quiere(m, 2) && !quiere(m, 2));
+  assert.ok(quiere(m, 2, false) && quiere(m, 2) && quiere(m, 1));
+  assert.equal(m.fase, 'lanzar');
+  assert.ok(!J.accion(m, 0, { t: 'parar', si: 'x' }, 100));
+  J.latir(m, m.limite, dado(1)); // el primero dejó pasar su turno
+  assert.equal(m.fase, 'cierre');
+  J.latir(m, m.limite);
+  assert.deepEqual([m.fase, m.ganadores], ['fin', [1, 2]]);
+  const todos = nueva(2, 'linea', 0);
+  quiere(todos, 0);
+  assert.equal(todos.fase, 'previa');
+  quiere(todos, 1);
+  assert.equal(todos.fase, 'cierre');
+  const local = nueva(2, 'local', 0);
+  quiere(local, 0);
+  assert.equal(local.fase, 'cierre');
 });
