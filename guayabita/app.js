@@ -16,6 +16,28 @@
   const crear = (etiqueta, texto, clase = '') => Object.assign(document.createElement(etiqueta), { textContent: texto, className: clase });
   const pesos = x => `$${String(x).replace(/\B(?=(\d{3})+$)/g, '.')}`;
 
+  // Un campo por jugador; los que no se usan se desactivan para que no frenen el formulario.
+  $('montos').append(...Array.from({ length: 8 }, (_, i) => {
+    const caja = crear('label', ''), campo = document.createElement('input');
+    Object.assign(campo, { type: 'number', inputMode: 'numeric', id: `monto-${i + 1}`, min: Juego.MONTO.min, max: Juego.MONTO.max, step: Juego.MONTO.paso });
+    caja.append(crear('span', ''), campo);
+    return caja;
+  }));
+  function ajustarDinero(modo) {
+    const elegido = nombre => document.querySelector(`[name=${nombre}]:checked`).value;
+    const local = modo === 'local', cuantos = local ? Number(elegido('jugadores')) : 1, unir = modo === 'linea' && $('sala-unir').checked;
+    $('titulo-dinero').textContent = local ? 'Con cuánto dinero empieza cada uno' : modo === 'maquina' ? 'Con cuánto dinero empiezan' : 'Con cuánto dinero empiezas';
+    [...$('montos').children].forEach((caja, i) => {
+      const [nombre, campo] = caja.children;
+      caja.hidden = campo.disabled = i >= cuantos;
+      nombre.hidden = !local;
+      nombre.textContent = $(`nombre-${i + 1}`).value.trim() || `Jugador ${i + 1}`;
+      campo.placeholder = unir ? '20 bases' : pesos(Number(elegido('base')) * Juego.INICIAL);
+      campo.setAttribute('aria-label', local ? `Dinero de ${nombre.textContent}` : 'Dinero para empezar');
+    });
+  }
+  const montoDe = i => $(`monto-${i + 1}`).value ? Number($(`monto-${i + 1}`).value) : null;
+
   function dado(n, clase = '') {
     const e = crear('div', '', `dado ${n === 1 ? 'uno' : ''} ${clase}`);
     e.setAttribute('role', 'img');
@@ -91,9 +113,24 @@
 
     $('puntos').hidden = !m;
     if (m) Menu.pintarTarjetas(m.puntos.map((puntos, j) => ({ nombre: app.nombreDe(j), puntos: pesos(puntos),
-      detalle: !puntos ? 'Sin dinero' : '', activa: jugando ? m.turno === j : m.ganadores.includes(j) })));
+      detalle: m.fase === 'fin' ? conSigno(Juego.neto(m, j)) : !puntos ? 'Sin dinero' : distintos(m) ? `Inicio: ${pesos(m.montos[j])}` : '', activa: jugando ? m.turno === j : m.ganadores.includes(j) })));
+    pintarCuentas(m);
     // La jugada más reciente ya se cuenta en el estado.
     $('historia').replaceChildren(...(m?.historia || []).slice(0, -1).toReversed().slice(0, 5).map(h => crear('li', narrar(h), `j${h.j}`)));
+  }
+  const conSigno = x => x ? `${x > 0 ? '+' : '−'}${pesos(Math.abs(x))}` : 'Quedó igual';
+  const distintos = m => Boolean(m.montos) && new Set(m.montos).size > 1;
+  // Entre personas, quién le paga a quién. Con revanchas, lo de todas las partidas junto.
+  function pintarCuentas(m) {
+    $('cuentas').hidden = m?.fase !== 'fin' || !m.saldo || app.partida().modo === 'maquina';
+    if ($('cuentas').hidden) return;
+    const lista = crear('ul', ''), pagos = Juego.pagos(m.saldo);
+    lista.append(...pagos.map(({ de, a, monto }) => {
+      const e = crear('li', de === app.yo() ? `Le pagas a ${app.nombreDe(a)} ` : `${app.nombreDe(de)} ${a === app.yo() ? 'te paga' : `le paga a ${app.nombreDe(a)}`} `, `j${de}`);
+      e.append(crear('b', pesos(monto)));
+      return e;
+    }));
+    $('cuentas').replaceChildren(crear('h2', m.partidas > 1 ? `Cuentas de las ${m.partidas} partidas` : 'Cuentas'), pagos.length ? lista : crear('p', 'Quedaron a mano: nadie debe nada.'));
   }
   // Solo sin límite de vueltas. En línea deben querer todos; si no, basta con confirmarlo.
   function pintarParada(mesa) {
@@ -169,8 +206,8 @@
     const m = mostrada;
     if (girando) return 'Rueda el dado…';
     if (m.fase === 'fin') {
-      const todo = m.ganadores.length === 1 && !m.pozo && m.puntos.filter(Boolean).length === 1;
-      return `${app.ganador(m)}${todo ? ' Se acabó: todo el dinero quedó en una sola mano.' : ''}`;
+      const todo = m.ganadores.length === 1 && !m.repartido && m.puntos.filter(Boolean).length === 1;
+      return `${app.ganador(m)}${todo ? ' Se acabó: todo el dinero quedó en una sola mano.' : m.repartido ? ` Los ${pesos(m.repartido)} del pozo se repartieron por igual.` : ''}`;
     }
     const h = m.historia.at(-1), nombre = app.nombreDe(m.turno), mio = m.turno === app.yo();
     const sigue = m.fase === 'lanzar' ? (mio ? 'Te toca lanzar.' : `Le toca a ${nombre}.`) : m.fase === 'decidir' ? (mio ? '¿Apuestas?' : `${nombre} decide si apuesta.`) : 'Se acabó la partida.';
@@ -179,10 +216,14 @@
 
   const app = AppMesa({ juego: 'guayabita', pintar, estado,
     alAbrir: () => { clearTimeout(girando); girando = 0; dibujados = ''; mostrada = null; turnoApuesta = confirmar = 0; },
-    ajustar: () => { $('sin-limite').hidden = !$('vueltas-0').checked; },
-    leerOpciones: () => {
+    ajustar: modo => { $('sin-limite').hidden = !$('vueltas-0').checked; ajustarDinero(modo); },
+    leerPropio: modo => modo === 'linea' && montoDe(0) ? { monto: montoDe(0) } : null,
+    leerOpciones: modo => {
       const elegido = nombre => Number(document.querySelector(`[name=${nombre}]:checked`).value);
-      return { base: elegido('base'), vueltas: elegido('vueltas') };
+      const n = elegido('jugadores');
+      return { base: elegido('base'), vueltas: elegido('vueltas'),
+        // Las máquinas empiezan con lo mismo que la persona.
+        ...(modo !== 'linea' && { montos: Array.from({ length: n }, (_, i) => montoDe(modo === 'local' ? i : 0)) }) };
     } });
   // Quien juega: en multijugador local, a quien le toca.
   const jugar = accion => {
@@ -206,6 +247,7 @@
     e.preventDefault();
     jugar({ t: 'apostar', monto: Number($('monto').value) });
   };
+  $('nombres').addEventListener('input', () => ajustarDinero(document.querySelector('[name=modo]:checked').value));
   $('muestra').append(dado(1), dado(3), dado(6));
   app.iniciar();
 }

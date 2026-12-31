@@ -4,6 +4,7 @@
 // Cada juego aporta:
 //   juego                             nombre del canal en línea y de lo guardado
 //   leerOpciones(modo) → opciones, o null si falta corregir algo
+//   leerPropio(modo)                  (opcional) dato propio que se envía al entrar a la sala
 //   ajustar(modo)                     (opcional) cuando cambia el formulario
 //   pintar(mesa, partida)             con la mesa visible, que es null si faltan jugadores
 //   estado(mesa, partida) → texto
@@ -15,7 +16,7 @@
 //   alSuelto(m)                       (opcional) datos sueltos de otro jugador
 // y, si se puede contra la máquina, Juego.jugarMaquina(mesa, j, nivel) y Juego.ESPERA[nivel].
 // Antes se llama a Menu.montar, con las cantidades y los modos.
-const AppMesa = ({ juego, leerOpciones, ajustar = () => {}, alAbrir = () => {}, pintar, estado, alSuelto, alDirecto, alSalir = () => {}, textoRevancha, cada = 250 }) => {
+const AppMesa = ({ juego, leerOpciones, leerPropio = () => null, ajustar = () => {}, alAbrir = () => {}, pintar, estado, alSuelto, alDirecto, alSalir = () => {}, textoRevancha, cada = 250 }) => {
   const $ = id => document.getElementById(id);
   const NIVELES = { facil: 'fácil', normal: 'normal', dificil: 'difícil' };
   let partida = Menu.leer(juego, p => Array.isArray(p.acciones) && p.opciones && Juego.opcionesValidas(p.opciones)
@@ -124,7 +125,7 @@ const AppMesa = ({ juego, leerOpciones, ajustar = () => {}, alAbrir = () => {}, 
         alElegir: o => {
           const opciones = leerOpciones(o.modo);
           if (!opciones) return;
-          partida = Sala.crear({ ...o, opciones });
+          partida = Sala.crear({ ...o, opciones, propio: leerPropio(o.modo) });
           guardar();
           mostrarPartida();
         },

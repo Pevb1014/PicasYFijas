@@ -133,3 +133,57 @@ test('sin límite: en línea termina cuando todos quieren, sin esperar a los aus
   quiere(local, 0);
   assert.equal(local.fase, 'cierre');
 });
+
+test('cada uno empieza con su monto, gana quien más gana y las cuentas cuadran', () => {
+  const m = J.crearMesa({ opciones: { base: 1000, vueltas: 0, montos: [50000, 5000, null] }, jugadores: 3, modo: 'local' }, 0);
+  assert.deepEqual([m.montos, m.puntos, m.pozo], [[50000, 5000, 20000], [49000, 4000, 19000], 3000]);
+  J.accion(m, 0, { t: 'lanzar' }, 0, dado(1));
+  J.accion(m, 1, { t: 'lanzar' }, 0, dado(3));
+  J.accion(m, 1, { t: 'apostar', monto: 3000 }, 0, dado(6));
+  J.accion(m, 0, { t: 'parar', si: true }, 0);
+  J.latir(m, m.limite);
+  assert.deepEqual(m.ganadores, [1], 'tiene menos que los otros, pero fue quien ganó');
+  assert.deepEqual([m.repartido, m.pozo], [1000, 0]);
+  assert.deepEqual(m.puntos, [48334, 7333, 19333]);
+  assert.deepEqual(m.saldo, [-1666, 2333, -667]);
+  assert.deepEqual(J.pagos(m.saldo), [{ de: 0, a: 1, monto: 1666 }, { de: 2, a: 1, monto: 667 }]);
+  // La revancha empieza con los mismos montos y acumula.
+  const otra = J.crearMesa({ opciones: { base: 1000, vueltas: 0, montos: [50000, 5000, null] }, jugadores: 3, modo: 'local', anterior: m }, 0);
+  assert.deepEqual([otra.montos, otra.saldo], [m.montos, m.saldo]);
+  J.accion(otra, 0, { t: 'parar', si: true }, 0);
+  J.latir(otra, otra.limite);
+  assert.deepEqual([otra.saldo, otra.partidas], [m.saldo, 2]);
+});
+
+test('las cuentas siempre quedan en cero, con montos y partidas al azar', () => {
+  for (let k = 0; k < 400; k++) {
+    const n = 2 + k % 7, montos = Array.from({ length: n }, () => 100 * (1 + Math.floor(Math.random() * 300)));
+    const opciones = { base: J.BASES[k % 3], vueltas: 5, montos }, total = montos.reduce((a, b) => a + b);
+    let m = null;
+    for (let ronda = 0; ronda < 2; ronda++) {
+      m = J.crearMesa({ opciones, jugadores: n, modo: 'maquina', anterior: m }, 0);
+      while (m.fase !== 'cierre') assert.ok(J.accion(m, m.turno, J.jugarMaquina(m, m.turno, ['facil', 'normal', 'dificil'][m.turno % 3]), 0));
+      J.latir(m, 1e6);
+      assert.equal(suma(m), total);
+    }
+    const queda = [...m.saldo], pagos = J.pagos(m.saldo);
+    assert.equal(queda.reduce((a, b) => a + b), 0);
+    for (const { de, a, monto } of pagos) { assert.ok(monto > 0 && de !== a); queda[de] += monto; queda[a] -= monto; }
+    assert.ok(queda.every(x => x === 0) && pagos.length < n);
+  }
+});
+
+test('en línea cada quien envía su monto y no puede cambiarlo; los inválidos no cuentan', () => {
+  const montos = [30000, 7500, 150]; // el último no es múltiplo de 100
+  const ps = montos.map((monto, i) => S.crear({ modo: 'linea', codigo: 'ABCDEF', anfitrion: !i, nombre: `J${i}`, jugadores: 3, opciones: { base: 1000, vueltas: 5 }, propio: { monto } }));
+  const r = red(S, ps, () => Math.random() < 0.4);
+  for (let i = 0; i < 40; i++) r.repartir(1);
+  const espera = ps[0].nombres.map(n => [30000, 7500, 20000][n.slice(1)]);
+  for (const p of ps) assert.deepEqual(p.mesa.montos, espera);
+  ps[1].propio = { monto: 900000 };
+  for (let i = 0; i < 40; i++) r.repartir(1);
+  ps[0].mesa.fase = 'fin';
+  S.revancha(ps[0]);
+  assert.deepEqual(ps[0].mesa.montos, espera);
+  for (const malo of [0, -100, 150, 1e9, '100', null]) assert.ok(!J.opcionesValidas({ base: 100, vueltas: 5, montos: [malo === null ? undefined : malo] }), String(malo));
+});
