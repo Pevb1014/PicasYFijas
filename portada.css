@@ -25,3 +25,6 @@ nav h2{font-size:30px;font-weight:900;line-height:1.1;margin:0 0 6px}
 .dibujo g.lb{fill:none;stroke-width:4}
 .dibujo .marca{stroke-width:28}.dibujo .marca.a{stroke:light-dark(#cfe2ff,#2c559c)}.dibujo .marca.b{stroke:light-dark(#ffd3d8,#8a3350)}
 .celdas{fill:var(--tinta)}
+.orilla{fill:light-dark(#5fa565,#2f6b45)}.dibujo ellipse.agua{fill:light-dark(#3f9bd0,#1f6f9f)}
+.oro{fill:#ffcb2e;stroke:#c98a00;stroke-width:3}
+.dadito{fill:#fff;stroke:var(--tinta);stroke-width:3}.puntos{fill:#1b2f8f}
