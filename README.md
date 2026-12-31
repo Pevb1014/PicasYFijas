@@ -32,7 +32,14 @@ Para 2. Cada uno esconde cinco barcos (de 5, 4, 3, 3 y 2 celdas) en un mar de 10
 
 ## Triqui
 
-Para 2. También conocido como tic tac toe, tres en línea o gato.
+Para 2. Gana quien ponga tres marcas en línea.
+
+## Súper Triqui
+
+Para 2. Nueve tableritos de triqui dentro de uno grande: quien gana un tablerito pone su marca en el grande, y gana quien alinee tres.
+
+- La casilla donde juegas decide el tablerito de tu rival. Si ese ya está cerrado, juega donde quiera. Al crear la partida se puede elegir jugar siempre en cualquier tablerito.
+- Un tablerito empatado no es de nadie. Si se cierran todos y nadie alineó tres, es empate.
 
 ## Publicar en GitHub Pages
 
@@ -56,7 +63,7 @@ Para usar otros servidores, define `window.SERVIDORES_SALA` con sus direcciones 
 - Una carpeta por juego:
   - `juego.js`: reglas y estrategia de la máquina
   - `sala.js`: lo propio del juego en línea
-  - `app.js`: interfaz
+  - `app.js`: interfaz (en Batalla naval, los barcos están en `figuras.js`)
 - `pruebas/`: `node --test pruebas/*.test.js`
 
 ## Agregar un juego

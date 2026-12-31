@@ -1,0 +1,23 @@
+/* Propio de Súper Triqui; lo común está en ../comun/estilos.css */
+#ayuda-reglas{margin-top:8px}
+.grande-tablero{display:grid;grid-template-columns:repeat(3,1fr);aspect-ratio:1;padding:2%}
+#muestra{max-width:300px;margin-bottom:18px;padding:0}
+.marco{display:grid;place-items:center}
+#tablero{width:min(100%,600px)}
+.tablerito{position:relative;display:grid;grid-template-columns:repeat(3,1fr);aspect-ratio:1;padding:5%;border:0 solid var(--tinta)}
+.tablerito:nth-child(3n+2){border-inline-width:4px}
+.tablerito:nth-child(n+4):nth-child(-n+6){border-block-width:4px}
+.tablerito.abierto{background:light-dark(#ffe48a,#46549b)}
+.casilla{display:grid;place-items:center;min-height:0;aspect-ratio:1;padding:12%;border:0 solid light-dark(#8fa3cf,#7c8bd0);border-radius:0;background:transparent;cursor:default}
+button.casilla{opacity:1}
+.casilla:nth-child(3n+2){border-inline-width:2px}
+.casilla:nth-child(n+4):nth-child(-n+6){border-block-width:2px}
+button.casilla.libre{cursor:pointer}
+@media(hover:hover){button.casilla.libre:hover{background:var(--papel)}}
+.casilla.ultima{background:var(--fondo)}
+.casilla svg,.ganado svg{width:100%;height:100%;fill:none;stroke:var(--color);stroke-width:13;stroke-linecap:round}
+.ganado{position:absolute;inset:0;padding:10%;background:var(--fondo)}
+.ganado svg{stroke-width:11}
+.tablerito.empate{opacity:.35}
+.tablerito.gana .ganado{box-shadow:inset 0 0 0 5px var(--tinta)}
+@media(max-width:700px){#partida{grid-template-rows:auto auto auto;align-content:start;gap:16px}}

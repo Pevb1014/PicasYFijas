@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Súper Triqui</title>
+<meta name="description" content="Súper Triqui: nueve triquis dentro de uno grande. En línea, contra la máquina o en el mismo equipo.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;900&family=Patrick+Hand&display=swap">
+<link rel="stylesheet" href="../comun/estilos.css">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+
+<main id="inicio" hidden>
+  <section class="hoja ejemplo" aria-label="Ejemplo de una partida">
+    <div id="muestra" class="grande-tablero" aria-hidden="true"></div>
+    <ul>
+      <li><strong class="j0">X ganó un tablerito</strong> Su marca queda en el triqui grande.</li>
+      <li><strong class="j1">Le toca a O</strong> X jugó en una casilla de la derecha, así que O juega en el tablerito de la derecha.</li>
+    </ul>
+  </section>
+  <form id="config">
+    <a class="volver" href="../">Todos los juegos</a>
+    <h1>Súper Triqui</h1>
+    <p>Nueve triquis dentro de uno grande. Gana un tablerito para poner tu marca en el grande, y alinea tres para ganar.</p>
+    <button type="button" id="continuar" class="grande" hidden>Continuar partida</button>
+    <div id="opciones"></div>
+    <fieldset id="reglas"><legend>¿En qué tablerito se juega?</legend>
+      <div class="opciones">
+        <label><input type="radio" name="libre" id="libre-no" value="no" checked><span>Donde te manden</span></label>
+        <label><input type="radio" name="libre" id="libre-si" value="si"><span>Donde quieras</span></label>
+      </div>
+      <p class="nota" id="ayuda-reglas"></p></fieldset>
+    <button class="grande" id="empezar">Nueva partida</button>
+    <p class="nota">Un tablerito empatado no es de nadie. Si te mandan a uno que ya está cerrado, juegas donde quieras. Si se cierran todos y nadie alineó tres, es empate.</p>
+  </form>
+</main>
+
+<main id="partida" hidden>
+  <header>
+    <button id="salir" class="suave">Menú</button>
+    <span id="marcador"></span>
+  </header>
+  <div class="marco"><div id="tablero" class="hoja grande-tablero"></div></div>
+  <section class="panel">
+    <div id="puntos"></div>
+    <div id="invitacion" hidden></div>
+    <p id="conexion" role="status" hidden></p>
+    <p id="estado" role="status"></p>
+    <div id="final" hidden>
+      <button id="revancha" class="grande">Revancha</button>
+      <button id="otra" class="suave">Cambiar de partida</button>
+    </div>
+  </section>
+</main>
+
+<script src="../comun/codigos.js"></script>
+<script src="../comun/asientos.js"></script>
+<script src="../comun/conexion.js"></script>
+<script src="../comun/menu.js"></script>
+<script src="juego.js"></script>
+<script src="../comun/sala-turnos.js"></script>
+<script src="sala.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

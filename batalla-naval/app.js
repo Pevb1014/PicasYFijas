@@ -143,7 +143,8 @@
   }
 
   // celdas[c] = clases de cada celda. `tocable` usa botones; si no, solo dibuja.
-  function pintarMar(contenedor, celdas, tocable) {
+  // figuras: los barcos que se dibujan encima (ver figuras.js).
+  function pintarMar(contenedor, celdas, tocable, figuras = []) {
     if (!contenedor.children.length) {
       const rotulo = t => Object.assign(document.createElement('span'), { textContent: t });
       contenedor.append(rotulo(''), ...Array.from({ length: N }, (_, i) => rotulo(i + 1)));
@@ -153,6 +154,12 @@
         e.dataset.celda = c;
         contenedor.append(e);
       });
+    }
+    const id = JSON.stringify(figuras);
+    if (contenedor.dataset.figuras !== id) {
+      contenedor.dataset.figuras = id;
+      contenedor.querySelectorAll('.figura').forEach(e => e.remove());
+      contenedor.append(...figuras.map(Figuras.crear));
     }
     for (const e of contenedor.querySelectorAll('[data-celda]')) {
       const clases = celdas[e.dataset.celda];
@@ -169,6 +176,16 @@
     for (const d of lista) celdas[d.celda].push(hundidas.includes(d.celda) ? 'hundido' : d.r);
     if (lista.length) celdas[lista.at(-1).celda].push('ultima');
     return celdas;
+  }
+
+  // Barcos a la vista en el mar del jugador j: todos si se puede ver su flota, o solo los hundidos.
+  function barcosDe(j, visible) {
+    const hundidos = Juego.disparos(partida, 1 - j).flatMap(d => d.barco ? [d.barco] : []);
+    if (visible && partida.secretos[j]) return Juego.barcos(partida.secretos[j]).map(({ celdas }, tipo) => ({ tipo, celdas,
+      clase: hundidos.some(b => b.includes(celdas[0])) ? 'hundida' : '' }));
+    // Hay dos barcos de 3: el primero que se hunde se dibuja como crucero y el otro, como submarino.
+    return hundidos.map((celdas, i) => ({ celdas, clase: 'hundida',
+      tipo: LARGOS.indexOf(celdas.length) + hundidos.slice(0, i).filter(b => b.length === celdas.length).length }));
   }
 
   function pintar() {
@@ -188,17 +205,20 @@
     $('secundaria').hidden = colocando || espera;
 
     if (colocando || espera) {
-      const celdas = Array.from({ length: N * N }, () => []);
-      Juego.barcos(espera ? p.sala.secreto : flota).forEach((b, i) => b.celdas.forEach(c => celdas[c].push('barco', ...(colocando && i === elegido ? ['elegido'] : []))));
+      const celdas = Array.from({ length: N * N }, () => []), figuras = [];
+      Juego.barcos(espera ? p.sala.secreto : flota).forEach((b, i) => {
+        b.celdas.forEach(c => celdas[c].push('barco'));
+        figuras.push({ tipo: i, celdas: b.celdas, clase: colocando && i === elegido ? 'elegida' : '' });
+      });
       $('titulo-principal').textContent = p.modo === 'local' ? `Flota de ${nombreDe(p.turno)}` : 'Tu flota';
-      return pintarMar($('mar-principal'), celdas, true);
+      return pintarMar($('mar-principal'), celdas, true, figuras);
     }
     // Arriba, el mar al que se dispara desde este dispositivo; abajo, el otro.
     const atacado = yo() < 0 ? 1 - p.turno : 1 - yo(), otro = 1 - atacado;
     const mar = marDe(atacado, fin);
     if (mira >= 0) mar[mira].push('mira');
-    pintarMar($('mar-principal'), mar, true);
-    pintarMar($('mar-secundario'), marDe(otro, fin || otro === yo()), false);
+    pintarMar($('mar-principal'), mar, true, barcosDe(atacado, fin));
+    pintarMar($('mar-secundario'), marDe(otro, fin || otro === yo()), false, barcosDe(otro, fin || otro === yo()));
     const titulo = j => `${j === yo() ? 'Tu mar' : `Mar de ${nombreDe(j)}`}: ${Juego.hundidos(p, 1 - j)} de ${LARGOS.length} hundidos`;
     $('titulo-principal').textContent = titulo(atacado);
     $('titulo-secundaria').textContent = titulo(otro);
@@ -236,7 +256,7 @@
     for (const c of [22, 23, 24]) celdas[c].push('tocado');
     for (const c of [57, 67]) celdas[c].push('hundido');
     for (const c of [8, 12, 34, 45, 51, 76, 83, 98]) celdas[c].push('agua');
-    pintarMar($('muestra'), celdas, false);
+    pintarMar($('muestra'), celdas, false, [{ tipo: 4, celdas: [57, 67], clase: 'hundida' }]);
   }
 
   Menu.iniciar({

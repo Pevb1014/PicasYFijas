@@ -4,21 +4,28 @@
 #secundaria{max-width:300px;width:100%}
 .panel{align-self:start}
 h2{font-size:17px;font-weight:900;line-height:1.2;margin:0 0 8px;overflow-wrap:anywhere}
-.mar{display:grid;grid-template-columns:.7fr repeat(10,1fr);padding:2% 3% 3% 1%}
+.mar{position:relative;display:grid;grid-template:repeat(11,auto)/.7fr repeat(10,1fr);padding:2% 3% 3% 1%}
 #muestra{max-width:300px;margin-bottom:18px;padding:0}
 .mar span{display:grid;place-items:center;font-size:13px;font-weight:700;line-height:1;aspect-ratio:1}
 .mar span:nth-child(11n+1),.mar .rotulo{aspect-ratio:auto}
 #mar-secundario span{font-size:10px}
 .celda{position:relative;aspect-ratio:1;min-height:0;padding:0;border:1px solid light-dark(#9fbfe6,#4a5aa6);border-radius:0;background:light-dark(#eaf3ff,#1d2859);cursor:default}
 #principal.activo button.celda{cursor:crosshair}
-.celda.barco{background:light-dark(#7d8bb5,#7f8fd0)}
-.celda.elegido{background:var(--pica)}
-.celda::after{content:"";position:absolute;inset:0;margin:auto}
+/* Los barcos van encima de las celdas y debajo de las marcas de disparo */
+.figura{position:absolute;inset:0;z-index:1;pointer-events:none;--casco:light-dark(#7d8bb5,#98a6e0);--trazo:light-dark(#24306a,#141b42);--claro:light-dark(#e6ecfb,#e6ecfb)}
+.figura svg{display:block;width:100%;height:100%}
+.figura.elegida{--casco:light-dark(#3f86e6,#ffcb2e)}
+.figura.hundida{--casco:light-dark(#e2707f,#b34a62)}
+.figura .casco{fill:var(--casco);stroke:var(--trazo);stroke-width:2.2;stroke-linejoin:round}
+.figura .detalle{fill:var(--trazo)}.figura .claro{fill:var(--claro)}
+.figura .linea{fill:none;stroke:var(--trazo);stroke-width:2.4;stroke-linecap:round}
+.figura .punteada{stroke:var(--claro);stroke-dasharray:9 7}
+.celda::after{content:"";position:absolute;inset:0;margin:auto;z-index:2}
+.celda.hundido::after{filter:drop-shadow(0 0 1px #0006)}
 .celda.agua::after{width:30%;height:30%;border-radius:50%;background:var(--pica)}
 .celda.tocado,.celda.hundido{background:light-dark(#ffd3d8,#8a3350)}
-.celda.hundido{background:light-dark(#d01f35,#ff8b96)}
 .celda.tocado::after,.celda.hundido::after{width:70%;height:70%;background:linear-gradient(45deg,transparent 42%,var(--cruz) 42% 58%,transparent 58%),linear-gradient(-45deg,transparent 42%,var(--cruz) 42% 58%,transparent 58%)}
-.celda.tocado{--cruz:var(--fija)}.celda.hundido{--cruz:light-dark(#fff,#17204d)}
+.celda.tocado{--cruz:var(--fija)}.celda.hundido{--cruz:#fff}
 .celda.ultima{box-shadow:inset 0 0 0 2px var(--tinta)}
 .celda.mira{box-shadow:inset 0 0 0 3px var(--fija);background:light-dark(#ffe48a,#46549b)}
 .acciones{display:flex;flex-wrap:wrap;gap:8px}
