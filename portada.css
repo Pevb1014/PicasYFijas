@@ -1,0 +1,16 @@
+#portada{max-width:1000px;margin:auto;padding:clamp(28px,7vh,80px) 20px 40px}
+#portada>p{font-size:18px;max-width:46ch;margin:0 0 32px}
+nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:28px}
+nav a{display:block;padding:28px;color:inherit;text-decoration:none;transition:transform .15s}
+nav a:hover{transform:translate(-2px,-3px)}
+@media(prefers-reduced-motion:reduce){nav a{transition:none}}
+.dibujo{display:grid;place-items:center;height:170px;margin-bottom:20px}
+.dibujo svg{height:100%;max-width:100%}
+.dibujo b.f{border:4px solid var(--fija)}.dibujo b.p{border:4px dashed var(--pica)}
+nav h2{font-size:30px;font-weight:900;line-height:1.1;margin:0 0 6px}
+.dibujo path{fill:none;stroke-width:4;stroke-linecap:round}
+.dibujo .a{fill:light-dark(#cfe2ff,#2c559c)}.dibujo .b{fill:light-dark(#ffd3d8,#8a3350)}
+.guia{stroke:var(--linea)}.dibujo .guia{stroke-width:1.6}
+.la{stroke:var(--pica)}.lb{stroke:var(--fija)}.dibujo .borde{stroke:var(--tinta);stroke-width:3}
+.dibujo text{font:400 25px "Patrick Hand",cursive;text-anchor:middle;dominant-baseline:central}
+.ta{fill:light-dark(#1b63c9,#fff)}.tb{fill:light-dark(#d01f35,#fff)}

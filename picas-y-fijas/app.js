@@ -7,37 +7,22 @@
   //            fase: 'secreto'|'espera'|'juego'|'fin', secretos: [mio, suyo],
   //            historiales: [[], []], victorias, notas, sala (solo en línea) }
   // historiales[j] son los intentos que hizo el jugador j.
-  let partida = leer();
+  let partida = Menu.leer(CLAVE, p => ['secreto', 'espera', 'juego', 'fin'].includes(p.fase)
+    && [0, 1].includes(p.turno) && p.historiales.length === 2
+    && p.historiales.every(h => Array.isArray(h) && h.every(x => Juego.esValido(x.intento)))
+    && p.secretos.length === 2 && (p.modo === 'linea' || p.fase === 'secreto' || p.secretos.every(Juego.esValido))
+    && p.notas);
   let escrito = '';
   let aviso = '';
   let notando = false;
   let reloj = 0;
-  let conexion = null;
-  let situacion = '';
-  let ultimo = null; // último estado recibido del rival
 
-  // La partida en línea se guarda por pestaña, para poder abrir dos en un mismo navegador.
-  function leer() {
-    return leerDe('sessionStorage') || leerDe('localStorage');
-  }
-  function leerDe(almacen) {
-    try {
-      const p = JSON.parse(window[almacen].getItem(CLAVE));
-      const historialSano = h => Array.isArray(h) && h.every(x => Juego.esValido(x.intento));
-      const sana = p && ['maquina', 'dos', 'linea'].includes(p.modo) && ['secreto', 'espera', 'juego', 'fin'].includes(p.fase)
-        && [0, 1].includes(p.turno) && p.historiales.length === 2 && p.historiales.every(historialSano)
-        && p.secretos.length === 2 && (p.modo === 'linea' ? p.sala : p.fase === 'secreto' || p.secretos.every(Juego.esValido))
-        && p.nombres.length === 2 && p.victorias.length === 2 && p.notas;
-      return sana ? p : null;
-    } catch { return null; }
-  }
-  function guardar() {
-    try {
-      if (enLinea()) return sessionStorage.setItem(CLAVE, JSON.stringify(partida));
-      sessionStorage.removeItem(CLAVE);
-      localStorage.setItem(CLAVE, JSON.stringify(partida));
-    } catch { /* se juega igual sin guardar */ }
-  }
+  const enlace = Menu.crearEnlace({ juego: CLAVE,
+    estado: () => Sala.publico(partida),
+    esRival: m => Sala.esRival(partida, m),
+    alRecibir: () => sincronizar(),
+    pintar: () => pintar() });
+  const guardar = () => Menu.guardar(CLAVE, partida);
 
   const contraMaquina = () => partida.modo === 'maquina';
   const enLinea = () => partida.modo === 'linea';
@@ -62,64 +47,25 @@
 
   function mostrarInicio() {
     limpiarEntrada();
-    desconectar();
+    enlace.desconectar();
     $('partida').hidden = true;
     $('inicio').hidden = false;
     $('continuar').hidden = !partida || (partida.fase === 'fin' && !enLinea());
-    ajustarFormulario();
+    Menu.ajustarFormulario();
   }
   function mostrarPartida() {
     $('inicio').hidden = true;
     $('partida').hidden = false;
-    if (enLinea()) conectar();
+    if (enLinea()) enlace.conectar(partida.sala);
     pintar();
     programarMaquina();
   }
-  function ajustarFormulario() {
-    const linea = $('modo-linea').checked, codigo = Sala.limpiarCodigo($('codigo').value);
-    $('niveles').hidden = !$('modo-maquina').checked;
-    $('nombres').hidden = !$('modo-dos').checked;
-    $('en-linea').hidden = !linea;
-    $('empezar').textContent = !linea ? 'Nueva partida' : codigo ? 'Unirme a la sala' : 'Crear sala';
-    $('ayuda-linea').textContent = codigo && !Sala.codigoValido(codigo)
-      ? 'El código tiene 6 letras y números. Revísalo.'
-      : 'Sin código creas una sala nueva y recibes un enlace para invitar.';
-  }
-
-  const TEXTO_CONEXION = {
-    conectando: 'Conectando…',
-    esperando: 'Esperando a que entre tu oponente. Deja esta página abierta.',
-    buscando: 'Entrando a la sala…',
-    noexiste: 'No encuentro la sala. Quien la creó debe tener la página abierta. Sigo intentando…',
-    perdido: 'Se perdió la conexión con tu oponente. Intento recuperarla…',
-    sinservidor: 'No logro conectar. Revisa tu internet. Sigo intentando…',
-    llena: 'Esta sala ya tiene dos jugadores. Vuelve al menú y crea otra.',
-    incompatible: 'Este navegador no permite jugar en línea. Prueba con otro.',
-  };
-
-  function desconectar() {
-    if (conexion) conexion.cerrar();
-    conexion = null; ultimo = null; situacion = '';
-  }
-  function conectar() {
-    desconectar();
-    const { codigo, anfitrion } = partida.sala;
-    conexion = Conexion.abrir({ codigo, anfitrion,
-      estado: () => Sala.publico(partida),
-      alCambiar: s => { situacion = s; pintar(); },
-      alMensaje: m => {
-        if (!Sala.esRival(partida, m)) return false;
-        ultimo = m;
-        sincronizar();
-      } });
-  }
-
   // Aplica lo último que envió el rival y, si algo cambió, lo guarda y responde.
   async function sincronizar(cambioPropio = false) {
     const p = partida;
     const jugadas = () => p.historiales[0].length + p.historiales[1].length;
     const previas = jugadas();
-    const cambio = ultimo ? Sala.recibir(p, ultimo) : false;
+    const cambio = enlace.ultimo ? Sala.recibir(p, enlace.ultimo) : false;
     if (jugadas() > previas) {
       // La última jugada es de quien no tiene el turno, salvo al terminar.
       const autor = p.fase === 'fin' ? 1 - p.inicia : 1 - p.turno;
@@ -127,7 +73,7 @@
     }
     if (cambio || cambioPropio) {
       guardar();
-      if (conexion) conexion.enviar();
+      enlace.enviar();
       pintar();
     }
     if (await Sala.verificar(p) && p === partida) { guardar(); pintar(); }
@@ -238,14 +184,7 @@
     $('estado').textContent = textoEstado();
     $('marcador').textContent = `${p.nombres[0]} ${p.victorias[0]} – ${p.victorias[1]} ${p.nombres[1]}`
       + (contraMaquina() ? ` (${NIVELES[p.nivel]})` : '');
-    const invitar = enLinea() && p.sala.anfitrion && !p.sala.rival;
-    $('invitacion').hidden = !invitar;
-    if (invitar) {
-      $('codigo-sala').textContent = p.sala.codigo;
-      $('enlace').value = enlaceSala(p.sala.codigo);
-    }
-    $('conexion').hidden = !enLinea() || situacion === 'conectado';
-    $('conexion').textContent = situacion === 'esperando' && p.sala.rival ? TEXTO_CONEXION.perdido : TEXTO_CONEXION[situacion] || '';
+    enlace.pintar(p.sala);
     $('entrada').hidden = fin || p.fase === 'espera';
     // La revancha espera a que llegue el número del rival, para poder verificarlo.
     $('revancha').setAttribute('aria-disabled', enLinea() && !p.sala.verificacion);
@@ -320,25 +259,6 @@
     Sala.nuevaRonda(partida);
     sincronizar(true);
   };
-  $('copiar').onclick = async () => {
-    try {
-      await navigator.clipboard.writeText($('enlace').value);
-      $('copiar').textContent = 'Enlace copiado';
-      setTimeout(() => { $('copiar').textContent = 'Copiar enlace'; }, 2000);
-    } catch { $('enlace').select(); }
-  };
-  $('enlace').onfocus = () => $('enlace').select();
-  $('config').onchange = $('codigo').oninput = ajustarFormulario;
-  $('config').onsubmit = e => {
-    e.preventDefault();
-    if ($('modo-linea').checked) return entrarEnLinea();
-    history.replaceState(null, '', location.pathname + location.search);
-    const modo = $('modo-dos').checked ? 'dos' : 'maquina';
-    const nivel = document.querySelector('[name=nivel]:checked').value;
-    const nombres = modo === 'maquina' ? ['Tú', 'Máquina']
-      : [1, 2].map(n => $(`nombre-${n}`).value.trim() || `Jugador ${n}`);
-    nueva({ modo, nivel, nombres });
-  };
   document.addEventListener('keydown', e => {
     if ($('partida').hidden || partida.fase === 'fin' || e.target === $('enlace') || e.ctrlKey || e.metaKey || e.altKey) return;
     if (/^\d$/.test(e.key)) tocar(e.key);
@@ -346,33 +266,20 @@
     else if (e.key === 'Enter' && !e.repeat && !e.target.closest('header, .acciones, #invitacion')) { e.preventDefault(); enviar(); }
   });
 
-  const enlaceSala = codigo => `${location.href.split('#')[0]}#sala-${codigo}`;
-
-  function entrarEnLinea() {
-    const codigo = Sala.limpiarCodigo($('codigo').value);
-    if (codigo && !Sala.codigoValido(codigo)) return $('codigo').focus();
-    if (!window.Peer || !window.crypto?.subtle) {
-      $('ayuda-linea').textContent = 'Para jugar en línea, abre el juego desde una dirección https.';
-      return;
-    }
-    limpiarEntrada();
-    const nombre = $('nombre-linea').value.trim() || (codigo ? 'Invitado' : 'Anfitrión');
-    partida = Sala.crear({ codigo: codigo || Sala.nuevoCodigo(), anfitrion: !codigo, nombre });
-    $('codigo').value = '';
-    history.replaceState(null, '', location.pathname + location.search);
-    guardar();
-    mostrarPartida();
-  }
-
-  function arrancar() {
-    const codigo = /^#sala-/.test(location.hash) ? Sala.limpiarCodigo(location.hash.slice(6)) : '';
-    if (codigo && partida?.sala?.codigo !== codigo) {
-      $('modo-linea').checked = true;
-      $('codigo').value = codigo;
-      mostrarInicio();
-    } else if (partida && (partida.fase !== 'fin' || enLinea())) mostrarPartida();
-    else mostrarInicio();
-  }
-  window.addEventListener('hashchange', arrancar);
-  arrancar();
+  Menu.iniciar({
+    alElegir: o => {
+      if (o.modo !== 'linea') return nueva(o);
+      limpiarEntrada();
+      partida = Sala.crear(o);
+      guardar();
+      mostrarPartida();
+    },
+    alEntrar: codigo => {
+      if (codigo && partida?.sala?.codigo !== codigo) {
+        Menu.proponerCodigo(codigo);
+        mostrarInicio();
+      } else if (partida && (partida.fase !== 'fin' || enLinea())) mostrarPartida();
+      else mostrarInicio();
+    },
+  });
 }

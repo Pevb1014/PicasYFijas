@@ -6,12 +6,7 @@
 // terminar se revela, para comprobar que nadie lo cambió ni dio pistas falsas.
 const Sala = (() => {
   const J = typeof Juego !== 'undefined' ? Juego : require('./juego.js');
-  const LETRAS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-
-  const aleatorio = n => Array.from(crypto.getRandomValues(new Uint32Array(n)), x => LETRAS[x % LETRAS.length]).join('');
-  const nuevoCodigo = () => aleatorio(6);
-  const limpiarCodigo = t => String(t).toUpperCase().replace(/[^A-Z0-9]/g, '');
-  const codigoValido = c => c.length === 6 && [...c].every(l => LETRAS.includes(l));
+  const { aleatorio } = typeof Codigos !== 'undefined' ? Codigos : require('../comun/codigos.js');
 
   async function compromiso(sala, esAnfitrion, secreto, sal) {
     const texto = [sala.codigo, sala.ronda, esAnfitrion ? 'anfitrion' : 'invitado', secreto, sal].join('|');
@@ -104,6 +99,6 @@ const Sala = (() => {
     return true;
   }
 
-  return { nuevoCodigo, limpiarCodigo, codigoValido, crear, nuevaRonda, elegirSecreto, publico, esRival, recibir, verificar };
+  return { crear, nuevaRonda, elegirSecreto, publico, esRival, recibir, verificar };
 })();
 if (typeof module !== 'undefined') module.exports = Sala;

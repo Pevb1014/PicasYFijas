@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const J = require('../juego.js');
+const J = require('../picas-y-fijas/juego.js');
 
 test('hay 5040 números y todos son válidos', () => {
   assert.equal(J.TODOS.length, 5040);

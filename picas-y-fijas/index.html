@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Picas y Fijas</title>
+<meta name="claude:search" content="Juego de Picas y Fijas: adivina el número secreto de cuatro dígitos diferentes de tu oponente antes de que descubra el tuyo. Se juega por turnos en línea con un enlace de invitación, contra la máquina o entre dos personas en el mismo dispositivo. Parece un cuaderno cuadriculado sobre un fondo amarillo. También se conoce como Toros y Vacas, Bulls and Cows o Mastermind numérico.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;900&family=Patrick+Hand&display=swap">
+<link rel="stylesheet" href="../comun/estilos.css">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+
+<main id="inicio" hidden>
+  <section class="hoja ejemplo" aria-label="Ejemplo de una jugada">
+    <p>Número secreto</p>
+    <div class="fila"><b>5</b><b>2</b><b>8</b><b>1</b></div>
+    <p>Tu intento</p>
+    <div class="fila"><b class="f">5</b><b class="p">8</b><b>3</b><b class="f">1</b></div>
+    <ul>
+      <li><strong class="f">2 fijas</strong> El 5 y el 1 están en su lugar.</li>
+      <li><strong class="p">1 pica</strong> El 8 está, pero en otra posición.</li>
+    </ul>
+  </section>
+  <form id="config">
+    <a class="volver" href="../">Todos los juegos</a>
+    <h1>Picas y Fijas</h1>
+    <p>Descubre el número de cuatro dígitos diferentes de tu oponente antes de que descubra el tuyo.</p>
+    <button type="button" id="continuar" class="grande" hidden>Continuar partida</button>
+    <fieldset>
+      <legend>¿Contra quién juegas?</legend>
+      <div class="opciones">
+        <label><input type="radio" name="modo" id="modo-linea" value="linea"><span>En línea</span></label>
+        <label><input type="radio" name="modo" id="modo-maquina" value="maquina" checked><span>La máquina</span></label>
+        <label><input type="radio" name="modo" id="modo-dos" value="dos"><span>Mismo equipo</span></label>
+      </div>
+    </fieldset>
+    <fieldset id="niveles">
+      <legend>Nivel</legend>
+      <div class="opciones">
+        <label><input type="radio" name="nivel" id="nivel-facil" value="facil"><span>Fácil</span></label>
+        <label><input type="radio" name="nivel" id="nivel-normal" value="normal" checked><span>Normal</span></label>
+        <label><input type="radio" name="nivel" id="nivel-dificil" value="dificil"><span>Difícil</span></label>
+      </div>
+    </fieldset>
+    <fieldset id="nombres" hidden>
+      <legend>Nombres</legend>
+      <div class="opciones">
+        <input id="nombre-1" maxlength="12" placeholder="Jugador 1" aria-label="Nombre del jugador 1" autocomplete="off">
+        <input id="nombre-2" maxlength="12" placeholder="Jugador 2" aria-label="Nombre del jugador 2" autocomplete="off">
+      </div>
+    </fieldset>
+    <fieldset id="en-linea" hidden>
+      <legend>Tu nombre y la sala</legend>
+      <div class="opciones">
+        <input id="nombre-linea" maxlength="12" placeholder="Tu nombre" aria-label="Tu nombre" autocomplete="off">
+        <input id="codigo" maxlength="10" placeholder="Código, si tienes" aria-label="Código de sala, si tienes uno" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      </div>
+      <p class="nota" id="ayuda-linea"></p>
+    </fieldset>
+    <button class="grande" id="empezar">Nueva partida</button>
+    <p class="nota">Ambos juegan la misma cantidad de turnos. Si los dos aciertan en la misma ronda, es empate. El número puede empezar por 0.</p>
+  </form>
+</main>
+
+<main id="partida" hidden>
+  <header>
+    <button id="salir" class="suave">Menú</button>
+    <span id="marcador"></span>
+  </header>
+  <section class="hoja cuaderno" id="cuaderno" aria-label="Historial de intentos">
+    <div class="pagina"><h2 id="titulo-0"></h2><p id="secreto-0"></p><ol id="lista-0" tabindex="0"></ol></div>
+    <div class="pagina"><h2 id="titulo-1"></h2><p id="secreto-1"></p><ol id="lista-1" tabindex="0"></ol></div>
+  </section>
+  <section class="panel">
+    <div id="invitacion" hidden>
+      <p>Invita a tu oponente. Código de sala: <strong id="codigo-sala"></strong></p>
+      <button id="copiar" class="grande">Copiar enlace</button>
+      <input id="enlace" readonly aria-label="Enlace de invitación">
+    </div>
+    <p id="conexion" role="status" hidden></p>
+    <p id="estado" role="status"></p>
+    <div id="entrada">
+      <div class="fila" id="casillas" role="img"></div>
+      <div id="teclado"></div>
+      <div class="acciones">
+        <button id="borrar" class="suave">Borrar</button>
+        <button id="azar" class="suave">Al azar</button>
+        <button id="notas" class="suave" aria-pressed="false">Notas</button>
+        <button id="enviar" class="grande"></button>
+      </div>
+    </div>
+    <div id="final" hidden>
+      <button id="revancha" class="grande">Revancha</button>
+      <button id="otra" class="suave">Cambiar oponente</button>
+    </div>
+  </section>
+</main>
+
+<script src="../comun/libs/peerjs-1.5.5.min.js"></script>
+<script src="../comun/codigos.js"></script>
+<script src="../comun/conexion.js"></script>
+<script src="../comun/menu.js"></script>
+<script src="juego.js"></script>
+<script src="sala.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
