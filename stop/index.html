@@ -38,10 +38,10 @@
         <label><input type="radio" name="tiempo" id="tiempo-120" value="120" checked><span>2 min</span></label>
         <label><input type="radio" name="tiempo" id="tiempo-180" value="180"><span>3 min</span></label>
       </div></fieldset>
-      <fieldset><legend>Categorías</legend><div id="categorias"></div><p id="aviso-categorias" class="nota" role="status"></p></fieldset>
+      <fieldset><legend>Categorías</legend><button type="button" id="sorpresa" class="suave">Elegir 8 al azar</button><div id="categorias"></div><p id="aviso-categorias" class="nota" role="status"></p></fieldset>
     </div>
     <button class="grande" id="empezar">Nueva partida</button>
-    <p class="nota">Una palabra que nadie más puso vale 100 puntos, y una repetida, 50. El juego anula las vacías y las que no empiezan por la letra. Las dudosas van a votación: se anulan si está en contra más de la mitad de quienes no las escribieron. Cada persona juega desde su propio dispositivo.</p>
+    <p class="nota">Una palabra que nadie más puso vale 100 puntos, y una repetida, 50. El juego anula las vacías y las que no empiezan por la letra. Las dudosas van a votación: se anulan si está en contra más de la mitad de quienes no las escribieron. Para ayudar a votar, el juego señala las que están en su repertorio, aunque hay palabras buenas que no están. Cada persona juega desde su propio dispositivo.</p>
   </form>
 </main>
 
@@ -71,6 +71,7 @@
 <script src="../comun/asientos.js"></script>
 <script src="../comun/conexion.js"></script>
 <script src="../comun/menu.js"></script>
+<script src="../comun/palabras.js"></script>
 <script src="juego.js"></script>
 <script src="sala.js"></script>
 <script src="app.js"></script>

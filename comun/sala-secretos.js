@@ -7,7 +7,7 @@
 // revela, para comprobar que nadie lo cambió ni dio respuestas falsas.
 //
 // El juego aporta (secretos e intentos son textos o números):
-//   secretoValido(s), intentoValido(p, x), pistaValida(p, jugada, pista),
+//   secretoValido(s), intentoValido(p, x), pistaValida(p, jugada, pista, j),
 //   honesto(p, j, secreto) → si las respuestas del jugador j fueron ciertas,
 //   propias(p, j), completa(jugada), registrar(p, x) y responder(p, j, pista).
 const SalaSecretos = (() => {
@@ -94,7 +94,7 @@ const SalaSecretos = (() => {
         if (ultima && !J.completa(ultima)) {
           for (const { j, m } of actuales) {
             if (j === ultima.autor || ultima.pistas[j]) continue;
-            if (!m.pistas[i] || !J.pistaValida(p, ultima, m.pistas[i])) continue;
+            if (!m.pistas[i] || !J.pistaValida(p, ultima, m.pistas[i], j)) continue;
             J.responder(p, j, m.pistas[i]);
             avanza = true;
           }

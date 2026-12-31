@@ -1,0 +1,16 @@
+/* Propio de Cuatro en línea; lo común está en ../comun/estilos.css */
+.tablero{display:grid;grid-template-columns:repeat(var(--columnas,7),1fr);gap:0;padding:2%;overflow:hidden;background:var(--boton)}
+#muestra{max-width:320px;margin-bottom:18px;border-radius:12px;background:light-dark(#1b2f8f,#3b4fae)}
+.marco{display:grid;place-items:center}
+#tablero{width:min(100%,600px);background:light-dark(#1b2f8f,#3b4fae)}
+button.hueco,.hueco{position:relative;display:block;aspect-ratio:1;min-height:0;padding:0;border:0;border-radius:0;background:none;cursor:default;opacity:1}
+.hueco::before{content:"";position:absolute;inset:8%;border-radius:50%;background:light-dark(#fff,#141b42)}
+.hueco svg{position:absolute;inset:8%;width:84%;height:84%;border-radius:50%;background:var(--ficha);fill:none;stroke:#fff9;stroke-width:9;padding:22%}
+.hueco.j0{--ficha:#2f86ee}.hueco.j1{--ficha:#e0303f}.hueco.j2{--ficha:#23944a}
+.hueco.libre{cursor:pointer}
+.hueco.destino::before{box-shadow:inset 0 0 0 3px #ffcb2e}
+.hueco.gana svg{box-shadow:0 0 0 4px #ffcb2e;stroke:#fff}
+.hueco.cae svg{animation:caer .35s ease-in}
+@keyframes caer{from{transform:translateY(calc(var(--fila)*-119%))}}
+@media(prefers-reduced-motion:reduce){.hueco.cae svg{animation:none}}
+@media(max-width:700px){#partida{grid-template-rows:auto auto auto;align-content:start;gap:16px}}

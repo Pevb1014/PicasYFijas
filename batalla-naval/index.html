@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Batalla naval</title>
-<meta name="description" content="Batalla naval para dos: esconde tu flota y hunde la del rival. En línea, contra la máquina o en el mismo equipo.">
+<meta name="description" content="Batalla naval para 2 o 3: esconde tu flota y hunde las de tus rivales. En línea, contra la máquina o en multijugador local.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;900&family=Patrick+Hand&display=swap">
 <link rel="stylesheet" href="../comun/estilos.css">
@@ -15,18 +15,18 @@
   <section class="hoja ejemplo" aria-label="Ejemplo de disparos">
     <div id="muestra" class="mar" aria-hidden="true"></div>
     <ul>
-      <li><strong class="f">Tocado</strong> Hay un barco ahí y disparas otra vez.</li>
-      <li><strong class="p">Agua</strong> No hay nada. Le toca al rival.</li>
+      <li><strong class="f">Tocado</strong> Hay un barco ahí. Entre dos, disparas otra vez.</li>
+      <li><strong class="p">Agua</strong> No hay nada. Le toca al siguiente.</li>
     </ul>
   </section>
   <form id="config">
     <a class="volver" href="../">Todos los juegos</a>
     <h1>Batalla naval</h1>
-    <p>Esconde tu flota y hunde los cinco barcos del rival antes de que hunda los tuyos.</p>
+    <p>Esconde tu flota y hunde los cinco barcos de cada rival antes de que hundan los tuyos.</p>
     <button type="button" id="continuar" class="grande" hidden>Continuar partida</button>
     <div id="opciones"></div>
     <button class="grande" id="empezar">Nueva partida</button>
-    <p class="nota">Si aciertas un disparo, disparas otra vez. Gana quien hunda primero toda la flota rival. Los barcos pueden quedar pegados, pero no encima de otro.</p>
+    <p class="nota">Entre dos, si aciertas disparas otra vez. Entre tres, cada disparo cae en la misma celda del mar de tus dos rivales, hay un disparo por turno y gana el último que quede a flote. Los barcos pueden quedar pegados, pero no encima de otro.</p>
   </form>
 </main>
 
@@ -51,7 +51,7 @@
       <button id="otra" class="suave">Cambiar de partida</button>
     </div>
   </section>
-  <section id="secundaria"><h2 id="titulo-secundaria"></h2><div id="mar-secundario" class="hoja mar"></div></section>
+  <section id="secundaria"></section>
 </main>
 
 <script src="../comun/codigos.js"></script>

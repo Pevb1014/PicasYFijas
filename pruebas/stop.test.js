@@ -96,3 +96,13 @@ test('ignora mensajes inválidos y hojas cambiadas', () => {
   r.repartir();
   assert.deepEqual(a.actas[1].respuestas[1], ['uno', 'dos', 'tres']);
 });
+
+test('repertorio: ayuda a votar y sugiere palabras', () => {
+  assert.ok(J.enRepertorio('animal', J.normalizar('Chigüiro')) && J.enRepertorio('ciudad', 'habana') && !J.enRepertorio('color', 'mesuro') && !J.enRepertorio('marca', 'x'));
+  for (const c of ['nombre', 'apellido', 'ciudad', 'pais', 'animal', 'cosa', 'comida', 'profesion']) for (const l of 'ABCELMPS') {
+    const x = J.ejemplo(c, l, [], 3);
+    if (x) assert.ok(J.empiezaPor(x, l), x);
+  }
+  assert.equal(J.ejemplo('animal', 'M', [], 1), J.ejemplo('animal', 'M', [], 1));
+  assert.notEqual(J.ejemplo('fruta', 'K', ['kiwi'], 0), 'kiwi');
+});

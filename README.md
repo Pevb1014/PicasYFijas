@@ -1,6 +1,6 @@
 # Juegos de cuaderno
 
-Juegos de papel y lápiz. Se juegan en línea con un enlace de invitación, contra la máquina en tres niveles o entre varios en el mismo equipo. Stop y Dibuja y adivina son solo en línea.
+Juegos de papel y lápiz. Se juegan en línea con un enlace de invitación, contra la máquina en tres niveles o en multijugador local, pasándose el dispositivo. Stop y Dibuja y adivina son solo en línea.
 
 ## Picas y Fijas
 
@@ -23,6 +23,7 @@ De 2 a 8 jugadores, cada uno en su dispositivo. También conocido como Tutti Fru
 
 - El juego anula las palabras vacías y las que no empiezan por la letra (no distingue tildes, y `La Habana` sirve con L y con H).
 - Las dudosas van a votación: una palabra se anula si está en contra más de la mitad de quienes no la escribieron. Entre dos, decide el rival.
+- Al votar, el juego señala las palabras que están en su repertorio, y al final sugiere una que servía a quien dejó vacío. El repertorio ayuda, pero no decide.
 - Una palabra única vale 100 puntos y una repetida, 50.
 - Quien crea la sala elige categorías, cantidad de letras y tiempo, y puede seguir sin alguien que perdió la conexión.
 
@@ -36,7 +37,7 @@ De 2 a 8 jugadores, cada uno en su dispositivo. Por turnos, uno elige una de tre
 
 ## Ahorcado
 
-De 2 a 8 jugadores. Todos adivinan la misma palabra al mismo tiempo, cada uno con su muñeco, sin ver las letras de los demás. En línea, la palabra la pone un jugador por turnos o el juego. En el mismo equipo, uno la pone y los demás adivinan juntos.
+De 2 a 8 jugadores. Todos adivinan la misma palabra al mismo tiempo, cada uno con su muñeco, sin ver las letras de los demás. En línea, la palabra la pone un jugador por turnos o el juego. En multijugador local, uno la pone y los demás adivinan juntos.
 
 - Adivinar vale 100 puntos, menos 10 por cada fallo; el primero suma 20 más.
 - Quien pone la palabra gana hasta 60, según cuántos no la descubran.
@@ -55,13 +56,28 @@ De 2 a 8 jugadores, con un dado y dinero de mentira. Cada uno empieza con 20 bas
 
 Solo se puede apostar lo que se alcanza a pagar. Si el pozo queda vacío, todos ponen otra base. Quien se queda sin dinero sigue lanzando y puede volver con un 6. Al completar las vueltas gana quien tenga más dinero; lo que quede en el pozo no es de nadie. En línea, el dado lo lanza el dispositivo de quien creó la sala.
 
+## Cuatro en línea
+
+De 2 a 3 jugadores. Las fichas caen por la columna que elijas y gana quien alinee cuatro. Entre dos, el tablero es de 7 columnas por 6 filas; entre tres, de 9 por 7.
+
+## Dominó
+
+De 2 a 4 jugadores, con las 28 fichas y 7 para cada uno. Se juega una sola mano o hasta 50 o 100 puntos.
+
+- Sale el doble más alto. En las manos siguientes sale quien ganó la anterior, con la ficha que quiera.
+- Quien no puede poner roba hasta poder. Si no hay pozo, como entre cuatro, pasa.
+- Gana la mano quien se quede sin fichas y suma los puntos que les quedaron a los demás. Si se tranca, gana quien tenga menos puntos; con empate, nadie suma.
+
 ## Batalla naval
 
-Para 2. Cada uno esconde cinco barcos (de 5, 4, 3, 3 y 2 celdas) en un mar de 10×10. Quien acierta dispara otra vez, y gana quien hunde primero toda la flota rival.
+De 2 a 3 jugadores. Cada uno esconde cinco barcos (de 5, 4, 3, 3 y 2 celdas) en un mar de 10×10.
+
+- Entre dos, quien acierta dispara otra vez, y gana quien hunde primero toda la flota rival.
+- Entre tres, cada disparo cae en la misma celda del mar de los dos rivales. Es un disparo por turno, aunque acierte: con dos mares a la vez se acierta tanto que quien empieza tendría ventaja. Gana el último que quede a flote.
 
 ## Triqui
 
-Para 2. Gana quien ponga tres marcas en línea.
+De 2 a 3 jugadores. Gana quien ponga tres marcas en línea. Entre dos se juega en 3×3 y entre tres, en 5×5 con X, O y triángulo. El tercero tiene algo de desventaja, así que en cada revancha cambia quién empieza.
 
 ## Súper Triqui
 
@@ -83,7 +99,7 @@ Los navegadores se comunican por tres servidores [MQTT](https://mqtt.org) públi
 - Son servicios públicos sin garantía de disponibilidad, y algunas redes de empresa pueden bloquearlos.
 - En Picas y Fijas y en Batalla naval, el número o la flota no se envían hasta el final. Al empezar se comparte su hash, y al terminar se comprueba que nadie lo cambió ni dio respuestas falsas.
 
-- En Dibuja y adivina, Ahorcado, Sopa de letras y Guatavita dirige el dispositivo de quien crea la sala, así que esa persona no puede cerrar la partida. Cada fase tiene un límite de tiempo: si otro se va, la partida sigue. Las palabras secretas no se muestran en pantalla, pero pasan por ese dispositivo; alguien con conocimientos técnicos podría verlas.
+- En Dibuja y adivina, Ahorcado, Sopa de letras, Guatavita y Dominó dirige el dispositivo de quien crea la sala, así que esa persona no puede cerrar la partida. Cada fase tiene un límite de tiempo: si otro se va, la partida sigue. Las palabras secretas y las fichas de los demás no se muestran en pantalla, pero llegan a los dispositivos; alguien con conocimientos técnicos podría verlas.
 
 Para usar otros servidores, define `window.SERVIDORES_SALA` con sus direcciones `wss://` antes de abrir una sala.
 
@@ -96,6 +112,10 @@ Para usar otros servidores, define `window.SERVIDORES_SALA` con sus direcciones 
   - `sala.js`: lo propio del juego en línea
   - `app.js`: interfaz (en Batalla naval, los barcos están en `figuras.js`)
 - `pruebas/`: `node --test pruebas/*.test.js`
+
+## Repertorio de palabras
+
+`comun/palabras.js` tiene más de 2.500 palabras en 20 temas, elegidas para jugar y con palabras de Colombia. Lo usan Ahorcado, Sopa de letras, Dibuja y adivina y Stop. Cada dispositivo recuerda las últimas que salieron y las deja para después. Para agregar palabras, escríbelas en la lista de su tema, en minúsculas y separadas por comas.
 
 ## Agregar un juego
 

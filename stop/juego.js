@@ -1,7 +1,15 @@
 // Reglas de Stop: letras, categorías y puntos. No toca la página.
 const Juego = (() => {
+  const P = typeof Palabras !== 'undefined' ? Palabras : require('../comun/palabras.js');
   const CATEGORIAS = { nombre: 'Nombre', apellido: 'Apellido', ciudad: 'Ciudad', pais: 'País', animal: 'Animal', fruta: 'Fruta',
-    color: 'Color', cosa: 'Cosa', comida: 'Comida', profesion: 'Profesión', marca: 'Marca', pelicula: 'Película o serie' };
+    color: 'Color', cosa: 'Cosa', comida: 'Comida', profesion: 'Profesión', marca: 'Marca', pelicula: 'Película o serie',
+    flor: 'Flor o planta', cuerpo: 'Parte del cuerpo', deporte: 'Deporte o juego', musica: 'Música o instrumento', ropa: 'Ropa o accesorio', transporte: 'Transporte',
+    casa: 'Algo de la casa', colegio: 'Algo del colegio', tecnologia: 'Tecnología', cantante: 'Cantante o grupo', famoso: 'Famoso o personaje' };
+  // Temas del repertorio (comun/palabras.js) que sirven para cada categoría. Marca, película,
+  // cantante y famoso no tienen: esas solo se deciden por votación.
+  const TEMAS = { nombre: ['nombres'], apellido: ['apellidos'], ciudad: ['ciudades'], pais: ['paises'], animal: ['animales'], fruta: ['frutas'], color: ['colores'],
+    cosa: ['casa', 'colegio', 'ropa', 'tecnologia', 'transporte'], comida: ['comida', 'frutas'], profesion: ['profesiones'], flor: ['plantas'], cuerpo: ['cuerpo'],
+    deporte: ['deportes'], musica: ['musica'], ropa: ['ropa'], transporte: ['transporte'], casa: ['casa'], colegio: ['colegio'], tecnologia: ['tecnologia'] };
   const LETRAS = 'ABCDEFGHIJLMNOPRSTUV'; // sin las que casi no tienen palabras
   const LARGO = 30, UNICA = 100, REPETIDA = 50;
 
@@ -38,6 +46,15 @@ const Juego = (() => {
     }) };
   }
 
-  return { CATEGORIAS, LETRAS, LARGO, nuevaLetra, normalizar, vacia, empiezaPor, calificar };
+  // El repertorio ayuda a votar, pero no decide: hay palabras buenas que no están.
+  const repertorio = categoria => (TEMAS[categoria] || []).flatMap(P.lista);
+  const enRepertorio = (categoria, clave) => repertorio(categoria).some(x => sinArticulo(normalizar(x)) === clave);
+  // Una palabra que servía, sin repetir las que escribieron. `cual` elige siempre la misma en todos los dispositivos.
+  function ejemplo(categoria, letra, usadas, cual) {
+    const sirven = repertorio(categoria).filter(x => normalizar(x).startsWith(letra.toLowerCase()) && !usadas.includes(sinArticulo(normalizar(x))));
+    return sirven.length ? sirven[cual % sirven.length] : '';
+  }
+
+  return { enRepertorio, ejemplo, CATEGORIAS, LETRAS, LARGO, nuevaLetra, normalizar, vacia, empiezaPor, calificar };
 })();
 if (typeof module !== 'undefined') module.exports = Juego;

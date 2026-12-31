@@ -5,7 +5,7 @@ const S = require('../triqui/sala.js');
 const A = require('../comun/asientos.js');
 const red = require('./red.js');
 
-const nueva = (inicia = 0) => ({ fase: 'juego', inicia, jugadas: [], ganadores: [], victorias: [0, 0] });
+const nueva = (inicia = 0) => ({ fase: 'juego', jugadores: 2, inicia, jugadas: [], ganadores: [], victorias: [0, 0] });
 const jugar = (p, lista) => lista.map(j => J.registrar(p, j));
 
 test('gana quien alinea tres, y no se puede repetir casilla', () => {
@@ -46,4 +46,16 @@ test('en línea, con mensajes perdidos y revancha', () => {
     assert.deepEqual(ps[0].jugadas, ps[1].jugadas);
     ps.forEach(p => S.nuevaRonda(p));
   }
+});
+
+test('entre tres: tablero de 5 × 5, tres en línea y turnos en orden', () => {
+  const p = { ...nueva(2), jugadores: 3, victorias: [0, 0, 0] };
+  jugar(p, [0, 24, 5, 1, 20, 6]);
+  assert.deepEqual([J.turno(p), p.fase, J.casillas(p)[24]], [2, 'juego', 0]);
+  assert.deepEqual(jugar(p, [2, 4]), [true, false]);
+  assert.deepEqual([p.fase, p.ganadores, p.victorias, J.lineaGanadora(J.casillas(p))], ['fin', [2], [0, 0, 1], [0, 1, 2]]);
+  // Tres seguidas que dan la vuelta al borde no son una línea.
+  const q = { ...nueva(), jugadores: 3, victorias: [0, 0, 0] };
+  jugar(q, [3, 20, 15, 4, 21, 16, 5]);
+  assert.equal(q.fase, 'juego');
 });

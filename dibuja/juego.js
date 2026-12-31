@@ -42,8 +42,9 @@ const Juego = (() => {
 
   // Tres opciones para quien dibuja: dos sencillas y un reto.
   const opciones = (azar = Math.random) => {
-    const faciles = P.mezclar(P.DIBUJABLES.flatMap(P.lista), azar);
-    return [faciles[0], faciles[1], P.alAzar(P.RETOS, azar)];
+    const tres = [...P.frescas(P.DIBUJABLES.flatMap(P.lista), azar).slice(0, 2), P.frescas(P.RETOS, azar)[0]];
+    P.usar(tres);
+    return tres;
   };
 
   // Sin artículos ni plural, para no rechazar "el perro" o "perros".

@@ -38,7 +38,7 @@
   }));
 
   const local = () => app.partida().modo === 'local';
-  // Tablero propio. En el mismo equipo es el de todos los que adivinan, que van iguales.
+  // Tablero propio. En multijugador local es el de todos los que adivinan, que van iguales.
   const mio = mesa => local() ? mesa.tableros.find(Boolean) : mesa.tableros[app.yo()];
   const pongo = mesa => mesa.autor >= 0 && (local() || mesa.autor === app.yo());
 

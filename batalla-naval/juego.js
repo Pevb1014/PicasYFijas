@@ -31,14 +31,17 @@ const Juego = (() => {
   }
 
   // ---- Partida ----
-  // jugadas[i] = { autor, intento: celda, pistas }, y la pista del rival es
-  // { r: 'agua'|'tocado'|'hundido', barco: celdas (solo si se hundió) }.
-  const rivalDe = j => 1 - j;
+  // Cada disparo cae en la misma celda del mar de todos los rivales a flote.
+  // jugadas[i] = { autor, intento: celda, contra: rivales a los que les cayó, pistas }, y
+  // pistas[j] es { r: 'agua'|'tocado'|'hundido', barco: celdas (solo si se hundió) }.
+  // Un rival no recibe dos veces la misma celda, la haya disparado quien sea.
   const propias = (p, autor) => p.jugadas.filter(g => g.autor === autor);
-  const completa = g => Boolean(g.pistas[rivalDe(g.autor)]);
-  // Lo que un jugador sabe del mar rival, con los disparos ya respondidos.
-  const disparos = (p, autor) => propias(p, autor).filter(completa).map(g => ({ celda: g.intento, ...g.pistas[rivalDe(autor)] }));
-  const hundidos = (p, autor) => disparos(p, autor).filter(d => d.r === 'hundido').length;
+  const completa = g => g.contra.every(j => g.pistas[j]);
+  // Lo que se sabe del mar del jugador j, con los disparos ya respondidos.
+  const recibidos = (p, j) => p.jugadas.filter(g => g.contra.includes(j) && g.pistas[j]).map(g => ({ celda: g.intento, ...g.pistas[j] }));
+  const hundidos = (p, j) => recibidos(p, j).filter(d => d.r === 'hundido').length;
+  const aFlote = (p, j) => hundidos(p, j) < LARGOS.length;
+  const rivales = (p, autor) => p.secretos.flatMap((_, j) => j !== autor && aFlote(p, j) ? [j] : []);
 
   function responderDisparo(flota, previas, celda) {
     const barco = barcos(flota).find(b => b.celdas.includes(celda));
@@ -46,69 +49,81 @@ const Juego = (() => {
     return barco.celdas.every(c => c === celda || previas.includes(c)) ? { r: 'hundido', barco: barco.celdas } : { r: 'tocado' };
   }
 
-  const intentoValido = (p, celda) => Number.isInteger(celda) && celda >= 0 && celda < N * N
-    && !propias(p, p.turno).some(g => g.intento === celda);
+  // Rivales a los que les caería un disparo en esa celda.
+  const alcanza = (p, autor, celda) => rivales(p, autor).filter(j => !p.jugadas.some(g => g.intento === celda && g.contra.includes(j)));
+  const intentoValido = (p, celda) => Number.isInteger(celda) && celda >= 0 && celda < N * N && alcanza(p, p.turno, celda).length > 0;
 
   function avanzarTurno(p) {
-    const { autor, pistas } = p.jugadas.at(-1);
-    if (hundidos(p, autor) === LARGOS.length) {
+    const g = p.jugadas.at(-1), n = p.secretos.length;
+    if (!rivales(p, g.autor).length) {
       p.fase = 'fin';
-      p.ganadores = [autor];
-      p.victorias[autor]++;
-    } else if (pistas[rivalDe(autor)].r === 'agua') p.turno = rivalDe(autor); // quien acierta sigue
+      p.ganadores = [g.autor];
+      p.victorias[g.autor]++;
+      return;
+    }
+    // Entre dos, quien acierta sigue. Entre tres se acierta mucho más, porque cada tiro
+    // cae en dos mares, y quien empieza tendría ventaja: ahí es un disparo por turno.
+    if (n === 2 && g.contra.some(j => g.pistas[j].r !== 'agua')) return;
+    do p.turno = (p.turno + 1) % n; while (!aFlote(p, p.turno));
   }
   function registrar(p, celda) {
-    const rival = rivalDe(p.turno), previas = propias(p, p.turno).map(g => g.intento), pistas = [null, null];
-    if (p.secretos[rival]) pistas[rival] = responderDisparo(p.secretos[rival], previas, celda);
-    p.jugadas.push({ autor: p.turno, intento: celda, pistas });
-    if (pistas[rival]) avanzarTurno(p);
+    const contra = alcanza(p, p.turno, celda), pistas = p.secretos.map(() => null);
+    for (const j of contra) if (p.secretos[j]) pistas[j] = responderDisparo(p.secretos[j], recibidos(p, j).map(d => d.celda), celda);
+    const g = { autor: p.turno, intento: celda, contra, pistas };
+    p.jugadas.push(g);
+    if (completa(g)) avanzarTurno(p);
   }
   function responder(p, rival, { r, barco }) {
-    p.jugadas.at(-1).pistas[rival] = r === 'hundido' ? { r, barco } : { r };
-    avanzarTurno(p);
+    const g = p.jugadas.at(-1);
+    g.pistas[rival] = r === 'hundido' ? { r, barco } : { r };
+    if (completa(g)) avanzarTurno(p);
   }
   // Una respuesta creíble: si hunde, el barco debe estar formado por aciertos previos.
-  function pistaValida(p, g, x) {
+  function pistaValida(p, g, x, j) {
+    if (!g.contra.includes(j)) return false;
     if (x.r === 'agua' || x.r === 'tocado') return true;
     if (x.r !== 'hundido' || !Array.isArray(x.barco)) return false;
-    const tocadas = disparos(p, g.autor).filter(d => d.r === 'tocado').map(d => d.celda);
+    const tocadas = recibidos(p, j).filter(d => d.r === 'tocado').map(d => d.celda);
     return LARGOS.includes(x.barco.length) && new Set(x.barco).size === x.barco.length && x.barco.includes(g.intento)
       && x.barco.every(c => c === g.intento || tocadas.includes(c));
   }
   // Repite los disparos contra la flota revelada y compara las respuestas que dio.
   function honesto(p, j, flota) {
     const previas = [];
-    return propias(p, rivalDe(j)).every(g => {
+    return p.jugadas.filter(g => g.contra.includes(j)).every(g => {
       const real = responderDisparo(flota, previas, g.intento);
       previas.push(g.intento);
       return JSON.stringify(real) === JSON.stringify(g.pistas[j]);
     });
   }
 
-  // ---- Máquina: solo recibe sus propios disparos y sus respuestas ----
-  function jugarMaquina(lista, nivel, azar = Math.random) {
+  // ---- Máquina: solo recibe lo que se sabe del mar de cada rival a flote ----
+  const maresDe = (p, autor) => rivales(p, autor).map(j => recibidos(p, j));
+  function analizar(lista) {
     const mar = Array(N * N).fill(''), quedan = [...LARGOS];
     for (const d of lista) mar[d.celda] = d.r;
     for (const d of lista) if (d.r === 'hundido') {
       d.barco.forEach(c => { mar[c] = 'hundido'; });
       quedan.splice(quedan.indexOf(d.barco.length), 1);
     }
-    const alAzar = l => l[Math.floor(azar() * l.length)];
-    const libres = mar.flatMap((x, c) => x ? [] : [c]);
-    const tocadas = mar.flatMap((x, c) => x === 'tocado' ? [c] : []);
     const vecinas = c => [c % N ? c - 1 : -1, c % N < N - 1 ? c + 1 : -1, c - N, c + N].filter(v => v >= 0 && v < N * N);
+    const libres = mar.flatMap((x, c) => x ? [] : [c]);
     const cerca = libres.filter(c => vecinas(c).some(v => mar[v] === 'tocado'));
+    // Si ya hay dos tocadas seguidas, continúan esa línea.
+    const enLinea = cerca.filter(c => vecinas(c).some(v => mar[v] === 'tocado' && mar[2 * v - c] === 'tocado' && vecinas(v).includes(2 * v - c)));
+    return { mar, quedan, libres, cerca, enLinea };
+  }
+  function jugarMaquina(mares, nivel, azar = Math.random) {
+    const vistos = mares.map(analizar), juntar = que => vistos.flatMap(v => v[que]); // una celda útil en dos mares pesa doble
+    const alAzar = l => l[Math.floor(azar() * l.length)];
+    const libres = juntar('libres'), cerca = juntar('cerca'), enLinea = juntar('enLinea');
 
     if (nivel === 'facil') return alAzar(cerca.length && azar() < 0.25 ? cerca : libres);
-    if (nivel === 'normal') {
-      // Si ya hay dos tocadas seguidas, continúa esa línea.
-      const enLinea = cerca.filter(c => vecinas(c).some(v => mar[v] === 'tocado' && tocadas.includes(2 * v - c) && vecinas(v).includes(2 * v - c)));
-      return alAzar(enLinea.length ? enLinea : cerca.length ? cerca : libres);
-    }
+    if (nivel === 'normal') return alAzar(enLinea.length ? enLinea : cerca.length ? cerca : libres);
     // Difícil: cuenta en cuántas posiciones posibles de los barcos que quedan cae cada
     // celda, y pesa mucho más las que explican lo ya tocado.
     const peso = Array(N * N).fill(0);
-    for (const largo of quedan) for (const dir of ['h', 'v']) for (let f = 0; f < N; f++) for (let c = 0; c < N; c++) {
+    for (const { mar, quedan } of vistos) for (const largo of quedan) for (const dir of ['h', 'v']) for (let f = 0; f < N; f++) for (let c = 0; c < N; c++) {
       if (!cabe(f, c, dir, largo)) continue;
       const celdas = celdasDe(f, c, dir, largo);
       if (celdas.some(x => mar[x] === 'agua' || mar[x] === 'hundido')) continue;
@@ -119,7 +134,7 @@ const Juego = (() => {
     return alAzar(libres.filter(c => peso[c] === maximo));
   }
 
-  return { N, LARGOS, NOMBRES, barcos, comoTexto, cabe, flotaValida, flotaAlAzar, propias, completa, disparos, hundidos,
-    responderDisparo, intentoValido, registrar, responder, pistaValida, honesto, jugarMaquina };
+  return { N, LARGOS, NOMBRES, barcos, comoTexto, cabe, flotaValida, flotaAlAzar, propias, completa, recibidos, hundidos, aFlote, rivales, alcanza,
+    responderDisparo, intentoValido, registrar, responder, pistaValida, honesto, maresDe, jugarMaquina };
 })();
 if (typeof module !== 'undefined') module.exports = Juego;
