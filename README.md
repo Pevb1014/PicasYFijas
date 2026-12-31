@@ -68,6 +68,30 @@ De 2 a 4 jugadores, con las 28 fichas y 7 para cada uno. Se juega una sola mano 
 - Quien no puede poner roba hasta poder. Si no hay pozo, como entre cuatro, pasa.
 - Gana la mano quien se quede sin fichas y suma los puntos que les quedaron a los demás. Si se tranca, gana quien tenga menos puntos; con empate, nadie suma.
 
+## Aros en el agua
+
+De 1 a 8 jugadores; dos en multijugador local. Es el juguete de los dos botones: cada uno empuja el agua de su lado para encholar ocho aros en tres palitos.
+
+- Un toque empuja un poco y varios seguidos, más. El aro encholado ya no se sale.
+- Cada jugador tiene su tanque. Gana quien enchole los ocho primero o quien lleve más al acabarse el tiempo (1, 2 o 3 minutos). En solitario no hay límite y se guarda el mejor tiempo.
+- La máquina no simula el agua: enchola uno cada cierto tiempo, según el nivel.
+
+## Culebrita
+
+De 1 a 4 jugadores; dos en multijugador local. Se maneja deslizando el dedo, con los botones o con el teclado.
+
+- En solitario se juega hasta chocar y se guarda la mejor marca.
+- Entre varios, todas las culebras están en el mismo tablero y cada manzana vale un punto. Quien choca pierde 3 puntos y vuelve a salir chiquita a los 2 segundos. Gana quien tenga más puntos al final.
+- En línea no hay velocidad rápida, porque los giros tardan un momento en llegar a quien creó la sala.
+
+## Buscaminas
+
+De 1 a 8 jugadores, con tableros de 9×9 (10 minas), 9×14 (21) y 10×18 (34). Todos se pueden resolver sin adivinar.
+
+- Se toca para abrir y se deja presionado para marcar. Tocar un número que ya tiene sus minas marcadas abre las demás celdas de alrededor.
+- En solitario, una mina termina la partida y se guarda el mejor tiempo por tablero.
+- Entre varios es una carrera con el mismo tablero para todos: una mina deja quieto 8 segundos, y gana quien despeje primero o quien lleve más al acabarse el tiempo.
+
 ## Batalla naval
 
 De 2 a 3 jugadores. Cada uno esconde cinco barcos (de 5, 4, 3, 3 y 2 celdas) en un mar de 10×10.
@@ -99,7 +123,7 @@ Los navegadores se comunican por tres servidores [MQTT](https://mqtt.org) públi
 - Son servicios públicos sin garantía de disponibilidad, y algunas redes de empresa pueden bloquearlos.
 - En Picas y Fijas y en Batalla naval, el número o la flota no se envían hasta el final. Al empezar se comparte su hash, y al terminar se comprueba que nadie lo cambió ni dio respuestas falsas.
 
-- En Dibuja y adivina, Ahorcado, Sopa de letras, Guatavita y Dominó dirige el dispositivo de quien crea la sala, así que esa persona no puede cerrar la partida. Cada fase tiene un límite de tiempo: si otro se va, la partida sigue. Las palabras secretas y las fichas de los demás no se muestran en pantalla, pero llegan a los dispositivos; alguien con conocimientos técnicos podría verlas.
+- En Dibuja y adivina, Ahorcado, Sopa de letras, Guatavita, Dominó, Aros en el agua, Culebrita y Buscaminas dirige el dispositivo de quien crea la sala, así que esa persona no puede cerrar la partida. Cada fase tiene un límite de tiempo: si otro se va, la partida sigue. Las palabras secretas y las fichas de los demás no se muestran en pantalla, pero llegan a los dispositivos; alguien con conocimientos técnicos podría verlas.
 
 Para usar otros servidores, define `window.SERVIDORES_SALA` con sus direcciones `wss://` antes de abrir una sala.
 

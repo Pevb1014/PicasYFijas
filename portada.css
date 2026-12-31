@@ -31,3 +31,10 @@ nav h2{font-size:30px;font-weight:900;line-height:1.1;margin:0 0 6px}
 .rejilla{fill:light-dark(#1b2f8f,#3b4fae)}
 .dibujo circle.disco{stroke:none}.dibujo .disco.la{fill:#2f86ee}.dibujo circle.disco.lb{fill:#e0303f}.dibujo .disco.hueco{fill:light-dark(#fff,#141b42)}
 .fdomino rect{fill:#fffdf5;stroke:var(--tinta);stroke-width:3}.dibujo .fdomino path{stroke:#1c2148;stroke-width:2.5}
+.tanque{fill:light-dark(#8fd0f2,#2a6d96);stroke:var(--fija);stroke-width:5}
+.dibujo .palito{stroke:#fff6da;stroke-width:6}.dibujo .aro{fill:none;stroke-width:4.5}.dibujo .borde-aro{stroke:#0d3f63;stroke-width:7.5}
+.dibujo .ro{stroke:#e0303f}.dibujo .am{stroke:#ffcb2e}.dibujo .ve{stroke:#2fae5d}
+.dibujo .viborita{stroke-width:20;stroke-linejoin:round}.ojos{fill:#fff;stroke:#111;stroke-width:2}.manzana{fill:#e0303f}
+.dibujo .lc{stroke:light-dark(#157a3c,#7fe0a0)}.lcf{fill:light-dark(#157a3c,#7fe0a0)}
+.celdita{fill:light-dark(#eef3fd,#1a2350)}.tapadita{fill:light-dark(#9db6ea,#4a5cb4)}
+.dibujo .minita{stroke:var(--tinta);stroke-width:2.5}.dibujo path.banderita{fill:#e0303f;stroke:light-dark(#1c2148,#0b1030);stroke-width:2.5;stroke-linejoin:round}

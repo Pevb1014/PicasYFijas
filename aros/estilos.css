@@ -1,0 +1,11 @@
+/* Propio de Aros en el agua; lo común está en ../comun/estilos.css y ../comun/mesa.css */
+#muestra{display:block;width:min(100%,250px);margin:0 auto 18px;border:6px solid var(--fija);border-radius:22px}
+#tanques{display:flex;justify-content:center;gap:12px}
+.tanque{flex:0 1 auto;padding:10px;border-radius:24px;background:light-dark(#d01f35,#a02a44);color:#fff;text-align:center;touch-action:none;user-select:none;-webkit-user-select:none}
+.tanque strong{display:block;margin-bottom:6px;overflow-wrap:anywhere}
+.tanque canvas{display:block;width:auto;height:auto;max-width:100%;max-height:54vh;margin:0 auto;border-radius:14px;background:#3fa4dc}
+.botones{display:flex;justify-content:space-between;gap:12px;padding:12px 4px 4px}
+.chorro{width:84px;height:84px;padding:0;border-radius:50%;border:4px solid #1c2148;background:#ffcb2e;box-shadow:0 7px 0 #1c2148;touch-action:none;-webkit-touch-callout:none}
+.chorro.hundido{transform:translateY(6px);box-shadow:0 1px 0 #1c2148}
+#puntos b{font-size:28px}
+@media(max-width:700px){.tanque:not(:only-child) .chorro{width:62px;height:62px}}

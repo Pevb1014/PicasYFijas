@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Buscaminas</title>
+<meta name="description" content="Buscaminas sin adivinar, en solitario o en carrera de 2 a 8 jugadores con el mismo tablero.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;900&family=Patrick+Hand&display=swap">
+<link rel="stylesheet" href="../comun/estilos.css">
+<link rel="stylesheet" href="../comun/mesa.css">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+
+<main id="inicio" hidden>
+  <section class="hoja ejemplo" aria-label="Ejemplo de tablero">
+    <div id="muestra" aria-hidden="true"></div>
+    <ul><li><strong>El número avisa</strong> Dice cuántas minas tocan esa celda, contando las esquinas.</li></ul>
+  </section>
+  <form id="config">
+    <a class="volver" href="../">Todos los juegos</a>
+    <h1>Buscaminas</h1>
+    <p>Despeja el tablero sin pisar las minas, guiándote por los números.</p>
+    <button type="button" id="continuar" class="grande" hidden>Continuar partida</button>
+    <div id="opciones"></div>
+    <div id="reglas">
+      <fieldset><legend>Tablero</legend><div class="opciones">
+        <label><input type="radio" name="tablero" id="tablero-pequeno" value="pequeno" checked><span>Pequeño</span></label>
+        <label><input type="radio" name="tablero" id="tablero-mediano" value="mediano"><span>Mediano</span></label>
+        <label><input type="radio" name="tablero" id="tablero-grande" value="grande"><span>Grande</span></label>
+      </div></fieldset>
+    </div>
+    <button class="grande" id="empezar">Nueva partida</button>
+    <p class="nota">Todos los tableros se pueden resolver pensando, sin adivinar. En solitario, una mina termina la partida. Entre varios, todos reciben el mismo tablero, una mina te deja quieto 8 segundos y gana quien despeje primero.</p>
+  </form>
+</main>
+
+<main id="partida" hidden>
+  <header>
+    <button id="salir" class="suave">Menú</button>
+    <span id="marcador"></span>
+  </header>
+  <section id="cuaderno" class="hoja">
+    <div class="cinta"><span id="titulo"></span><span id="tiempo" role="timer"></span></div>
+    <div id="campo" hidden></div>
+    <p id="castigo" role="status" hidden></p>
+    <div id="acciones" hidden><button id="abrir" type="button">Abrir</button><button id="marcar" type="button">Marcar mina</button></div>
+  </section>
+  <section class="panel">
+    <div id="puntos"></div>
+    <div id="invitacion" hidden></div>
+    <p id="conexion" role="status" hidden></p>
+    <p id="estado" role="status"></p>
+    <div id="final" hidden>
+      <button id="revancha" class="grande">Revancha</button>
+      <button id="otra" class="suave">Cambiar de partida</button>
+    </div>
+  </section>
+</main>
+
+<script src="../comun/codigos.js"></script>
+<script src="../comun/asientos.js"></script>
+<script src="../comun/conexion.js"></script>
+<script src="../comun/menu.js"></script>
+<script src="juego.js"></script>
+<script src="../comun/sala-anfitrion.js"></script>
+<script src="sala.js"></script>
+<script src="../comun/app-mesa.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

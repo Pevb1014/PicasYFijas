@@ -1,0 +1,20 @@
+/* Propio de Buscaminas; lo común está en ../comun/estilos.css y ../comun/mesa.css */
+#campo,#muestra{display:grid;grid-template-columns:repeat(var(--columnas),minmax(0,1fr));gap:2px;margin:0 auto;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#campo{max-width:calc(var(--columnas) * 44px)}
+#muestra{--columnas:4;max-width:230px;margin-bottom:22px}
+#campo button,#muestra span{display:grid;place-items:center;aspect-ratio:1;min-height:0;padding:0;border:0;border-radius:5px;font:400 clamp(20px,6vw,28px)/1 "Patrick Hand",cursive}
+#campo button:focus-visible{z-index:1}
+#campo .tapada,#campo .marca,#muestra .tapada,#muestra .marca{background:light-dark(#9db6ea,#4a5cb4);box-shadow:inset 0 -3px 0 light-dark(#7892cf,#35458f)}
+#campo .abierta,#muestra .abierta{background:light-dark(#eef3fd,#1a2350);cursor:default}
+#campo .mina,#muestra .mina{background:light-dark(#ffd3d8,#8a3350)}
+#campo .pisada{background:var(--fija)}
+#campo .mala{background:light-dark(#ffd3d8,#8a3350);box-shadow:none;opacity:.7}
+#campo.quieto{opacity:.4}
+#campo svg,#muestra svg{width:72%;height:72%}
+#campo svg *,#muestra svg *{fill:light-dark(#1c2148,#0b1030);stroke:light-dark(#1c2148,#0b1030);stroke-width:2;stroke-linejoin:round}
+#campo svg .tela,#muestra svg .tela{fill:#e0303f;stroke:#e0303f}
+#campo .n1,#muestra .n1{color:light-dark(#1b63c9,#8fc4ff)}#campo .n2,#muestra .n2{color:light-dark(#157a3c,#7fe0a0)}
+#campo .n3{color:light-dark(#d01f35,#ff8b96)}#campo .n4{color:light-dark(#7430c9,#d0a8ff)}
+#campo .n5{color:light-dark(#a84a00,#ffb27a)}#campo .n6{color:light-dark(#00707a,#7fe3ea)}
+#acciones{display:flex;gap:8px;margin-top:12px}#acciones button{flex:1}
+#castigo{margin:12px 0 0;text-align:center;font-weight:900;color:var(--fija)}

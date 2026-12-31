@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Aros en el agua</title>
+<meta name="description" content="Aros en el agua: enchola los ocho aros en los palitos con dos botones que empujan el agua. Para 1 a 8 jugadores.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;900&family=Patrick+Hand&display=swap">
+<link rel="stylesheet" href="../comun/estilos.css">
+<link rel="stylesheet" href="../comun/mesa.css">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+
+<main id="inicio" hidden>
+  <section class="hoja ejemplo" aria-label="Ejemplo de un tanque">
+    <canvas id="muestra" width="600" height="760" role="img" aria-label="Tanque con aros flotando y otros ya encholados"></canvas>
+    <ul><li><strong>Con calma</strong> Unos toques levantan los aros. Después, deja que bajen sobre los palitos.</li></ul>
+  </section>
+  <form id="config">
+    <a class="volver" href="../">Todos los juegos</a>
+    <h1>Aros en el agua</h1>
+    <p>Como el juguete: dos botones empujan el agua para encholar los ocho aros en los palitos.</p>
+    <button type="button" id="continuar" class="grande" hidden>Continuar partida</button>
+    <div id="opciones"></div>
+    <div id="reglas">
+      <fieldset id="reglas-tiempo"><legend>Tiempo</legend><div class="opciones">
+        <label><input type="radio" name="tiempo" id="tiempo-60" value="60"><span>1 min</span></label>
+        <label><input type="radio" name="tiempo" id="tiempo-120" value="120" checked><span>2 min</span></label>
+        <label><input type="radio" name="tiempo" id="tiempo-180" value="180"><span>3 min</span></label>
+      </div></fieldset>
+    </div>
+    <button class="grande" id="empezar">Nueva partida</button>
+    <p class="nota">Cada quien tiene su propio tanque. Gana quien enchole los ocho primero, o quien lleve más al acabarse el tiempo. En solitario no hay límite: juegas por tu mejor tiempo. Con teclado: A y L o las flechas; en multijugador local, A y S contra K y L.</p>
+  </form>
+</main>
+
+<main id="partida" hidden>
+  <header>
+    <button id="salir" class="suave">Menú</button>
+    <span id="marcador"></span>
+  </header>
+  <section id="cuaderno" class="hoja">
+    <div class="cinta"><span id="titulo"></span><span id="tiempo" role="timer"></span></div>
+    <div id="tanques"></div>
+  </section>
+  <section class="panel">
+    <div id="puntos"></div>
+    <div id="invitacion" hidden></div>
+    <p id="conexion" role="status" hidden></p>
+    <p id="estado" role="status"></p>
+    <div id="final" hidden>
+      <button id="revancha" class="grande">Revancha</button>
+      <button id="otra" class="suave">Cambiar de partida</button>
+    </div>
+  </section>
+</main>
+
+<script src="../comun/codigos.js"></script>
+<script src="../comun/asientos.js"></script>
+<script src="../comun/conexion.js"></script>
+<script src="../comun/menu.js"></script>
+<script src="juego.js"></script>
+<script src="../comun/sala-anfitrion.js"></script>
+<script src="sala.js"></script>
+<script src="../comun/app-mesa.js"></script>
+<script src="agua.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
