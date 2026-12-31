@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Sopa de letras</title>
+<meta name="description" content="Sopa de letras para 2 a 8 jugadores: todos buscan en la misma sopa. En línea o contra la máquina.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;900&family=Patrick+Hand&display=swap">
+<link rel="stylesheet" href="../comun/estilos.css">
+<link rel="stylesheet" href="../comun/mesa.css">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+
+<main id="inicio" hidden>
+  <section class="hoja ejemplo" aria-label="Ejemplo de sopa de letras">
+    <div id="muestra" class="sopa" aria-hidden="true"></div>
+    <ul><li><strong class="j0">Ana encontró GATO</strong> Suma 4 puntos.</li><li><strong class="j1">Beto encontró LORO</strong> Estaba en diagonal.</li></ul>
+  </section>
+  <form id="config">
+    <a class="volver" href="../">Todos los juegos</a>
+    <h1>Sopa de letras</h1>
+    <p>Todos buscan en la misma sopa al mismo tiempo. Cada palabra es de quien la encuentre primero.</p>
+    <button type="button" id="continuar" class="grande" hidden>Continuar partida</button>
+    <div id="opciones"></div>
+    <div id="reglas">
+      <fieldset><legend>Tamaño de la hoja</legend><div class="opciones">
+        <label><input type="radio" name="n" id="n-10" value="10" checked><span>10 × 10</span></label>
+        <label><input type="radio" name="n" id="n-12" value="12"><span>12 × 12</span></label>
+        <label><input type="radio" name="n" id="n-14" value="14"><span>14 × 14</span></label>
+      </div></fieldset>
+      <fieldset><legend><label for="tema">Tema</label></legend><select id="tema"></select></fieldset>
+    </div>
+    <button class="grande" id="empezar">Nueva partida</button>
+    <p class="nota">Arrastra desde la primera letra hasta la última, o toca una y después la otra. Cada palabra vale un punto por letra. En la hoja de 10 van hacia la derecha, hacia abajo y en diagonal; en las de 12 y 14 también pueden ir al revés.</p>
+  </form>
+</main>
+
+<main id="partida" hidden>
+  <header>
+    <button id="salir" class="suave">Menú</button>
+    <span id="marcador"></span>
+  </header>
+  <section id="cuaderno" class="hoja">
+    <div class="cinta"><span id="titulo"></span><span id="tiempo" role="timer"></span></div>
+    <div id="sopa" class="sopa" role="grid" aria-label="Sopa de letras" tabindex="0"></div>
+    <ul id="lista" aria-label="Palabras"></ul>
+  </section>
+  <section class="panel">
+    <div id="puntos"></div>
+    <div id="invitacion" hidden></div>
+    <p id="conexion" role="status" hidden></p>
+    <p id="estado" role="status"></p>
+    <div id="final" hidden>
+      <button id="revancha" class="grande">Revancha</button>
+      <button id="otra" class="suave">Cambiar de partida</button>
+    </div>
+  </section>
+</main>
+
+<script src="../comun/codigos.js"></script>
+<script src="../comun/asientos.js"></script>
+<script src="../comun/conexion.js"></script>
+<script src="../comun/menu.js"></script>
+<script src="../comun/palabras.js"></script>
+<script src="juego.js"></script>
+<script src="../comun/sala-anfitrion.js"></script>
+<script src="sala.js"></script>
+<script src="../comun/app-mesa.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

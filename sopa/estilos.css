@@ -1,0 +1,17 @@
+/* Propio de Sopa de letras; lo común está en ../comun/estilos.css y ../comun/mesa.css */
+.sopa{position:relative;display:grid;grid-template-columns:repeat(var(--n),1fr);aspect-ratio:1;background:var(--papel);touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+.sopa span{position:relative;z-index:1;display:grid;place-items:center;font:400 clamp(17px,calc(300px/var(--n)),32px)/1 "Patrick Hand",cursive;color:var(--texto)}
+.sopa svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke-linecap:round;stroke-width:.72}
+.sopa line{stroke:var(--fondo)}
+.sopa line.eleccion{stroke:light-dark(#ffe07a,#5a68b5)}
+.sopa line.faltante{stroke:var(--borde);stroke-width:.06;stroke-dasharray:.14 .14}
+#sopa:focus-visible span.cursor{outline:3px solid var(--fija);outline-offset:-2px;border-radius:6px}
+#sopa:focus-visible{outline:none}
+#muestra{max-width:260px;margin-bottom:18px}
+#lista{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+#lista li{padding:3px 10px;border:2px solid var(--borde);border-radius:8px;background:var(--papel);font-weight:700;font-size:15px}
+#lista li::first-letter{text-transform:uppercase}
+#lista li.hallada{background:var(--fondo);border-color:var(--color);text-decoration:line-through}
+#lista li.perdida{border-style:dashed}
+#tema{width:100%;min-height:48px;padding:4px 12px;font:inherit;font-weight:700;color:inherit;border:2px solid var(--borde);border-radius:10px;background:var(--papel)}
+@media(max-width:700px){#cuaderno{padding:10px 8px}}

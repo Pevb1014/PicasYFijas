@@ -1,6 +1,6 @@
 # Juegos de cuaderno
 
-Juegos de papel y lápiz. Se juegan en línea con un enlace de invitación, contra la máquina en tres niveles o entre varios en el mismo equipo. Stop es solo en línea.
+Juegos de papel y lápiz. Se juegan en línea con un enlace de invitación, contra la máquina en tres niveles o entre varios en el mismo equipo. Stop y Dibuja y adivina son solo en línea.
 
 ## Picas y Fijas
 
@@ -25,6 +25,25 @@ De 2 a 8 jugadores, cada uno en su dispositivo. También conocido como Tutti Fru
 - Las dudosas van a votación: una palabra se anula si está en contra más de la mitad de quienes no la escribieron. Entre dos, decide el rival.
 - Una palabra única vale 100 puntos y una repetida, 50.
 - Quien crea la sala elige categorías, cantidad de letras y tiempo, y puede seguir sin alguien que perdió la conexión.
+
+## Dibuja y adivina
+
+De 2 a 8 jugadores, cada uno en su dispositivo. Por turnos, uno elige una de tres palabras y la dibuja con el dedo mientras los demás escriben qué es.
+
+- De tres en adelante compiten: adivinar vale de 50 a 100 puntos según la rapidez, y quien dibuja gana hasta 80 según cuántos adivinen.
+- Entre dos los puntos serían siempre iguales, así que juegan en equipo y suman juntos.
+- No importan las tildes, los artículos ni el plural. A mitad de tiempo aparece una letra, y otra cuando queda un cuarto.
+
+## Ahorcado
+
+De 2 a 8 jugadores. Todos adivinan la misma palabra al mismo tiempo, cada uno con su muñeco, sin ver las letras de los demás. En línea, la palabra la pone un jugador por turnos o el juego. En el mismo equipo, uno la pone y los demás adivinan juntos.
+
+- Adivinar vale 100 puntos, menos 10 por cada fallo; el primero suma 20 más.
+- Quien pone la palabra gana hasta 60, según cuántos no la descubran.
+
+## Sopa de letras
+
+De 2 a 8 jugadores, en línea o contra la máquina. Todos buscan en la misma sopa y cada palabra es de quien la encuentre primero. Vale un punto por letra.
 
 ## Batalla naval
 
@@ -54,6 +73,8 @@ Los navegadores se comunican por tres servidores [MQTT](https://mqtt.org) públi
 - Son servicios públicos sin garantía de disponibilidad, y algunas redes de empresa pueden bloquearlos.
 - En Picas y Fijas y en Batalla naval, el número o la flota no se envían hasta el final. Al empezar se comparte su hash, y al terminar se comprueba que nadie lo cambió ni dio respuestas falsas.
 
+- En Dibuja y adivina, Ahorcado y Sopa de letras dirige el dispositivo de quien crea la sala, así que esa persona no puede cerrar la partida. Cada fase tiene un límite de tiempo: si otro se va, la partida sigue. Las palabras secretas no se muestran en pantalla, pero pasan por ese dispositivo; alguien con conocimientos técnicos podría verlas.
+
 Para usar otros servidores, define `window.SERVIDORES_SALA` con sus direcciones `wss://` antes de abrir una sala.
 
 ## Archivos
@@ -69,5 +90,5 @@ Para usar otros servidores, define `window.SERVIDORES_SALA` con sus direcciones 
 ## Agregar un juego
 
 1. Crea su carpeta con la misma estructura. En `index.html` van `<form id="config">` con `#opciones`, `#continuar` y `#empezar`, y los elementos vacíos `#invitacion` y `#conexion`. `Menu.montar({ cantidades, modos })` genera el resto.
-2. Para jugar en línea, parte de `comun/sala-turnos.js` si todo está a la vista o de `comun/sala-secretos.js` si cada jugador esconde algo. Un protocolo propio, como el de Stop, usa `comun/asientos.js` y debe enviar el estado público completo en cada mensaje, para que perder uno no dañe la partida.
+2. Para jugar en línea, parte de `comun/sala-turnos.js` si todo está a la vista de `comun/sala-secretos.js` si cada jugador esconde algo, o de `comun/sala-anfitrion.js` y `comun/app-mesa.js` si todos actúan a la vez. Un protocolo propio, como el de Stop, usa `comun/asientos.js` y debe enviar el estado público completo en cada mensaje, para que perder uno no dañe la partida.
 3. Agrega su tarjeta en la portada.

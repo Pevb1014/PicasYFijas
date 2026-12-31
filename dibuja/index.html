@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Dibuja y adivina</title>
+<meta name="description" content="Dibuja y adivina en línea, de 2 a 8 jugadores: uno dibuja con el dedo y los demás escriben qué es.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;900&family=Patrick+Hand&display=swap">
+<link rel="stylesheet" href="../comun/estilos.css">
+<link rel="stylesheet" href="../comun/mesa.css">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+
+<main id="inicio" hidden>
+  <section class="hoja ejemplo" aria-label="Ejemplo de un dibujo">
+    <svg viewBox="0 0 280 170" aria-hidden="true"><path class="d1" d="M60 150V90l70-52 70 52v60z"/><path class="d2" d="M112 150v-38h34v38M160 104h22v20h-22z"/><path class="d3" d="M232 40a16 16 0 1 0 .1 0M232 14v10M232 88v-10M206 48h-10M268 48h-10"/></svg>
+    <ul><li><strong>¿Casa?</strong> ¡Ana adivinó y gana 87 puntos!</li></ul>
+  </section>
+  <form id="config">
+    <a class="volver" href="../">Todos los juegos</a>
+    <h1>Dibuja y adivina</h1>
+    <p>Uno dibuja con el dedo y los demás escriben qué es antes de que se acabe el tiempo.</p>
+    <button type="button" id="continuar" class="grande" hidden>Continuar partida</button>
+    <div id="opciones"></div>
+    <div id="reglas">
+      <fieldset><legend>Dibujos por jugador</legend><div class="opciones">
+        <label><input type="radio" name="vueltas" id="vueltas-1" value="1"><span>1</span></label>
+        <label><input type="radio" name="vueltas" id="vueltas-2" value="2" checked><span>2</span></label>
+        <label><input type="radio" name="vueltas" id="vueltas-3" value="3"><span>3</span></label>
+      </div></fieldset>
+      <fieldset><legend>Tiempo por dibujo</legend><div class="opciones">
+        <label><input type="radio" name="tiempo" id="tiempo-60" value="60"><span>1 min</span></label>
+        <label><input type="radio" name="tiempo" id="tiempo-90" value="90" checked><span>1 min y medio</span></label>
+        <label><input type="radio" name="tiempo" id="tiempo-120" value="120"><span>2 min</span></label>
+      </div></fieldset>
+    </div>
+    <button class="grande" id="empezar">Nueva partida</button>
+    <p class="nota">Entre tres o más compiten: quien adivina más rápido gana más, y quien dibuja gana según cuántos adivinen. Entre dos juegan en equipo y suman juntos. No vale escribir letras en el dibujo. Cada persona juega desde su propio dispositivo.</p>
+  </form>
+</main>
+
+<main id="partida" hidden>
+  <header>
+    <button id="salir" class="suave">Menú</button>
+    <span id="marcador"></span>
+  </header>
+  <section id="cuaderno" class="hoja">
+    <div class="cinta"><span id="titulo"></span><span id="tiempo" role="timer"></span></div>
+    <div id="marco">
+      <canvas id="lienzo" width="800" height="600" role="img" aria-label="Dibujo"></canvas>
+      <div id="tapa"><p id="aviso" class="nota-hoja"></p><div id="opciones-palabra"></div></div>
+    </div>
+    <div id="herramientas" hidden>
+      <div id="colores" role="group" aria-label="Colores"></div>
+      <div id="grosores" role="group" aria-label="Grosor"></div>
+      <button id="deshacer" class="suave">Deshacer</button>
+      <button id="limpiar" class="suave">Borrar</button>
+    </div>
+    <form id="decir" hidden autocomplete="off"><input id="texto" maxlength="40" placeholder="¿Qué es?" aria-label="Escribe qué es" autocomplete="off" autocorrect="off" enterkeyhint="send"><button class="grande">Enviar</button></form>
+    <ul id="mensajes" aria-live="polite" aria-label="Respuestas"></ul>
+  </section>
+  <section class="panel">
+    <div id="puntos"></div>
+    <div id="invitacion" hidden></div>
+    <p id="conexion" role="status" hidden></p>
+    <p id="estado" role="status"></p>
+    <div id="final" hidden>
+      <button id="revancha" class="grande">Revancha</button>
+      <button id="otra" class="suave">Cambiar de partida</button>
+    </div>
+  </section>
+</main>
+
+<script src="../comun/codigos.js"></script>
+<script src="../comun/asientos.js"></script>
+<script src="../comun/conexion.js"></script>
+<script src="../comun/menu.js"></script>
+<script src="../comun/palabras.js"></script>
+<script src="juego.js"></script>
+<script src="../comun/sala-anfitrion.js"></script>
+<script src="sala.js"></script>
+<script src="lienzo.js"></script>
+<script src="../comun/app-mesa.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
