@@ -21,3 +21,7 @@ nav h2{font-size:30px;font-weight:900;line-height:1.1;margin:0 0 6px}
 .renglones b{grid-row:1/4;display:grid;place-items:center;width:84px;height:84px;font-size:62px;line-height:1;font-weight:400;color:var(--fija);border:4px solid var(--fija);border-radius:50%;background:var(--papel)}
 .dibujo .mini{stroke:light-dark(#8fa3cf,#7c8bd0)}
 .dibujo .barco{fill:light-dark(#aab5d6,#98a6e0);stroke:light-dark(#24306a,#141b42);stroke-width:2.2}
+.dibujo path.grueso{stroke-width:6;stroke-linejoin:round}
+.dibujo g.lb{fill:none;stroke-width:4}
+.dibujo .marca{stroke-width:28}.dibujo .marca.a{stroke:light-dark(#cfe2ff,#2c559c)}.dibujo .marca.b{stroke:light-dark(#ffd3d8,#8a3350)}
+.celdas{fill:var(--tinta)}

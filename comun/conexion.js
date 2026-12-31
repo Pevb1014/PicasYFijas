@@ -46,7 +46,8 @@ const Conexion = (() => {
   // estado() es lo que se envía, y su `clave` identifica a este jugador.
   // otros() son las claves de los demás jugadores que ya se conocen.
   // alMensaje(m) recibe el estado de otro jugador. alLatir() avisa que pudo cambiar la conexión.
-  function abrir({ juego, codigo, estado, otros, alMensaje, alLatir }) {
+  // alSuelto(m) recibe lo que otro envió con enviarSuelto: datos pequeños y frecuentes que se pueden perder.
+  function abrir({ juego, codigo, estado, otros, alMensaje, alLatir, alSuelto = () => {} }) {
     const inicio = Date.now(), vistos = {};
     let clientes = [], secreto = null, cerrada = false;
 
@@ -55,21 +56,25 @@ const Conexion = (() => {
       esperaLarga: () => Date.now() - inicio > ESPERA,
       ausentes: () => otros().filter(c => !(Date.now() - vistos[c] < SIN_SENAL)),
       enviar: () => publicar(!otros().length || conexion.ausentes().length > 0),
+      enviarSuelto: m => transmitir({ suelto: { ...m, clave: estado().clave } }),
       cerrar,
     };
 
     // `responde` pide que los demás contesten enseguida. Una respuesta nunca lo pide,
     // para que dos jugadores no se contesten sin parar.
-    async function publicar(responde) {
+    const publicar = responde => transmitir({ responde, estado: estado() });
+    async function transmitir(objeto) {
       if (!secreto || cerrada) return;
-      const datos = await cifrar(secreto.clave, { responde, estado: estado() });
+      const datos = await cifrar(secreto.clave, objeto);
       if (!cerrada) for (const c of clientes) if (c.connected) c.publish(secreto.tema, datos);
     }
 
     async function recibir(bytes) {
       let m;
       try { m = await descifrar(secreto.clave, bytes); } catch { return; }
-      if (cerrada || !m?.estado || m.estado.clave === estado().clave) return;
+      if (cerrada) return;
+      if (m?.suelto && m.suelto.clave !== estado().clave) return alSuelto(m.suelto);
+      if (!m?.estado || m.estado.clave === estado().clave) return;
       vistos[m.estado.clave] = Date.now();
       alMensaje(m.estado);
       if (cerrada) return;

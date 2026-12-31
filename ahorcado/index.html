@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Ahorcado</title>
+<meta name="description" content="Ahorcado para 2 a 8 jugadores: todos adivinan a la vez, cada uno con su muñeco. En línea, contra la máquina o en el mismo equipo.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;900&family=Patrick+Hand&display=swap">
+<link rel="stylesheet" href="../comun/estilos.css">
+<link rel="stylesheet" href="../comun/mesa.css">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+
+<main id="inicio" hidden>
+  <section class="hoja ejemplo" aria-label="Ejemplo de una palabra a medias">
+    <div id="muestra" aria-hidden="true"></div>
+    <ul><li><strong>Animal, 6 letras</strong> Van dos fallos y quedan cuatro.</li></ul>
+  </section>
+  <form id="config">
+    <a class="volver" href="../">Todos los juegos</a>
+    <h1>Ahorcado</h1>
+    <p>Descubre la palabra letra por letra antes de completar el muñeco. Todos adivinan a la vez.</p>
+    <button type="button" id="continuar" class="grande" hidden>Continuar partida</button>
+    <div id="opciones"></div>
+    <div id="reglas">
+      <fieldset id="quien-pone"><legend>¿Quién pone la palabra?</legend><div class="opciones">
+        <label><input type="radio" name="pone" id="pone-turnos" value="turnos" checked><span>Nosotros, por turnos</span></label>
+        <label><input type="radio" name="pone" id="pone-juego" value="juego"><span>El juego</span></label>
+      </div></fieldset>
+      <fieldset><legend>Palabras por jugador</legend><div class="opciones">
+        <label><input type="radio" name="vueltas" id="vueltas-1" value="1" checked><span>1</span></label>
+        <label><input type="radio" name="vueltas" id="vueltas-2" value="2"><span>2</span></label>
+        <label><input type="radio" name="vueltas" id="vueltas-3" value="3"><span>3</span></label>
+      </div></fieldset>
+    </div>
+    <button class="grande" id="empezar">Nueva partida</button>
+    <p class="nota">Adivinar vale 100 puntos, menos 10 por cada fallo, y el primero suma 20 más. Quien pone la palabra gana hasta 60, según cuántos no la descubran. Con 6 fallos se completa el muñeco. En el mismo equipo, uno pone la palabra y los demás adivinan juntos.</p>
+  </form>
+</main>
+
+<main id="partida" hidden>
+  <header>
+    <button id="salir" class="suave">Menú</button>
+    <span id="marcador"></span>
+  </header>
+  <section id="cuaderno" class="hoja">
+    <div class="cinta"><span id="titulo"></span><span id="tiempo" role="timer"></span></div>
+    <p id="aviso" class="nota-hoja" hidden></p>
+    <form id="poner" hidden autocomplete="off">
+      <label>Palabra o frase corta<input id="palabra" maxlength="24" autocomplete="off" autocorrect="off" spellcheck="false"></label>
+      <label>Pista (opcional)<input id="pista" maxlength="40" placeholder="Por ejemplo: animal" autocomplete="off"></label>
+      <p id="problema" role="status" hidden></p>
+      <button class="grande">Poner palabra</button>
+    </form>
+    <div id="mio" hidden></div>
+    <div id="teclado" role="group" aria-label="Letras" hidden></div>
+    <div id="otros"></div>
+  </section>
+  <section class="panel">
+    <div id="puntos"></div>
+    <div id="invitacion" hidden></div>
+    <p id="conexion" role="status" hidden></p>
+    <p id="estado" role="status"></p>
+    <button id="seguir" class="grande" hidden>Siguiente palabra</button>
+    <div id="final" hidden>
+      <button id="revancha" class="grande">Revancha</button>
+      <button id="otra" class="suave">Cambiar de partida</button>
+    </div>
+  </section>
+</main>
+
+<script src="../comun/codigos.js"></script>
+<script src="../comun/asientos.js"></script>
+<script src="../comun/conexion.js"></script>
+<script src="../comun/menu.js"></script>
+<script src="../comun/palabras.js"></script>
+<script src="juego.js"></script>
+<script src="../comun/sala-anfitrion.js"></script>
+<script src="sala.js"></script>
+<script src="../comun/app-mesa.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

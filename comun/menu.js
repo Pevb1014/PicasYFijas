@@ -138,8 +138,9 @@ const Menu = (() => {
   // Une la partida con la red. `Sala` es el protocolo del juego:
   //   publico(p), presentar(p, mensaje) → si pertenece, avanzar(p, ultimos).
   // ultimos[clave] es el último estado recibido de cada jugador.
+  // Si existe Sala.callar(p) y da verdadero, los cambios que llegan de otros no se contestan.
   // alCambiar() se llama cuando hay que guardar y volver a pintar.
-  function crearEnlace({ juego, partida, Sala, alCambiar, pintar }) {
+  function crearEnlace({ juego, partida, Sala, alCambiar, pintar, alSuelto }) {
     let conexion = null, ultimos = {}, texto = '';
 
     function situacion() {
@@ -165,7 +166,7 @@ const Menu = (() => {
       Sala.avanzar(p, ultimos);
       if (!propio && JSON.stringify(p) === antes) return pertenece;
       alCambiar();
-      if (conexion) conexion.enviar();
+      if (conexion && (propio || !Sala.callar?.(p))) conexion.enviar();
       return pertenece;
     }
 
@@ -177,6 +178,7 @@ const Menu = (() => {
           estado: () => Sala.publico(partida()),
           // `fuera` marca los asientos con los que ya no se cuenta.
           otros: () => s.asientos.filter((a, j) => a.clave !== s.clave && !s.fuera?.[j]).map(a => a.clave),
+          alSuelto,
           alLatir: () => { if (situacion() !== texto) pintar(); },
           alMensaje: m => aplicar(p => {
             const pertenece = Sala.presentar(p, m);
@@ -193,6 +195,7 @@ const Menu = (() => {
         const s = partida()?.sala;
         return s && conexion ? conexion.ausentes().map(c => s.asientos.findIndex(a => a.clave === c)) : [];
       },
+      enviarSuelto: m => { if (conexion) conexion.enviarSuelto(m); },
       // Tras un cambio hecho en este dispositivo.
       sincronizar: () => aplicar(null, true),
       // Muestra la invitación y los avisos de conexión. Sin sala, los oculta.

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Juegos de cuaderno</title>
-<meta name="description" content="Juegos de papel y lápiz: Picas y Fijas, Cuadritos, Stop, Batalla naval, Triqui y Súper Triqui. En línea con un enlace, contra la máquina o en el mismo equipo.">
+<meta name="description" content="Juegos de papel y lápiz: Picas y Fijas, Cuadritos, Stop, Dibuja y adivina, Ahorcado, Sopa de letras, Batalla naval, Triqui y Súper Triqui. En línea con un enlace, contra la máquina o en el mismo equipo.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script>
 // Los primeros enlaces de invitación de Picas y Fijas apuntaban a esta página.
@@ -44,6 +44,37 @@ if (/^#sala-/.test(location.hash)) location.replace('picas-y-fijas/' + location.
       </div>
       <h2>Stop</h2>
       <span>Una letra y una palabra por categoría, contra el tiempo. De 2 a 8 jugadores, en línea.</span>
+    </a>
+    <a class="hoja" href="dibuja/">
+      <div class="dibujo" aria-hidden="true">
+        <svg viewBox="-3 -3 206 126">
+          <path class="lb grueso" d="M30 110V58l45-36 45 36v52z"/><path class="la grueso" d="M64 110V80h24v30"/>
+          <path class="borde" d="M142 98l36-66 14 8-36 66-16 8z"/><path class="borde" d="M170 46l14 8"/>
+        </svg>
+      </div>
+      <h2>Dibuja y adivina</h2>
+      <span>Uno dibuja con el dedo y los demás adivinan. De 2 a 8 jugadores, en línea.</span>
+    </a>
+    <a class="hoja" href="ahorcado/">
+      <div class="dibujo" aria-hidden="true">
+        <svg viewBox="-3 -3 206 126">
+          <path class="borde" d="M4 116h50M26 116V6h56v18M26 28l20-22"/>
+          <g class="lb"><circle cx="82" cy="35" r="11"/><path d="M82 46v34M82 56l-16 12M82 56l16 12"/></g>
+          <path class="borde" d="M112 104h20M142 104h20M172 104h20"/><g class="ta"><text x="122" y="88">O</text><text x="182" y="88">O</text></g>
+        </svg>
+      </div>
+      <h2>Ahorcado</h2>
+      <span>Todos adivinan la palabra a la vez, cada uno con su muñeco. De 2 a 8 jugadores.</span>
+    </a>
+    <a class="hoja" href="sopa/">
+      <div class="dibujo" aria-hidden="true">
+        <svg viewBox="0 0 200 120">
+          <path class="marca a" d="M20 20h120"/><path class="marca b" d="M20 100h120"/>
+          <g class="celdas"><text x="20" y="20">G</text><text x="60" y="20">A</text><text x="100" y="20">T</text><text x="140" y="20">O</text><text x="180" y="20">S</text><text x="20" y="60">R</text><text x="60" y="60">L</text><text x="100" y="60">E</text><text x="140" y="60">M</text><text x="180" y="60">I</text><text x="20" y="100">P</text><text x="60" y="100">A</text><text x="100" y="100">T</text><text x="140" y="100">O</text><text x="180" y="100">L</text></g>
+        </svg>
+      </div>
+      <h2>Sopa de letras</h2>
+      <span>Todos buscan en la misma sopa: la palabra es de quien la encuentre primero. De 2 a 8 jugadores.</span>
     </a>
     <a class="hoja" href="batalla-naval/">
       <div class="dibujo" aria-hidden="true">

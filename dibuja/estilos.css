@@ -1,0 +1,28 @@
+/* Propio de Dibuja y adivina; lo común está en ../comun/estilos.css y ../comun/mesa.css */
+.ejemplo svg{width:100%;margin-bottom:14px;fill:none;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+.d1{stroke:var(--fija)}.d2{stroke:var(--pica)}.d3{stroke:light-dark(#e08a00,#ffcb2e)}
+#titulo{font:400 26px/1.15 "Patrick Hand",cursive;color:var(--tinta);overflow-wrap:anywhere}
+#titulo.vista{letter-spacing:.22em;font-size:30px}
+#marco{position:relative;aspect-ratio:4/3;border:2px solid var(--borde);border-radius:8px;overflow:hidden;background:#fff}
+#lienzo{display:block;width:100%;height:100%}
+#lienzo.activo{touch-action:none;cursor:crosshair}
+#tapa{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:14px;padding:16px;text-align:center;background:var(--papel)}
+#opciones-palabra{display:grid;gap:8px;width:min(100%,280px)}
+#opciones-palabra:empty{display:none}
+#opciones-palabra button{font:400 24px/1.1 "Patrick Hand",cursive;min-height:48px}
+#herramientas{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#colores{flex:1 0 100%;display:grid;grid-template-columns:repeat(11,1fr);gap:4px}
+#colores button{min-height:0;aspect-ratio:1;padding:0;border-radius:50%;background:var(--tono)}
+#colores button:last-child{border-radius:8px;border-style:dashed;background:#fff}
+#colores button[aria-pressed=true]{box-shadow:0 0 0 2px var(--papel),0 0 0 5px var(--borde)}
+#grosores{display:flex;gap:6px}
+#grosores button{display:grid;place-items:center;width:42px;padding:0}
+#grosores i{display:block;border-radius:50%;background:currentColor}
+#deshacer,#limpiar{flex:1 0 auto;padding-inline:6px;font-size:15px}
+#decir{display:flex;gap:8px;margin-top:10px}
+#decir .grande{flex:none;width:auto;min-height:46px;margin:0;font-size:17px}
+#mensajes{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:4px;max-height:190px;overflow-y:auto}
+#mensajes:empty{display:none}
+#mensajes li{padding:3px 10px;border-radius:8px;background:var(--papel);overflow-wrap:anywhere}
+#mensajes b{color:var(--color)}
+#mensajes li.acierto{background:light-dark(#c9efd5,#22663f);font-weight:700}
