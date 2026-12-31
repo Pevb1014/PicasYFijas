@@ -50,3 +50,18 @@ test('la máquina siempre acierta, y juega mejor en cada nivel', () => {
   assert.ok(promedio.facil > promedio.normal + 1);
   assert.ok(promedio.dificil < 6.5);
 });
+
+test('en difícil no favorece los números bajos', () => {
+  let aciertos = 0;
+  const partidas = 400;
+  for (let p = 0; p < partidas; p++) {
+    const h = [];
+    for (let i = 0; i < 3 && h.at(-1)?.fijas !== 4; i++) {
+      const intento = J.jugarMaquina(h, 'dificil');
+      h.push({ intento, ...J.calificar('1234', intento) });
+    }
+    aciertos += h.at(-1).fijas === 4;
+  }
+  console.log('Acierta 1234 en 3 turnos:', aciertos / partidas);
+  assert.ok(aciertos / partidas < 0.1);
+});

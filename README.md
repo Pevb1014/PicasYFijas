@@ -21,19 +21,19 @@ Settings → Pages → Source: *Deploy from a branch* → rama `main`, carpeta `
 
 ## Cómo funciona el modo en línea
 
-Los navegadores se conectan entre sí por WebRTC con [PeerJS](https://peerjs.com). El servidor público de PeerJS solo los presenta; no hay servidor propio ni cuentas.
+Los navegadores se comunican por tres servidores [MQTT](https://mqtt.org) públicos y gratuitos (EMQX, HiveMQ y Mosquitto), usados a la vez por si uno falla. No hay servidor propio ni cuentas.
 
-- Ambos deben tener la página abierta. Si la conexión se cae o alguien recarga, la partida se recupera sola; si alguien cierra la pestaña, hay que crear otra sala.
-- Algunas redes restrictivas (empresas, ciertos datos móviles) pueden impedir la conexión.
-- En una conexión directa, cada navegador puede conocer la dirección IP del otro.
+- Los mensajes van cifrados con una clave que sale del código de sala. Quien tenga el código puede leerlos.
+- Ambos deben tener la partida abierta. Si la conexión se cae o alguien recarga, la partida se recupera sola; si alguien cierra la pestaña, hay que crear otra sala.
+- Son servicios públicos sin garantía de disponibilidad, y algunas redes de empresa pueden bloquearlos.
 - En Picas y Fijas el número secreto no se envía hasta el final. Al empezar se comparte su hash, y al terminar se comprueba que nadie lo cambió ni dio pistas falsas.
 
-Para usar tu propio servidor PeerJS, define `window.PICAS_PEER` con sus opciones antes de cargar `conexion.js`.
+Para usar otros servidores, define `window.SERVIDORES_SALA` con sus direcciones `wss://` antes de abrir una sala.
 
 ## Archivos
 
 - `index.html`, `portada.css`: portada con los juegos
-- `comun/`: estilos, menú, códigos de sala, conexión y PeerJS 1.5.5 (licencia MIT)
+- `comun/`: estilos, menú, códigos de sala, conexión y MQTT.js 5.18.1 (licencia MIT)
 - `picas-y-fijas/`, `cuadritos/`: un juego por carpeta
   - `juego.js`: reglas y estrategia de la máquina
   - `sala.js`: protocolo en línea
