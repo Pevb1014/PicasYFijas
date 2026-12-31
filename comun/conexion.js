@@ -2,11 +2,11 @@
 // El servidor público de PeerJS solo presenta a los jugadores; si no hay ruta
 // directa, los datos cifrados pueden pasar por sus servidores de retransmisión.
 const Conexion = (() => {
-  const PREFIJO = 'picas-y-fijas-';
   const LATIDO = 5000, SIN_SENAL = 70000, REINTENTO = 12000;
 
   // alMensaje(m) devuelve false si quien escribe no pertenece a la sala.
-  function abrir({ codigo, anfitrion, estado, alMensaje, alCambiar }) {
+  function abrir({ juego, codigo, anfitrion, estado, alMensaje, alCambiar }) {
+    const id = `${juego}-${codigo}`;
     let peer = null, canal = null, situacion = '', ultimo = 0, intento = 0, cerrada = false;
 
     const cambiar = s => { if (!cerrada && s !== situacion) { situacion = s; alCambiar(s); } };
@@ -45,7 +45,7 @@ const Conexion = (() => {
     function buscar() {
       if (anfitrion || activo() || !peer || !peer.open || Date.now() - intento < REINTENTO) return;
       intento = Date.now();
-      const c = peer.connect(PREFIJO + codigo, { reliable: true, serialization: 'json' });
+      const c = peer.connect(id, { reliable: true, serialization: 'json' });
       if (!c) return;
       c.on('open', () => c.send(estado()));
       atender(c);
@@ -53,7 +53,7 @@ const Conexion = (() => {
 
     function iniciar() {
       const opciones = window.PICAS_PEER || {};
-      const este = peer = anfitrion ? new Peer(PREFIJO + codigo, opciones) : new Peer(opciones);
+      const este = peer = anfitrion ? new Peer(id, opciones) : new Peer(opciones);
       este.on('open', () => {
         if (este !== peer) return;
         if (!activo()) cambiar(anfitrion ? 'esperando' : 'buscando');

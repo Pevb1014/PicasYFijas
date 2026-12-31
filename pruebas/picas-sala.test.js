@@ -1,7 +1,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const Juego = require('../juego.js');
-const S = require('../sala.js');
+const Juego = require('../picas-y-fijas/juego.js');
+const C = require('../comun/codigos.js');
+const S = require('../picas-y-fijas/sala.js');
 
 const pasar = (de, a) => S.recibir(a, JSON.parse(JSON.stringify(S.publico(de))));
 const intercambiar = (a, b) => { for (let i = 0; i < 4; i++) { pasar(a, b); pasar(b, a); } };
@@ -69,7 +70,7 @@ test('ignora a terceros, mensajes inválidos y jugadas fuera de turno', async ()
 });
 
 test('códigos de sala', () => {
-  assert.ok(S.codigoValido(S.nuevoCodigo()));
-  assert.equal(S.limpiarCodigo(' ab-cd23 '), 'ABCD23');
-  assert.ok(!S.codigoValido('ABC'));
+  assert.ok(C.valido(C.nuevo()));
+  assert.equal(C.limpiar(' ab-cd23 '), 'ABCD23');
+  assert.ok(!C.valido('ABC'));
 });
