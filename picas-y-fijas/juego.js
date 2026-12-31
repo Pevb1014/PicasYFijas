@@ -28,57 +28,91 @@ const Juego = (() => {
 
   const alAzar = (lista = TODOS, azar = Math.random) => lista[Math.floor(azar() * lista.length)];
 
-  // La máquina solo recibe su historial de pistas, nunca el número secreto.
-  function jugarMaquina(historial, nivel, azar = Math.random) {
-    if (!historial.length) return alAzar(TODOS, azar);
-    if (nivel === 'facil') {
-      // Solo recuerda las dos últimas pistas, pero no repite intentos.
-      const usados = historial.map(h => h.intento);
-      return alAzar(candidatos(historial.slice(-2)).filter(n => !usados.includes(n)), azar);
-    }
-    const posibles = candidatos(historial);
-    if (nivel !== 'dificil' || posibles.length < 3) return alAzar(posibles, azar);
+  // ---- Partida de 2 o 3 jugadores ----
+  // Cada intento se prueba a la vez contra los números de todos los rivales.
+  // jugadas[i] = { autor, intento, pistas }, con pistas[j] = { fijas, picas } sobre el
+  // número del jugador j (null si aún no responde, y siempre para el propio autor).
 
-    // Difícil: elige el intento que, en promedio, deja menos números posibles.
-    // Se mezclan antes, para no preferir siempre los números más bajos en los empates.
-    for (let i = posibles.length - 1; i > 0; i--) {
-      const j = Math.floor(azar() * (i + 1));
-      [posibles[i], posibles[j]] = [posibles[j], posibles[i]];
-    }
-    const paso = Math.max(1, Math.ceil(posibles.length / 300));
-    let mejor = posibles[0], menor = Infinity;
-    for (let i = 0; i < posibles.length; i += paso) {
-      const grupos = new Array(25).fill(0);
-      for (const n of posibles) {
-        const r = calificar(n, posibles[i]);
-        grupos[r.fijas * 5 + r.picas]++;
+  const completa = g => g.pistas.every((x, j) => j === g.autor || x);
+  const propias = (p, autor) => p.jugadas.filter(g => g.autor === autor);
+  const descubrio = (p, autor, rival) => propias(p, autor).some(g => g.pistas[rival]?.fijas === LARGO);
+  const descubrioTodos = (p, autor) => p.secretos.every((_, j) => j === autor || descubrio(p, autor, j));
+
+  // Todos juegan la misma cantidad de turnos, así empezar no da ventaja. La partida
+  // termina al cerrar la ronda en la que alguien ya descubrió a todos sus rivales.
+  function avanzarTurno(p) {
+    const n = p.secretos.length;
+    if (p.jugadas.length % n === 0) {
+      const ganadores = p.secretos.flatMap((_, j) => descubrioTodos(p, j) ? [j] : []);
+      if (ganadores.length) {
+        p.fase = 'fin';
+        p.ganadores = ganadores;
+        if (ganadores.length === 1) p.victorias[ganadores[0]]++;
+        return;
       }
-      const costo = grupos.reduce((t, g) => t + g * g, 0);
-      if (costo < menor) { menor = costo; mejor = posibles[i]; }
+    }
+    p.turno = (p.turno + 1) % n;
+  }
+
+  // Anota el intento de quien tiene el turno, con las respuestas de los secretos conocidos.
+  function registrar(p, intento) {
+    const g = { autor: p.turno, intento, pistas: p.secretos.map((s, j) => j !== p.turno && s ? calificar(s, intento) : null) };
+    p.jugadas.push(g);
+    if (completa(g)) avanzarTurno(p);
+  }
+
+  // Agrega la respuesta de un rival a la última jugada.
+  function responder(p, rival, { fijas, picas }) {
+    const g = p.jugadas.at(-1);
+    g.pistas[rival] = { fijas, picas };
+    if (completa(g)) avanzarTurno(p);
+  }
+
+  // ---- Máquina ----
+  // Recibe solo lo que se oye en la mesa: por cada rival que le falta descubrir, la
+  // lista de { intento, fijas, picas } sobre su número, dicha por cualquiera.
+  function pistasPara(p, autor) {
+    return p.secretos.flatMap((_, j) => j === autor || descubrio(p, autor, j) ? []
+      : [p.jugadas.filter(g => g.autor !== j).map(g => ({ intento: g.intento, ...g.pistas[j] }))]);
+  }
+
+  function jugarMaquina(rivales, nivel, usados = [], azar = Math.random) {
+    if (rivales.every(h => !h.length)) return alAzar(TODOS, azar);
+    if (nivel === 'facil') {
+      // Se concentra en un rival y solo recuerda sus dos últimas pistas, pero no repite intentos.
+      return alAzar(candidatos(alAzar(rivales, azar).slice(-2)).filter(n => !usados.includes(n)), azar);
+    }
+    const listas = rivales.map(candidatos).sort((a, b) => a.length - b.length);
+    if (nivel !== 'dificil' || listas[0].length < 3) return alAzar(listas[0], azar);
+
+    // Difícil: elige el intento que, en promedio, deja menos números posibles entre todos los rivales.
+    const mezclar = lista => {
+      // Sin mezclar, en los empates preferiría siempre los números más bajos.
+      for (let i = lista.length - 1; i > 0; i--) {
+        const j = Math.floor(azar() * (i + 1));
+        [lista[i], lista[j]] = [lista[j], lista[i]];
+      }
+      return lista;
+    };
+    const muestra = Math.ceil(300 / listas.length);
+    const opciones = listas.flatMap(l => mezclar(l).slice(0, muestra));
+    let mejor = opciones[0], menor = Infinity;
+    for (const intento of opciones) {
+      let costo = 0;
+      for (const posibles of listas) {
+        const grupos = new Array(25).fill(0);
+        for (const n of posibles) {
+          const r = calificar(n, intento);
+          grupos[r.fijas * 5 + r.picas]++;
+        }
+        costo += Math.log(grupos.reduce((s, g) => s + g * g, 0) / posibles.length);
+      }
+      if (costo < menor) { menor = costo; mejor = intento; }
     }
     return mejor;
   }
 
-  // Ambos juegan la misma cantidad de turnos, así empezar no da ventaja.
-  // Devuelve null (sigue), 0 o 1 (ganador) o 'empate'.
-  function resultado(historiales) {
-    const [a, b] = historiales;
-    if (a.length !== b.length) return null;
-    const acerto = h => h.length > 0 && h[h.length - 1].fijas === LARGO;
-    if (acerto(a) && acerto(b)) return 'empate';
-    return acerto(a) ? 0 : acerto(b) ? 1 : null;
-  }
-
-  // Anota el intento de quien tiene el turno y avanza la partida.
-  function registrar(p, intento, { fijas, picas }) {
-    p.historiales[p.turno].push({ intento, fijas, picas });
-    const r = resultado(p.historiales);
-    if (r === null) { p.turno = 1 - p.turno; return; }
-    p.fase = 'fin';
-    p.ganador = r;
-    if (r !== 'empate') p.victorias[r]++;
-  }
-
-  return { LARGO, TODOS, esValido, calificar, candidatos, alAzar, jugarMaquina, resultado, registrar };
+  return { LARGO, TODOS, esValido, calificar, candidatos, alAzar, completa, propias, descubrio, descubrioTodos,
+    registrar, responder, pistasPara, jugarMaquina };
 })();
 if (typeof module !== 'undefined') module.exports = Juego;

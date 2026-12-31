@@ -1,6 +1,9 @@
 /* Propio de Cuadritos; lo común está en ../comun/estilos.css */
 .j0{--color:var(--pica);--fondo:light-dark(#cfe2ff,#2c559c)}
 .j1{--color:var(--fija);--fondo:light-dark(#ffd3d8,#8a3350)}
+/* Verde y morado para los jugadores 3 y 4 */
+.j2{--color:light-dark(#157a3c,#7fe0a0);--fondo:light-dark(#c9efd5,#22663f)}
+.j3{--color:light-dark(#7430c9,#d0a8ff);--fondo:light-dark(#e6d6fb,#5c3a93)}
 strong.j0,strong.j1{color:var(--color)}
 #muestra{display:block;width:100%;max-width:300px;margin-bottom:18px}
 
@@ -21,6 +24,7 @@ strong.j0,strong.j1{color:var(--color)}
 #puntos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #puntos p{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0;padding:6px 14px;background:var(--papel);border:3px solid transparent;border-radius:10px;font-weight:700;overflow-wrap:anywhere;line-height:1.2}
 #puntos p.activa{border-color:var(--color)}
+#puntos small{display:block;font-weight:500;font-size:13px}
 #puntos b{font:400 40px/1 "Patrick Hand",cursive;color:var(--color)}
 @media(max-width:700px){
   #partida{grid-template-rows:auto minmax(240px,calc(100vw - 32px)) auto;align-content:start}

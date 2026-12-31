@@ -23,16 +23,16 @@ const Cuadritos = (() => {
   }
 
   // Reconstruye el tablero: quién puso cada línea, de quién es cada caja y a quién le toca.
-  function tablero(n, inicia, jugadas) {
+  function tablero(n, inicia, jugadas, jugadores = 2) {
     const g = geometria(n);
     const lineas = Array(g.lineas.length).fill(null), duenos = Array(n * n).fill(null);
-    const faltan = g.porCaja.map(l => l.length), puntos = [0, 0];
+    const faltan = g.porCaja.map(l => l.length), puntos = Array(jugadores).fill(0);
     let turno = inicia, cerradas = 0;
     for (const j of jugadas) {
       lineas[j] = turno;
       cerradas = 0;
       for (const c of g.lineas[j].cajas) if (--faltan[c] === 0) { duenos[c] = turno; puntos[turno]++; cerradas++; }
-      if (!cerradas) turno = 1 - turno; // quien cierra juega otra vez
+      if (!cerradas) turno = (turno + 1) % jugadores; // quien cierra juega otra vez
     }
     return { lineas, duenos, puntos, turno, cerradas, fin: jugadas.length === lineas.length };
   }
@@ -45,12 +45,12 @@ const Cuadritos = (() => {
   function registrar(p, j) {
     if (p.fase !== 'juego' || !jugadaValida(p.n, p.jugadas, j)) return false;
     p.jugadas.push(j);
-    const t = tablero(p.n, p.inicia, p.jugadas);
+    const t = tablero(p.n, p.inicia, p.jugadas, p.jugadores);
     if (t.fin) {
-      const [a, b] = t.puntos;
+      const maximo = Math.max(...t.puntos);
       p.fase = 'fin';
-      p.ganador = a === b ? 'empate' : a > b ? 0 : 1;
-      if (a !== b) p.victorias[p.ganador]++;
+      p.ganadores = t.puntos.flatMap((x, j) => x === maximo ? [j] : []);
+      if (p.ganadores.length === 1) p.victorias[p.ganadores[0]]++;
     }
     return true;
   }
@@ -183,7 +183,53 @@ const Cuadritos = (() => {
     return mejor;
   }
 
-  function jugarMaquina(n, jugadas, nivel, azar = Math.random) {
+  // Lo mismo entre tres o más: cada quien busca la mayor ventaja sobre su mejor rival.
+  // Los puntos se cuentan desde quien juega: [propios, siguiente, …].
+  function mejorFinalVarios(e, libres, jugadores) {
+    const memo = new Map();
+    const ventaja = v => v[0] - Math.max(...v.slice(1));
+    const probar = (i, mascara) => {
+      const cierra = quitar(e, libres[i]), v = valor(mascara & ~(1 << i));
+      e.libre[libres[i]] = true;
+      for (const c of e.g.lineas[libres[i]].cajas) e.grado[c]++;
+      return cierra ? [v[0] + cierra, ...v.slice(1)] : [v.at(-1), ...v.slice(0, -1)];
+    };
+    const mejorDe = mascara => {
+      let mejor = null;
+      for (let i = 0; i < libres.length; i++) if (mascara & (1 << i)) {
+        const v = probar(i, mascara);
+        if (!mejor || ventaja(v) > ventaja(mejor.v)) mejor = { i, v };
+      }
+      return mejor;
+    };
+    function valor(mascara) {
+      if (!mascara) return Array(jugadores).fill(0);
+      if (!memo.has(mascara)) memo.set(mascara, mejorDe(mascara).v);
+      return memo.get(mascara);
+    }
+    return libres[mejorDe((1 << libres.length) - 1).i];
+  }
+
+  // Entre tres o más no hay a quién obligar con certeza: se comparan las mejores
+  // opciones jugando muchos finales posibles, durante un tiempo corto.
+  const TIEMPO = 200;
+  function simular(n, jugadas, e, libres, cierran, jugadores, azar) {
+    const costo = l => { const c = copiar(e); quitar(c, l); return cerrarTodo(c); };
+    const mezcla = libres.map(l => ({ l, orden: (cierran.includes(l) ? -1 : costo(l)) + azar() / 2 })).sort((a, b) => a.orden - b.orden);
+    const opciones = mezcla.slice(0, 10).map(({ l }) => ({ l, total: 0 }));
+    // Quién empezó solo cambia la numeración, así que se puede suponer que fue el 0.
+    const { turno } = tablero(n, 0, jugadas, jugadores);
+    const limite = Date.now() + TIEMPO;
+    for (let vuelta = 0; vuelta < 60 && (vuelta < 2 || Date.now() < limite); vuelta++) for (const o of opciones) {
+      const lista = [...jugadas, o.l];
+      while (lista.length < e.libre.length) lista.push(jugarMaquina(n, lista, 'normal', jugadores, azar));
+      const { puntos } = tablero(n, 0, lista, jugadores), mio = puntos[turno];
+      const rival = Math.max(...puntos.filter((_, j) => j !== turno));
+      o.total += (mio - rival) / 10 + (mio > rival ? 1 : 0);
+    }
+    return opciones.reduce((a, b) => b.total > a.total ? b : a).l;
+  }
+  function jugarMaquina(n, jugadas, nivel, jugadores = 2, azar = Math.random) {
     const g = geometria(n);
     const e = { g, libre: Array(g.lineas.length).fill(true), grado: g.porCaja.map(l => l.length) };
     jugadas.forEach(j => quitar(e, j));
@@ -194,16 +240,18 @@ const Cuadritos = (() => {
     if (nivel === 'facil') return alAzar(cierran.length && azar() < 0.7 ? cierran : libres, azar);
 
     const dificil = nivel === 'dificil';
-    if (dificil && libres.length <= 14) return mejorFinal(e, libres);
+    const duelo = jugadores === 2;
+    if (dificil && libres.length <= (duelo ? 14 : 12)) return duelo ? mejorFinal(e, libres) : mejorFinalVarios(e, libres, jugadores);
+    if (dificil && !duelo && libres.length <= 60) return simular(n, jugadas, e, libres, cierran, jugadores, azar);
     const seguras = libres.filter(l => g.lineas[l].cajas.every(c => e.grado[c] > 2));
-    if (cierran.length) return dificil && !seguras.length ? cerrarConControl(e) : alAzar(cierran, azar);
+    if (cierran.length) return dificil && duelo && !seguras.length ? cerrarConControl(e) : alAzar(cierran, azar);
     if (seguras.length) return alAzar(seguras, azar);
 
     // Hay que regalar algo: lo menos posible.
     const costos = libres.map(l => { const c = copiar(e); quitar(c, l); return cerrarTodo(c); });
     const minimo = Math.min(...costos);
     let opciones = libres.filter((_, i) => costos[i] === minimo);
-    if (dificil && minimo === 2) {
+    if (dificil && duelo && minimo === 2) {
       // Partir la pareja por la mitad impide que el rival la use para ceder el turno.
       const medias = opciones.filter(l => g.lineas[l].cajas.every(c => e.grado[c] === 2));
       if (medias.length) opciones = medias;

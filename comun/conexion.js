@@ -1,6 +1,6 @@
 // Comunicación de una sala a través de servidores MQTT públicos.
 //
-// Los dos navegadores publican y escuchan en los mismos servidores, así que
+// Todos los jugadores publican y escuchan en los mismos servidores, así que
 // funciona aunque sus redes no puedan conectarse entre sí. Se usan todos los
 // servidores a la vez: como cada mensaje lleva el estado completo, recibirlo
 // repetido no importa y basta con que uno funcione.
@@ -44,72 +44,56 @@ const Conexion = (() => {
   }
 
   // estado() es lo que se envía, y su `clave` identifica a este jugador.
-  // rival() es la clave del rival, si ya se conoce.
-  // alMensaje(m) devuelve false si quien escribe no pertenece a la sala.
-  function abrir({ juego, codigo, anfitrion, estado, rival, alMensaje, alCambiar }) {
-    const inicio = Date.now();
-    let clientes = [], secreto = null, situacion = '', ultimo = 0, cerrada = false;
+  // otros() son las claves de los demás jugadores que ya se conocen.
+  // alMensaje(m) recibe el estado de otro jugador. alLatir() avisa que pudo cambiar la conexión.
+  function abrir({ juego, codigo, estado, otros, alMensaje, alLatir }) {
+    const inicio = Date.now(), vistos = {};
+    let clientes = [], secreto = null, cerrada = false;
 
-    const hayServidor = () => clientes.some(c => c.connected);
-    const conectado = () => Date.now() - ultimo < SIN_SENAL;
+    const conexion = {
+      hayServidor: () => clientes.some(c => c.connected),
+      esperaLarga: () => Date.now() - inicio > ESPERA,
+      ausentes: () => otros().filter(c => !(Date.now() - vistos[c] < SIN_SENAL)),
+      enviar: () => publicar(!otros().length || conexion.ausentes().length > 0),
+      cerrar,
+    };
 
-    function revisar() {
-      if (cerrada) return;
-      const espera = Date.now() - inicio > ESPERA;
-      const s = !hayServidor() ? (espera ? 'sinservidor' : 'conectando')
-        : conectado() ? 'conectado'
-        : ultimo || rival() ? 'perdido'
-        : anfitrion ? 'esperando' : espera ? 'noexiste' : 'buscando';
-      if (s !== situacion) { situacion = s; alCambiar(s); }
-    }
-
-    async function publicar(mensaje) {
+    // `responde` pide que los demás contesten enseguida. Una respuesta nunca lo pide,
+    // para que dos jugadores no se contesten sin parar.
+    async function publicar(responde) {
       if (!secreto || cerrada) return;
-      const datos = await cifrar(secreto.clave, mensaje);
-      const tema = `juegos-de-cuaderno/${secreto.canal}/${anfitrion ? 'invitado' : 'anfitrion'}`;
-      if (!cerrada) for (const c of clientes) if (c.connected) c.publish(tema, datos);
-    }
-    // El anfitrión no envía nada hasta saber a quién. `responde` pide respuesta inmediata.
-    function enviar() {
-      if (anfitrion && !rival()) return;
-      publicar({ para: rival(), responde: !conectado(), estado: estado() });
+      const datos = await cifrar(secreto.clave, { responde, estado: estado() });
+      if (!cerrada) for (const c of clientes) if (c.connected) c.publish(secreto.tema, datos);
     }
 
     async function recibir(bytes) {
       let m;
       try { m = await descifrar(secreto.clave, bytes); } catch { return; }
-      if (cerrada || !m) return;
-      // Todos los que intentan entrar escuchan el mismo canal: cada uno atiende lo suyo.
-      if (!anfitrion && m.para !== estado().clave) return;
-      if (m.llena) { situacion = 'llena'; alCambiar('llena'); return cerrar(); }
-      if (alMensaje(m.estado) === false) {
-        if (anfitrion && typeof m.estado?.clave === 'string') publicar({ para: m.estado.clave, llena: true });
-        return;
-      }
-      ultimo = Date.now();
-      revisar();
-      if (m.responde) enviar();
+      if (cerrada || !m?.estado || m.estado.clave === estado().clave) return;
+      vistos[m.estado.clave] = Date.now();
+      alMensaje(m.estado);
+      if (cerrada) return;
+      alLatir();
+      if (m.responde) publicar(false);
     }
 
     async function iniciar() {
       try {
-        const [d] = await Promise.all([derivar(juego, codigo), cargarLibreria()]);
+        const [{ canal, clave }] = await Promise.all([derivar(juego, codigo), cargarLibreria()]);
         if (cerrada) return;
-        secreto = d;
+        secreto = { clave, tema: `juegos-de-cuaderno/2/${canal}` };
         clientes = (window.SERVIDORES_SALA || SERVIDORES).map(url => {
           const c = mqtt.connect(url, { reconnectPeriod: 4000, connectTimeout: 10000, keepalive: 30 });
-          c.on('connect', () => {
-            c.subscribe(`juegos-de-cuaderno/${d.canal}/${anfitrion ? 'anfitrion' : 'invitado'}`, () => { revisar(); enviar(); });
-          });
+          c.on('connect', () => c.subscribe(secreto.tema, () => { alLatir(); conexion.enviar(); }));
           c.on('message', (_, bytes) => recibir(bytes));
-          c.on('close', revisar);
-          c.on('error', () => {}); // reintenta solo; revisar() informa si ninguno funciona
+          c.on('close', () => { if (!cerrada) alLatir(); });
+          c.on('error', () => {}); // reintenta solo; hayServidor() dice si alguno funciona
           return c;
         });
       } catch { if (!cerrada) setTimeout(iniciar, 4000); }
     }
 
-    const latir = () => { revisar(); enviar(); };
+    const latir = () => { alLatir(); conexion.enviar(); };
     const alVolver = () => { if (!document.hidden) latir(); };
     const reloj = setInterval(latir, LATIDO);
     document.addEventListener('visibilitychange', alVolver);
@@ -121,9 +105,8 @@ const Conexion = (() => {
       for (const c of clientes) c.end(true);
     }
 
-    revisar();
     iniciar();
-    return { enviar, cerrar };
+    return conexion;
   }
 
   return { abrir };

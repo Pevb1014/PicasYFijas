@@ -18,14 +18,57 @@ test('califica picas y fijas', () => {
   for (const [s, i, fijas, picas] of casos) assert.deepEqual(J.calificar(s, i), { fijas, picas });
 });
 
-test('el resultado espera a que ambos completen la ronda', () => {
-  const si = { fijas: 4 }, no = { fijas: 1 };
-  assert.equal(J.resultado([[], []]), null);
-  assert.equal(J.resultado([[si], []]), null);
-  assert.equal(J.resultado([[si], [no]]), 0);
-  assert.equal(J.resultado([[no], [si]]), 1);
-  assert.equal(J.resultado([[si], [si]]), 'empate');
-  assert.equal(J.resultado([[no], [no]]), null);
+const partida = secretos => ({ fase: 'juego', turno: 0, secretos, jugadas: [], ganadores: [], victorias: secretos.map(() => 0) });
+
+test('entre dos: la partida espera a que ambos completen la ronda', () => {
+  let p = partida(['1234', '5678']);
+  J.registrar(p, '5678');
+  assert.deepEqual([p.fase, p.turno], ['juego', 1]);
+  J.registrar(p, '1243');
+  assert.deepEqual([p.fase, p.ganadores, p.victorias], ['fin', [0], [1, 0]]);
+  p = partida(['1234', '5678']);
+  J.registrar(p, '5678'); J.registrar(p, '1234');
+  assert.deepEqual([p.ganadores, p.victorias], [[0, 1], [0, 0]]);
+});
+
+test('entre tres: cada intento se prueba contra ambos rivales y hay que descubrir a los dos', () => {
+  const p = partida(['1234', '5678', '9012']);
+  J.registrar(p, '5612');
+  assert.deepEqual(p.jugadas[0].pistas, [null, { fijas: 2, picas: 0 }, { fijas: 2, picas: 0 }]);
+  J.registrar(p, '1234'); J.registrar(p, '0987');
+  assert.ok(J.descubrio(p, 1, 0) && !J.descubrioTodos(p, 1));
+  J.registrar(p, '5678'); J.registrar(p, '9012');
+  assert.equal(p.fase, 'juego', 'el jugador 1 ya descubrió a todos, pero falta completar la ronda');
+  J.registrar(p, '4567');
+  assert.deepEqual([p.fase, p.ganadores], ['fin', [1]]);
+});
+
+test('una jugada espera las respuestas de todos', () => {
+  const p = partida(['1234', '', '']);
+  J.registrar(p, '5678');
+  J.responder(p, 2, { fijas: 0, picas: 1 });
+  assert.equal(p.turno, 0);
+  J.responder(p, 1, { fijas: 1, picas: 1 });
+  assert.equal(p.turno, 1);
+});
+
+test('entre tres, las máquinas terminan la partida y no repiten', () => {
+  const ganadas = [0, 0, 0], niveles = ['facil', 'normal', 'dificil'];
+  let rondas = 0;
+  for (let k = 0; k < 30; k++) {
+    const p = partida([0, 1, 2].map(() => J.alAzar()));
+    p.turno = k % 3;
+    while (p.fase === 'juego') {
+      const usados = J.propias(p, p.turno).map(g => g.intento);
+      const intento = J.jugarMaquina(J.pistasPara(p, p.turno), niveles[p.turno], usados);
+      assert.ok(J.esValido(intento) && !usados.includes(intento));
+      J.registrar(p, intento);
+    }
+    rondas += p.jugadas.length / 3;
+    p.ganadores.forEach(g => ganadas[g]++);
+  }
+  console.log('Entre tres, ganadas fácil/normal/difícil:', ganadas, 'turnos promedio:', rondas / 30);
+  assert.ok(ganadas[0] < ganadas[2]);
 });
 
 test('la máquina siempre acierta, y juega mejor en cada nivel', () => {
@@ -36,7 +79,7 @@ test('la máquina siempre acierta, y juega mejor en cada nivel', () => {
     for (let p = 0; p < partidas; p++) {
       const secreto = J.TODOS[(p * 83) % 5040], h = [];
       do {
-        const intento = J.jugarMaquina(h, nivel);
+        const intento = J.jugarMaquina([h], nivel, h.map(x => x.intento));
         assert.ok(J.esValido(intento));
         assert.ok(!h.some(x => x.intento === intento), 'no repite');
         h.push({ intento, ...J.calificar(secreto, intento) });
@@ -57,7 +100,7 @@ test('en difícil no favorece los números bajos', () => {
   for (let p = 0; p < partidas; p++) {
     const h = [];
     for (let i = 0; i < 3 && h.at(-1)?.fijas !== 4; i++) {
-      const intento = J.jugarMaquina(h, 'dificil');
+      const intento = J.jugarMaquina([h], 'dificil');
       h.push({ intento, ...J.calificar('1234', intento) });
     }
     aciertos += h.at(-1).fijas === 4;

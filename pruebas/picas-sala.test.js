@@ -1,72 +1,75 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const Juego = require('../picas-y-fijas/juego.js');
-const C = require('../comun/codigos.js');
+const J = require('../picas-y-fijas/juego.js');
 const S = require('../picas-y-fijas/sala.js');
+const A = require('../comun/asientos.js');
+const C = require('../comun/codigos.js');
+const red = require('./red.js');
 
-const pasar = (de, a) => S.recibir(a, JSON.parse(JSON.stringify(S.publico(de))));
-const intercambiar = (a, b) => { for (let i = 0; i < 4; i++) { pasar(a, b); pasar(b, a); } };
-
-async function sala(secretoA = '1234', secretoB = '5678') {
-  const a = S.crear({ codigo: 'ABCDEF', anfitrion: true, nombre: 'Ana' });
-  const b = S.crear({ codigo: 'ABCDEF', anfitrion: false, nombre: 'Beto' });
-  await S.elegirSecreto(a, secretoA);
-  await S.elegirSecreto(b, secretoB);
-  intercambiar(a, b);
-  return [a, b];
+const SECRETOS = ['1234', '5678', '9012'];
+const crear = n => Array.from({ length: n }, (_, i) =>
+  S.crear({ codigo: 'ABCDEF', anfitrion: i === 0, nombre: `J${i}`, jugadores: i ? 2 : n }));
+async function sala(n) {
+  const ps = crear(n), r = red(S, ps);
+  // El último elige su número antes de entrar a la sala.
+  await S.elegirSecreto(ps[n - 1], SECRETOS[n - 1]);
+  r.repartir();
+  for (let i = 0; i < n - 1; i++) await S.elegirSecreto(ps[i], SECRETOS[i]);
+  r.repartir();
+  return [ps, r];
 }
+const decir = (ps, r, intento) => {
+  const p = ps.find(x => x.turno === A.yo(x.sala));
+  J.registrar(p, intento);
+  r.repartir();
+};
 
-test('partida completa, verificación y revancha', async () => {
-  const [a, b] = await sala();
-  assert.deepEqual([a.fase, b.fase, a.turno, b.turno], ['juego', 'juego', 0, 1]);
-  assert.deepEqual([a.nombres[1], b.nombres[1]], ['Beto', 'Ana']);
-  assert.ok(!JSON.stringify(S.publico(b)).includes('5678'), 'el secreto no viaja durante el juego');
-  a.sala.pendiente = '5687'; intercambiar(a, b);
-  assert.deepEqual(a.historiales[0], [{ intento: '5687', fijas: 2, picas: 2 }]);
-  b.sala.pendiente = '4321'; intercambiar(a, b);
-  a.sala.pendiente = '5678'; intercambiar(a, b);
-  assert.equal(a.fase, 'juego', 'falta el último turno');
-  b.sala.pendiente = '1243'; intercambiar(a, b);
-  assert.deepEqual([a.fase, a.ganador, b.ganador], ['fin', 0, 1]);
-
-  // A pide la revancha antes de que B reciba el número revelado.
-  await S.verificar(a);
-  assert.deepEqual([a.sala.verificacion, a.secretos[1]], ['ok', '5678']);
-  b.sala.porVerificar = null;
-  S.nuevaRonda(a);
-  pasar(a, b);
-  await S.verificar(b);
-  assert.deepEqual([b.sala.verificacion, b.secretos[1]], ['ok', '1234']);
-  S.nuevaRonda(b);
-  await S.elegirSecreto(a, '9876'); await S.elegirSecreto(b, '0123');
-  intercambiar(a, b);
-  assert.deepEqual([a.turno, b.turno, a.victorias], [1, 0, [1, 0]]);
+for (const n of [2, 3]) test(`partida de ${n}, verificación y revancha`, async () => {
+  const [ps, r] = await sala(n);
+  assert.ok(ps.every(p => p.fase === 'juego' && p.turno === 0 && p.jugadores === n));
+  for (const [i, p] of ps.entries()) assert.ok(!JSON.stringify(S.publico(p)).includes(SECRETOS[i]), 'el secreto no viaja durante el juego');
+  const guion = n === 2 ? ['5687', '4321', '5678', '1243'] : ['5678', '4321', '0987', '9012', '1243', '4567'];
+  for (const g of guion) decir(ps, r, g);
+  for (const p of ps) {
+    assert.deepEqual([p.fase, p.ganadores, p.jugadas], ['fin', [0], ps[0].jugadas]);
+    assert.ok(p.jugadas.every(J.completa));
+  }
+  // El primero pide la revancha antes de que los demás verifiquen.
+  assert.ok(!S.verificada(ps[0]));
+  await S.verificar(ps[0]);
+  assert.ok(S.verificada(ps[0]) && !S.tramposos(ps[0]).length);
+  assert.deepEqual(ps[0].secretos, SECRETOS.slice(0, n));
+  for (const p of ps.slice(1)) p.sala.revelados = {};
+  for (const u of r.ultimos.slice(1)) for (const k in u) delete u[k];
+  S.nuevaRonda(ps[0]);
+  r.repartir();
+  for (const p of ps.slice(1)) { await S.verificar(p); assert.ok(S.verificada(p)); assert.deepEqual(S.tramposos(p), []); S.nuevaRonda(p); }
+  for (const p of ps) await S.elegirSecreto(p, '0123');
+  r.repartir();
+  assert.ok(ps.every(p => p.fase === 'juego' && p.turno === 1 && p.victorias[0] === 1));
 });
 
-test('detecta pistas falsas', async () => {
-  const [a, b] = await sala();
-  a.sala.pendiente = '5678';
-  pasar(a, b);
-  const falso = S.publico(b);
-  falso.pistas[0] = { fijas: 0, picas: 0 };
-  S.recibir(a, falso);
-  b.sala.pendiente = '1234';
-  pasar(b, a);
-  assert.equal(a.fase, 'fin');
-  S.recibir(a, { ...S.publico(b), revelado: { ronda: 1, secreto: '5678', sal: b.sala.sal } });
-  await S.verificar(a);
-  assert.equal(a.sala.verificacion, 'trampa');
+test('detecta a quien da pistas falsas', async () => {
+  const [ps, r] = await sala(3);
+  J.registrar(ps[0], '5678');
+  r.repartir(1);
+  for (const p of ps) { const g = p.jugadas[0]; if (g.pistas[1]) g.pistas[1] = { fijas: 0, picas: 0 }; }
+  r.repartir();
+  for (const g of ['1234', '1243', '3456', '9012', '7890']) decir(ps, r, g);
+  assert.equal(ps[0].fase, 'fin');
+  await S.verificar(ps[0]);
+  assert.deepEqual(S.tramposos(ps[0]), ['J1']);
 });
 
-test('ignora a terceros, mensajes inválidos y jugadas fuera de turno', async () => {
-  const [a, b] = await sala();
-  const tercero = S.crear({ codigo: 'ABCDEF', anfitrion: false, nombre: 'X' });
-  assert.equal(S.esRival(a, S.publico(tercero)), false);
-  for (const m of [null, 5, {}, { tipo: 'estado' }]) assert.equal(S.recibir(a, m), false);
-  S.recibir(a, { ...S.publico(b), intentos: ['1234'] });
-  assert.equal(a.historiales[1].length, 0, 'no es su turno');
-  S.recibir(a, { ...S.publico(b), compromiso: 'f'.repeat(64) });
-  assert.equal(a.sala.compromisoRival, b.sala.compromiso, 'el compromiso no se puede cambiar');
+test('ignora terceros y mensajes inválidos, y el compromiso no cambia', async () => {
+  const [[a, b]] = await sala(2);
+  const intruso = S.crear({ codigo: 'ABCDEF', anfitrion: false, nombre: 'X', jugadores: 2 });
+  for (const m of [null, 5, {}, { tipo: 'estado' }, S.publico(intruso)]) assert.equal(S.presentar(a, m), false);
+  const m = { ...S.publico(b), compromiso: 'f'.repeat(64), intentos: ['1234'] };
+  S.presentar(a, m);
+  S.avanzar(a, { [m.clave]: m });
+  assert.equal(a.jugadas.length, 0, 'no es su turno');
+  assert.equal(a.sala.compromisos[m.clave], b.sala.compromiso);
 });
 
 test('códigos de sala', () => {
