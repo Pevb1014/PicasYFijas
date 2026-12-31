@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Juegos de cuaderno</title>
-<meta name="description" content="Juegos de papel y lápiz: Picas y Fijas, Cuadritos, Stop, Batalla naval y Triqui. En línea con un enlace, contra la máquina o en el mismo equipo.">
+<meta name="description" content="Juegos de papel y lápiz: Picas y Fijas, Cuadritos, Stop, Batalla naval, Triqui y Súper Triqui. En línea con un enlace, contra la máquina o en el mismo equipo.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script>
 // Los primeros enlaces de invitación de Picas y Fijas apuntaban a esta página.
@@ -48,8 +48,9 @@ if (/^#sala-/.test(location.hash)) location.replace('picas-y-fijas/' + location.
     <a class="hoja" href="batalla-naval/">
       <div class="dibujo" aria-hidden="true">
         <svg viewBox="-3 -3 206 126">
-          <path class="b" d="M80 40h120v40H80z"/>
+          <path class="b" d="M80 40h80v40H80z"/>
           <path class="guia" d="M0 40h200M0 80h200M40 0v120M80 0v120M120 0v120M160 0v120"/>
+          <path class="barco" d="M86 54q0-5 7-6h58q27 1 43 12-16 11-43 12H93q-7-1-7-6z"/>
           <path class="lb" d="M90 50l20 20M110 50L90 70M130 50l20 20M150 50l-20 20"/>
           <circle class="agua" cx="20" cy="20" r="7"/><circle class="agua" cx="60" cy="100" r="7"/><circle class="agua" cx="140" cy="20" r="7"/>
           <path class="borde" d="M0 0h200v120H0z"/>
@@ -67,7 +68,18 @@ if (/^#sala-/.test(location.hash)) location.replace('picas-y-fijas/' + location.
         </svg>
       </div>
       <h2>Triqui</h2>
-      <span>Tres en línea, o tic tac toe. 2 jugadores.</span>
+      <span>Tres marcas en línea y ganas. 2 jugadores.</span>
+    </a>
+    <a class="hoja" href="super-triqui/">
+      <div class="dibujo" aria-hidden="true">
+        <svg viewBox="-3 -3 126 126">
+          <path class="guia mini" d="M15 46v28M6 55h28M25 46v28M6 65h28M15 86v28M6 95h28M25 86v28M6 105h28M55 6v28M46 15h28M65 6v28M46 25h28M55 86v28M46 95h28M65 86v28M46 105h28M95 46v28M86 55h28M105 46v28M86 65h28M95 86v28M86 95h28M105 86v28M86 105h28"/>
+          <path class="borde" d="M40 0v120M80 0v120M0 40h120M0 80h120"/>
+          <g class="grueso"><path class="la" d="M9 9l22 22M31 9L9 31M49 49l22 22M71 49L49 71"/><circle class="lb" cx="100" cy="20" r="12"/></g>
+        </svg>
+      </div>
+      <h2>Súper Triqui</h2>
+      <span>Nueve triquis dentro de uno grande. 2 jugadores.</span>
     </a>
   </nav>
 </main>
