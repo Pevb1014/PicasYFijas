@@ -100,6 +100,18 @@ De 1 a 8 jugadores; de 2 a 4 en multijugador local, donde se turnan una bola. So
 - Durante los primeros 12 segundos en el campo, si la bola se cae vuelve al lanzador, una vez por bola.
 - En línea cada uno juega en su mesa y se ven los puntos de los demás. Gana quien sume más cuando todos terminen, o a los 8 minutos.
 
+## Tangram
+
+De 1 a 8 jugadores; de 2 a 4 en multijugador local. Hay que cubrir una silueta con las siete piezas, sin huecos y sin encimarlas.
+
+- **Clásico** (solo): 23 siluetas, de la más fácil a la más difícil. Las geométricas quedan al final porque no dejan ver ninguna pieza suelta. Pistas ilimitadas.
+- **Contrarreloj** (solo): cuántas se arman en 3, 5 o 10 minutos. Cada pista cuesta 15 segundos.
+- **Duelo**: la misma silueta para todos, a 1, 3 o 5 rondas. En línea gana quien la complete primero; en un solo dispositivo se juega por turnos y gana el mejor tiempo.
+- **Creativo**: por turnos, cada quien inventa una figura y los demás la arman. Dan 3, 2 y 1 puntos según el orden, y 1 a quien la inventó si alguien la resuelve.
+- Las piezas se arrastran, giran de a 45° y encajan solas al soltarlas cerca de un borde o un vértice. También se juega con teclado.
+- Vale cualquier forma de cubrir la silueta: se comprueba el área, no la posición de cada pieza (`tangram/geometria.js`). Perdona hasta un 2 % sin cubrir y una figura completa un poco corrida.
+- Para agregar una figura, ponla en `tangram/figuras.js`; las pruebas avisan si no calza.
+
 ## Culebrita
 
 De 1 a 4 jugadores; dos en multijugador local. Se maneja deslizando el dedo, con los botones o con el teclado.
@@ -147,7 +159,7 @@ Los navegadores se comunican por tres servidores [MQTT](https://mqtt.org) públi
 - Son servicios públicos sin garantía de disponibilidad, y algunas redes de empresa pueden bloquearlos.
 - En Picas y Fijas y en Batalla naval, el número o la flota no se envían hasta el final. Al empezar se comparte su hash, y al terminar se comprueba que nadie lo cambió ni dio respuestas falsas.
 
-- En Dibuja y adivina, Ahorcado, Sopa de letras, Guayabita, Dominó, Teléfono Roto, Aros en el agua, Pinball, Culebrita y Buscaminas dirige el dispositivo de quien crea la sala, así que esa persona no puede cerrar la partida. Cada fase tiene un límite de tiempo: si otro se va, la partida sigue. Las palabras secretas y las fichas de los demás no se muestran en pantalla, pero llegan a los dispositivos; alguien con conocimientos técnicos podría verlas.
+- En Dibuja y adivina, Ahorcado, Sopa de letras, Guayabita, Dominó, Teléfono Roto, Aros en el agua, Pinball, Tangram, Culebrita y Buscaminas dirige el dispositivo de quien crea la sala, así que esa persona no puede cerrar la partida. Cada fase tiene un límite de tiempo: si otro se va, la partida sigue. Las palabras secretas y las fichas de los demás no se muestran en pantalla, pero llegan a los dispositivos; alguien con conocimientos técnicos podría verlas.
 
 Para usar otros servidores, define `window.SERVIDORES_SALA` con sus direcciones `wss://` antes de abrir una sala.
 
