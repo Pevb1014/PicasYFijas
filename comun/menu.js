@@ -9,10 +9,9 @@ const Menu = (() => {
     esperando: 'Esperando a que entre tu oponente. Deja esta página abierta.',
     buscando: 'Entrando a la sala…',
     noexiste: 'No hay ninguna sala abierta con ese código. Quien la creó debe tener la página abierta. Si nadie la ha creado, vuelve al menú y elige "Crear sala". Sigo buscando…',
-    perdido: 'Se perdió la conexión con tu oponente. Intento recuperarla…',
+    perdido: 'No recibo señal de tu oponente. Debe tener esta partida abierta en pantalla. Sigo intentando…',
     sinservidor: 'No logro conectar. Revisa tu internet. Sigo intentando…',
     llena: 'Esta sala ya tiene dos jugadores. Vuelve al menú y crea otra.',
-    incompatible: 'Este navegador no permite jugar en línea. Prueba con otro.',
   };
 
   // La partida en línea se guarda por pestaña, para poder abrir dos en un mismo navegador.
@@ -62,7 +61,7 @@ const Menu = (() => {
       $('codigo').focus();
       return null;
     }
-    if (!window.Peer || !window.crypto?.subtle) {
+    if (!window.crypto?.subtle) {
       avisar('Para jugar en línea, abre el juego desde una dirección https.', true);
       return null;
     }
@@ -108,9 +107,10 @@ const Menu = (() => {
     let conexion = null, situacion = '';
     const enlace = {
       ultimo: null,
-      conectar({ codigo, anfitrion }) {
+      conectar(sala) {
         enlace.desconectar();
-        conexion = Conexion.abrir({ juego, codigo, anfitrion, estado,
+        conexion = Conexion.abrir({ juego, codigo: sala.codigo, anfitrion: sala.anfitrion, estado,
+          rival: () => sala.rival,
           alCambiar: s => { situacion = s; pintar(); },
           alMensaje: m => {
             if (!esRival(m)) return false;
@@ -132,7 +132,7 @@ const Menu = (() => {
           $('enlace').value = `${base()}#sala-${sala.codigo}`;
         }
         $('conexion').hidden = !sala || situacion === 'conectado';
-        $('conexion').textContent = situacion === 'esperando' && sala?.rival ? TEXTO_CONEXION.perdido : TEXTO_CONEXION[situacion] || '';
+        $('conexion').textContent = TEXTO_CONEXION[situacion] || '';
       },
     };
     return enlace;

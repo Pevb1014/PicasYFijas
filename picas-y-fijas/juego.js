@@ -40,6 +40,11 @@ const Juego = (() => {
     if (nivel !== 'dificil' || posibles.length < 3) return alAzar(posibles, azar);
 
     // Difícil: elige el intento que, en promedio, deja menos números posibles.
+    // Se mezclan antes, para no preferir siempre los números más bajos en los empates.
+    for (let i = posibles.length - 1; i > 0; i--) {
+      const j = Math.floor(azar() * (i + 1));
+      [posibles[i], posibles[j]] = [posibles[j], posibles[i]];
+    }
     const paso = Math.max(1, Math.ceil(posibles.length / 300));
     let mejor = posibles[0], menor = Infinity;
     for (let i = 0; i < posibles.length; i += paso) {

@@ -157,7 +157,7 @@
       if (privada()) return 'Elige tu número secreto: cuatro dígitos diferentes.';
       return `${nombre}, elige tu número secreto sin que ${p.nombres[1 - p.turno]} mire la pantalla.`;
     }
-    if (p.fase === 'espera') return `Tu número es ${p.secretos[0]}. Falta que ${p.sala.rival ? p.nombres[1] : 'tu oponente'} elija el suyo.`;
+    if (p.fase === 'espera') return `Tu número es ${p.secretos[0]}. ${p.sala.rival ? `Falta que ${p.nombres[1]} elija el suyo.` : 'Falta que tu oponente entre a la sala.'}`;
     if (p.fase === 'fin') {
       const n = p.historiales[0].length;
       if (enLinea()) {
