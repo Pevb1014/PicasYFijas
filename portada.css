@@ -25,7 +25,7 @@ nav h2{font-size:30px;font-weight:900;line-height:1.1;margin:0 0 6px}
 .dibujo g.lb{fill:none;stroke-width:4}
 .dibujo .marca{stroke-width:28}.dibujo .marca.a{stroke:light-dark(#cfe2ff,#2c559c)}.dibujo .marca.b{stroke:light-dark(#ffd3d8,#8a3350)}
 .celdas{fill:var(--tinta)}
-.orilla{fill:light-dark(#5fa565,#2f6b45)}.dibujo ellipse.agua{fill:light-dark(#3f9bd0,#1f6f9f)}
+.cascara{fill:light-dark(#9cc64a,#5f8a2c)}.pulpa{fill:light-dark(#ff97a3,#c4506a)}.corazon{fill:light-dark(#ee5f78,#a83350)}.dibujo .hojita{fill:light-dark(#4f8a2f,#4f8a2f);stroke:none}
 .oro{fill:#ffcb2e;stroke:#c98a00;stroke-width:3}
 .dadito{fill:#fff;stroke:var(--tinta);stroke-width:3}.puntos{fill:#1b2f8f}
 .rejilla{fill:light-dark(#1b2f8f,#3b4fae)}
@@ -38,3 +38,7 @@ nav h2{font-size:30px;font-weight:900;line-height:1.1;margin:0 0 6px}
 .dibujo .lc{stroke:light-dark(#157a3c,#7fe0a0)}.lcf{fill:light-dark(#157a3c,#7fe0a0)}
 .celdita{fill:light-dark(#eef3fd,#1a2350)}.tapadita{fill:light-dark(#9db6ea,#4a5cb4)}
 .dibujo .minita{stroke:var(--tinta);stroke-width:2.5}.dibujo path.banderita{fill:#e0303f;stroke:light-dark(#1c2148,#0b1030);stroke-width:2.5;stroke-linejoin:round}
+.dibujo .hilo{stroke:var(--tinta);stroke-width:3}.dibujo .vasito{fill:light-dark(#cfe2ff,#2c559c);stroke-width:5;stroke-linejoin:round}.dibujo .vasito.lb{fill:light-dark(#ffd3d8,#8a3350)}
+.dibujo .ruido{stroke:#ff7a1a;stroke-width:5;stroke-linejoin:round}
+.dibujo .noche{fill:#1d2a6b;stroke:var(--pica);stroke-width:5}.pl1{fill:#ff7a1a}.pl2{fill:#2fae5d}.pl3{fill:#e0303f}.bolita{fill:#dfe6f5}
+.dibujo .paletica{stroke:#ffcb2e;stroke-width:9}

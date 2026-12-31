@@ -130,7 +130,7 @@
     return `${h ? `${narrar(h)} ` : ''}${sigue}`;
   }
 
-  const app = AppMesa({ juego: 'guatavita', pintar, estado,
+  const app = AppMesa({ juego: 'guayabita', pintar, estado,
     alAbrir: () => { clearInterval(girando); girando = 0; mostrada = null; turnoApuesta = 0; },
     leerOpciones: () => {
       const elegido = nombre => Number(document.querySelector(`[name=${nombre}]:checked`).value);
