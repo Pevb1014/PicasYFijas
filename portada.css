@@ -42,3 +42,5 @@ nav h2{font-size:30px;font-weight:900;line-height:1.1;margin:0 0 6px}
 .dibujo .ruido{stroke:#ff7a1a;stroke-width:5;stroke-linejoin:round}
 .dibujo .noche{fill:#1d2a6b;stroke:var(--pica);stroke-width:5}.pl1{fill:#ff7a1a}.pl2{fill:#2fae5d}.pl3{fill:#e0303f}.bolita{fill:#dfe6f5}
 .dibujo .paletica{stroke:#ffcb2e;stroke-width:9}
+.dibujo [class^=t][d]{stroke:light-dark(#fff,#141b42);stroke-width:2.5;stroke-linejoin:round}
+.dibujo .t1{fill:#e0303f}.dibujo .t2{fill:#2f86ee}.dibujo .t3{fill:#2fae5d}.dibujo .t4{fill:#ffcb2e}.dibujo .t5{fill:#a05be0}.dibujo .t6{fill:#ff7a1a}.dibujo .t7{fill:#19b3b8}

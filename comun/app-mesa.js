@@ -11,10 +11,11 @@
 //   cada                              (opcional) milisegundos entre revisiones del reloj
 //   alSalir()                         (opcional) al mostrar el menú
 //   alDirecto(m)                      (opcional) lo que otro jugador envió solo a este
+//   textoRevancha(mesa, partida)     (opcional) otro texto para el botón del final
 //   alSuelto(m)                       (opcional) datos sueltos de otro jugador
 // y, si se puede contra la máquina, Juego.jugarMaquina(mesa, j, nivel) y Juego.ESPERA[nivel].
 // Antes se llama a Menu.montar, con las cantidades y los modos.
-const AppMesa = ({ juego, leerOpciones, ajustar = () => {}, alAbrir = () => {}, pintar, estado, alSuelto, alDirecto, alSalir = () => {}, cada = 250 }) => {
+const AppMesa = ({ juego, leerOpciones, ajustar = () => {}, alAbrir = () => {}, pintar, estado, alSuelto, alDirecto, alSalir = () => {}, textoRevancha, cada = 250 }) => {
   const $ = id => document.getElementById(id);
   const NIVELES = { facil: 'fácil', normal: 'normal', dificil: 'difícil' };
   let partida = Menu.leer(juego, p => Array.isArray(p.acciones) && p.opciones && Juego.opcionesValidas(p.opciones)
@@ -76,6 +77,7 @@ const AppMesa = ({ juego, leerOpciones, ajustar = () => {}, alAbrir = () => {}, 
     $('final').hidden = !fin;
     $('revancha').hidden = !Sala.manda(p);
     if (p.jugadores === 1 || $('revancha').textContent === 'Jugar otra vez') $('revancha').textContent = p.jugadores === 1 ? 'Jugar otra vez' : 'Revancha';
+    if (fin && textoRevancha) $('revancha').textContent = textoRevancha(mesa, p);
     pintarTiempo();
   }
   function pintarTiempo() {

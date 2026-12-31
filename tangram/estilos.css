@@ -1,0 +1,40 @@
+/* Propio de Tangram; lo común está en ../comun/estilos.css y ../comun/mesa.css */
+.silueta{fill:light-dark(#1b2f8f,#aab8f5)}
+#muestra{max-width:240px;margin:0 auto 18px}
+#figuras p{margin:10px 0 6px;font-weight:700}
+.galeria{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}
+.galeria label{position:relative;cursor:pointer}
+.galeria input{position:absolute;opacity:0;inset:0}
+.galeria span{display:block;height:100%;padding:8px 4px 6px;font-size:12px;font-weight:700;line-height:1.15;text-align:center;overflow-wrap:anywhere;border:2px solid var(--linea);border-radius:10px;background:var(--papel)}
+.galeria svg{display:block;width:100%;height:52px;margin-bottom:4px}
+.galeria :checked+span{border-color:var(--tinta);box-shadow:inset 0 0 0 2px var(--tinta)}
+.galeria :focus-visible+span{outline:3px solid var(--pica);outline-offset:2px}
+.hecha::after{content:"✓";position:absolute;top:-6px;right:-4px;width:22px;height:22px;display:grid;place-items:center;border-radius:50%;background:#157a3c;color:#fff;font-size:14px;font-weight:900}
+
+#lienzo{margin:0 -4px}
+#tablero{display:block;width:100%;max-height:min(68vh,640px);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;outline-offset:2px;overflow:hidden}
+.pieza{transition:transform .16s ease-out}
+.pieza.movida{transition:none}
+.pieza path{stroke:#fff;stroke-width:.05;stroke-linejoin:round;transition:filter .15s}
+.libre .pieza{cursor:grab}.libre .pieza.movida{cursor:grabbing}
+.pieza.elegida path{stroke:light-dark(#111,#fff);stroke-width:.11;filter:drop-shadow(0 .06px .07px #0007)}
+.pieza.pisa path{stroke:#d01f35;stroke-width:.11;stroke-dasharray:.2 .12}
+.c0{fill:#e0303f}.c1{fill:#2f86ee}.c2{fill:#2fae5d}.c3{fill:#ffcb2e}.c4{fill:#a05be0}.c5{fill:#ff7a1a}.c6{fill:#19b3b8}
+.fantasma{fill:#ffffff40;stroke:#fff;stroke-width:.1;stroke-dasharray:.24 .16;pointer-events:none;paint-order:stroke;filter:drop-shadow(0 0 .05px #000)}
+.fiesta{pointer-events:none}
+.fiesta path{animation:volar 1s ease-out both}
+.lista .pieza path{animation:brinco .5s ease-out both}
+.lista .c1 path{animation-delay:.05s}.lista .c2 path{animation-delay:.1s}.lista .c3 path{animation-delay:.15s}.lista .c4 path{animation-delay:.2s}.lista .c5 path{animation-delay:.25s}.lista .c6 path{animation-delay:.3s}
+@keyframes brinco{40%{transform:scale(1.16)}}
+@keyframes volar{from{transform:translate(var(--x0),var(--y0))}to{transform:translate(calc(var(--x0) + var(--x)),calc(var(--y0) + var(--y))) rotate(var(--g));opacity:0}}
+@media(prefers-reduced-motion:reduce){.pieza,.pieza path{transition:none}.lista .pieza path{animation:none}}
+
+#controles{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#controles button{flex:1 1 28%;min-height:48px;padding:6px 4px;font-size:15px}
+#controles #girar-izquierda,#controles #girar{flex:1 1 13%}
+#controles button:disabled{opacity:.4;cursor:default}
+#controles svg{display:block;width:26px;height:26px;margin:auto;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#inventar{display:grid;gap:10px;margin-top:10px}
+#aviso{margin:0;font-weight:700;color:light-dark(#b3142a,#ff9aa5)}
+#pase{padding:40px 0}#pase button{width:100%}
+@media(min-width:800px){#tablero{max-height:min(56vh,640px)}}

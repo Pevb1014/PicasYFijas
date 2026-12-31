@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Tangram</title>
+<meta name="description" content="Tangram de siete piezas: siluetas clásicas, contrarreloj, duelo y figuras inventadas, de 1 a 8 jugadores.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;900&family=Patrick+Hand&display=swap">
+<link rel="stylesheet" href="../comun/estilos.css">
+<link rel="stylesheet" href="../comun/mesa.css">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+
+<main id="inicio" hidden>
+  <section class="hoja ejemplo" aria-label="Ejemplo de silueta">
+    <div id="muestra"></div>
+    <ul><li><strong>Siete piezas, siempre todas</strong> Cubre la silueta sin huecos y sin encimarlas. Vale cualquier forma de lograrlo.</li></ul>
+  </section>
+  <form id="config">
+    <a class="volver" href="../">Todos los juegos</a>
+    <h1>Tangram</h1>
+    <p>Siete piezas y una silueta. Encuentra cómo se arma.</p>
+    <button type="button" id="continuar" class="grande" hidden>Continuar partida</button>
+    <div id="opciones"></div>
+    <div id="reglas">
+      <fieldset><legend>Modo</legend>
+        <div class="opciones"><label><input type="radio" name="tipo" id="tipo-clasico" value="clasico" checked><span>Clásico</span></label><label><input type="radio" name="tipo" id="tipo-reloj" value="reloj"><span>Contrarreloj</span></label><label><input type="radio" name="tipo" id="tipo-duelo" value="duelo"><span>Duelo</span></label><label><input type="radio" name="tipo" id="tipo-creativo" value="creativo"><span>Creativo</span></label></div>
+        <p class="nota" data-de="duelo" hidden>Todos reciben la misma silueta y gana quien la complete primero. En un solo dispositivo, juegan por turnos y gana el mejor tiempo.</p>
+        <p class="nota" data-de="creativo" hidden>Por turnos, cada quien inventa una figura y los demás tienen que armarla.</p></fieldset>
+      <fieldset data-de="clasico"><legend>Figura</legend><div id="figuras"></div></fieldset>
+      <fieldset data-de="reloj" hidden><legend>Minutos</legend><div class="opciones"><label><input type="radio" name="minutos" id="minutos-3" value="3"><span>3</span></label><label><input type="radio" name="minutos" id="minutos-5" value="5" checked><span>5</span></label><label><input type="radio" name="minutos" id="minutos-10" value="10"><span>10</span></label></div></fieldset>
+      <fieldset data-de="duelo" hidden><legend>Rondas</legend><div class="opciones"><label><input type="radio" name="rondas" id="rondas-1" value="1"><span>1</span></label><label><input type="radio" name="rondas" id="rondas-3" value="3" checked><span>3</span></label><label><input type="radio" name="rondas" id="rondas-5" value="5"><span>5</span></label></div></fieldset>
+      <fieldset data-de="duelo" hidden><legend>Siluetas</legend><div class="opciones"><label><input type="radio" name="nivel-figura" id="nivel-figura-0" value="0"><span>Fáciles</span></label><label><input type="radio" name="nivel-figura" id="nivel-figura-1" value="1"><span>Medias</span></label><label><input type="radio" name="nivel-figura" id="nivel-figura-2" value="2"><span>Difíciles</span></label><label><input type="radio" name="nivel-figura" id="nivel-figura--1" value="-1" checked><span>Todas</span></label></div></fieldset>
+    </div>
+    <button class="grande" id="empezar">Nueva partida</button>
+    <p class="nota">Arrastra las piezas. Toca una para elegirla y tócala otra vez para girarla. Solo el paralelogramo necesita voltearse. Con teclado: números del 1 al 7 para elegir, flechas para mover, R para girar, F para voltear, Enter para encajar y Ctrl+Z para deshacer.</p>
+  </form>
+</main>
+
+<main id="partida" hidden>
+  <header>
+    <button id="salir" class="suave">Menú</button>
+    <span id="marcador"></span>
+  </header>
+  <section id="cuaderno" class="hoja">
+    <div class="cinta"><span id="titulo"></span><span id="tiempo" role="timer"></span></div>
+    <div id="lienzo"><svg id="tablero" tabindex="0" role="application" aria-label="Tablero con las siete piezas"></svg></div>
+    <div id="controles" hidden>
+      <button type="button" id="girar-izquierda" aria-label="Girar a la izquierda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v6h6M5.6 11A7.5 7.5 0 1 1 6 16"/></svg></button>
+      <button type="button" id="girar" aria-label="Girar a la derecha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5v6h-6M18.4 11A7.5 7.5 0 1 0 18 16"/></svg></button>
+      <button type="button" id="voltear">Voltear</button>
+      <button type="button" id="deshacer">Deshacer</button>
+      <button type="button" id="reiniciar">Reiniciar</button>
+      <button type="button" id="pista">Pista</button>
+      <button type="button" id="saltar">Otra figura</button>
+    </div>
+    <form id="inventar" hidden>
+      <input id="nombre-figura" maxlength="24" placeholder="¿Qué es? (opcional)" aria-label="Nombre de tu figura" autocomplete="off">
+      <p id="aviso" role="status" hidden></p>
+      <button class="grande">Usar esta figura</button>
+    </form>
+    <div id="pase" hidden><button type="button" id="soy" class="grande"></button></div>
+  </section>
+  <section class="panel">
+    <div id="puntos"></div>
+    <div id="invitacion" hidden></div>
+    <p id="conexion" role="status" hidden></p>
+    <p id="estado" role="status"></p>
+    <div id="final" hidden>
+      <button id="revancha" class="grande">Revancha</button>
+      <button id="otra" class="suave">Cambiar de partida</button>
+    </div>
+  </section>
+</main>
+
+<script src="../comun/codigos.js"></script>
+<script src="../comun/asientos.js"></script>
+<script src="../comun/conexion.js"></script>
+<script src="../comun/menu.js"></script>
+<script src="geometria.js"></script>
+<script src="figuras.js"></script>
+<script src="juego.js"></script>
+<script src="../comun/sala-anfitrion.js"></script>
+<script src="sala.js"></script>
+<script src="../comun/app-mesa.js"></script>
+<script src="tablero.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
