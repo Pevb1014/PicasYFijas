@@ -1,0 +1,32 @@
+/* Propio de Batalla naval; lo común está en ../comun/estilos.css */
+#partida{height:auto;grid-template:auto auto 1fr/minmax(0,1.35fr) minmax(260px,1fr);align-items:start}
+#principal{grid-row:2/4}
+#secundaria{max-width:300px;width:100%}
+.panel{align-self:start}
+h2{font-size:17px;font-weight:900;line-height:1.2;margin:0 0 8px;overflow-wrap:anywhere}
+.mar{display:grid;grid-template-columns:.7fr repeat(10,1fr);padding:2% 3% 3% 1%}
+#muestra{max-width:300px;margin-bottom:18px;padding:0}
+.mar span{display:grid;place-items:center;font-size:13px;font-weight:700;line-height:1;aspect-ratio:1}
+.mar span:nth-child(11n+1),.mar .rotulo{aspect-ratio:auto}
+#mar-secundario span{font-size:10px}
+.celda{position:relative;aspect-ratio:1;min-height:0;padding:0;border:1px solid light-dark(#9fbfe6,#4a5aa6);border-radius:0;background:light-dark(#eaf3ff,#1d2859);cursor:default}
+#principal.activo button.celda{cursor:crosshair}
+.celda.barco{background:light-dark(#7d8bb5,#7f8fd0)}
+.celda.elegido{background:var(--pica)}
+.celda::after{content:"";position:absolute;inset:0;margin:auto}
+.celda.agua::after{width:30%;height:30%;border-radius:50%;background:var(--pica)}
+.celda.tocado,.celda.hundido{background:light-dark(#ffd3d8,#8a3350)}
+.celda.hundido{background:light-dark(#d01f35,#ff8b96)}
+.celda.tocado::after,.celda.hundido::after{width:70%;height:70%;background:linear-gradient(45deg,transparent 42%,var(--cruz) 42% 58%,transparent 58%),linear-gradient(-45deg,transparent 42%,var(--cruz) 42% 58%,transparent 58%)}
+.celda.tocado{--cruz:var(--fija)}.celda.hundido{--cruz:light-dark(#fff,#17204d)}
+.celda.ultima{box-shadow:inset 0 0 0 2px var(--tinta)}
+.celda.mira{box-shadow:inset 0 0 0 3px var(--fija);background:light-dark(#ffe48a,#46549b)}
+.acciones{display:flex;flex-wrap:wrap;gap:8px}
+.acciones .suave{flex:1}
+.acciones .grande{flex:1 0 100%;min-height:52px}
+#disparar{min-height:52px;font-size:18px}
+@media(max-width:700px){
+  #partida{grid-template:none/minmax(0,1fr);gap:12px}
+  #principal{grid-row:auto}
+  #secundaria{max-width:230px;margin-inline:auto}
+}

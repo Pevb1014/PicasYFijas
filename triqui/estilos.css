@@ -1,0 +1,14 @@
+/* Propio de Triqui; lo común está en ../comun/estilos.css */
+.tablero{display:grid;grid-template-columns:repeat(3,1fr);aspect-ratio:1;padding:5%}
+#muestra{max-width:280px;margin-bottom:18px;padding:0}
+.marco{display:grid;place-items:center}
+#tablero{width:min(100%,520px)}
+.casilla{display:grid;place-items:center;min-height:0;aspect-ratio:1;padding:16%;border:0 solid var(--tinta);border-radius:0;background:transparent}
+.casilla:nth-child(3n+2){border-inline-width:4px}
+.casilla:nth-child(n+4):nth-child(-n+6){border-block-width:4px}
+.casilla svg{width:100%;height:100%;fill:none;stroke:var(--color);stroke-width:11;stroke-linecap:round}
+.casilla.gana{background:light-dark(#ffe48a,#46549b)}
+button.casilla{cursor:default;opacity:1}
+button.casilla.libre{cursor:pointer}
+@media(hover:hover){button.casilla.libre:hover{background:var(--linea)}}
+@media(max-width:700px){#partida{grid-template-rows:auto auto auto;align-content:start;gap:16px}}

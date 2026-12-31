@@ -15,7 +15,9 @@ for (const n of [2, 3, 4]) test(`partida de ${n} con mensajes perdidos, y revanc
   const hasta = (listo, que) => { for (let i = 0; !listo(); i++) { assert.ok(i < 200, que); r.repartir(1); } };
   hasta(() => ps.every(p => p.fase === 'juego'), 'no empieza');
   assert.ok(ps.every(p => p.n === 7 && p.jugadores === n));
-  assert.deepEqual(ps[n - 1].nombres, ps.map((_, i) => `J${i}`));
+  // Los asientos van por orden de llegada, y todos ven el mismo.
+  for (const p of ps) assert.deepEqual(p.nombres, ps[0].nombres);
+  assert.deepEqual([...ps[0].nombres].sort(), ps.map((_, i) => `J${i}`));
   for (let ronda = 1; ronda <= 2; ronda++) {
     while (ps.some(p => p.fase === 'juego')) {
       const p = ps.find(x => x.fase === 'juego' && turno(x) === A.yo(x.sala));

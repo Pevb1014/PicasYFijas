@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Batalla naval</title>
+<meta name="description" content="Batalla naval para dos: esconde tu flota y hunde la del rival. En línea, contra la máquina o en el mismo equipo.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;900&family=Patrick+Hand&display=swap">
+<link rel="stylesheet" href="../comun/estilos.css">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+
+<main id="inicio" hidden>
+  <section class="hoja ejemplo" aria-label="Ejemplo de disparos">
+    <div id="muestra" class="mar" aria-hidden="true"></div>
+    <ul>
+      <li><strong class="f">Tocado</strong> Hay un barco ahí y disparas otra vez.</li>
+      <li><strong class="p">Agua</strong> No hay nada. Le toca al rival.</li>
+    </ul>
+  </section>
+  <form id="config">
+    <a class="volver" href="../">Todos los juegos</a>
+    <h1>Batalla naval</h1>
+    <p>Esconde tu flota y hunde los cinco barcos del rival antes de que hunda los tuyos.</p>
+    <button type="button" id="continuar" class="grande" hidden>Continuar partida</button>
+    <div id="opciones"></div>
+    <button class="grande" id="empezar">Nueva partida</button>
+    <p class="nota">Si aciertas un disparo, disparas otra vez. Gana quien hunda primero toda la flota rival. Los barcos pueden quedar pegados, pero no encima de otro.</p>
+  </form>
+</main>
+
+<main id="partida" hidden>
+  <header>
+    <button id="salir" class="suave">Menú</button>
+    <span id="marcador"></span>
+  </header>
+  <section id="principal"><h2 id="titulo-principal"></h2><div id="mar-principal" class="hoja mar"></div></section>
+  <section class="panel">
+    <div id="invitacion" hidden></div>
+    <p id="conexion" role="status" hidden></p>
+    <p id="estado" role="status"></p>
+    <div id="colocar" class="acciones" hidden>
+      <button id="girar" class="suave">Girar</button>
+      <button id="azar" class="suave">Al azar</button>
+      <button id="listo" class="grande">Listo</button>
+    </div>
+    <button id="disparar" class="grande" hidden>Disparar</button>
+    <div id="final" hidden>
+      <button id="revancha" class="grande">Revancha</button>
+      <button id="otra" class="suave">Cambiar de partida</button>
+    </div>
+  </section>
+  <section id="secundaria"><h2 id="titulo-secundaria"></h2><div id="mar-secundario" class="hoja mar"></div></section>
+</main>
+
+<script src="../comun/codigos.js"></script>
+<script src="../comun/asientos.js"></script>
+<script src="../comun/conexion.js"></script>
+<script src="../comun/menu.js"></script>
+<script src="juego.js"></script>
+<script src="../comun/sala-secretos.js"></script>
+<script src="sala.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

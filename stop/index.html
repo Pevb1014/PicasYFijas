@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Stop</title>
+<meta name="description" content="Stop, también llamado Tutti Frutti o Basta: una letra y una palabra por categoría. En línea, de 2 a 8 jugadores.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;900&family=Patrick+Hand&display=swap">
+<link rel="stylesheet" href="../comun/estilos.css">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+
+<main id="inicio" hidden>
+  <section class="hoja ejemplo" aria-label="Ejemplo de puntos con la letra M">
+    <p>Sale la letra</p>
+    <div class="fila"><b class="f">M</b></div>
+    <ul>
+      <li><strong>Mapache</strong> Animal que solo escribió Ana: 100 puntos.</li>
+      <li><strong>Mango</strong> Fruta que escribieron Ana y Beto: 50 cada uno.</li>
+      <li><strong class="tachada">Mesuro</strong> Los demás votaron que no es un color: 0.</li>
+    </ul>
+  </section>
+  <form id="config">
+    <a class="volver" href="../">Todos los juegos</a>
+    <h1>Stop</h1>
+    <p>Sale una letra y todos escriben a la vez una palabra por categoría. El primero en llenar la hoja dice ¡Stop! y nadie escribe más.</p>
+    <button type="button" id="continuar" class="grande" hidden>Continuar partida</button>
+    <div id="opciones"></div>
+    <div id="reglas">
+      <fieldset><legend>Letras por partida</legend><div class="opciones">
+        <label><input type="radio" name="rondas" id="rondas-3" value="3"><span>3</span></label>
+        <label><input type="radio" name="rondas" id="rondas-5" value="5" checked><span>5</span></label>
+        <label><input type="radio" name="rondas" id="rondas-10" value="10"><span>10</span></label>
+      </div></fieldset>
+      <fieldset><legend>Tiempo máximo por letra</legend><div class="opciones">
+        <label><input type="radio" name="tiempo" id="tiempo-60" value="60"><span>1 min</span></label>
+        <label><input type="radio" name="tiempo" id="tiempo-120" value="120" checked><span>2 min</span></label>
+        <label><input type="radio" name="tiempo" id="tiempo-180" value="180"><span>3 min</span></label>
+      </div></fieldset>
+      <fieldset><legend>Categorías</legend><div id="categorias"></div><p id="aviso-categorias" class="nota" role="status"></p></fieldset>
+    </div>
+    <button class="grande" id="empezar">Nueva partida</button>
+    <p class="nota">Una palabra que nadie más puso vale 100 puntos, y una repetida, 50. El juego anula las vacías y las que no empiezan por la letra. Las dudosas van a votación: se anulan si está en contra más de la mitad de quienes no las escribieron. Cada persona juega desde su propio dispositivo.</p>
+  </form>
+</main>
+
+<main id="partida" hidden>
+  <header>
+    <button id="salir" class="suave">Menú</button>
+    <span id="marcador"></span>
+  </header>
+  <section id="hoja" class="hoja">
+    <div id="letra" hidden><span id="titulo-letra">Letra</span><b id="valor-letra"></b><span id="tiempo" role="timer"></span></div>
+    <p id="previa" hidden></p>
+    <form id="escribir" hidden autocomplete="off"></form>
+    <div id="revision" hidden></div>
+  </section>
+  <section class="panel">
+    <div id="puntos"></div>
+    <div id="invitacion" hidden></div>
+    <p id="conexion" role="status" hidden></p>
+    <p id="estado" role="status"></p>
+    <button id="accion" class="grande" hidden></button>
+    <div id="sin" class="lista-botones"></div>
+    <div id="final" hidden><button id="otra" class="suave">Cambiar de partida</button></div>
+  </section>
+</main>
+
+<script src="../comun/codigos.js"></script>
+<script src="../comun/asientos.js"></script>
+<script src="../comun/conexion.js"></script>
+<script src="../comun/menu.js"></script>
+<script src="juego.js"></script>
+<script src="sala.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

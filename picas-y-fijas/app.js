@@ -15,7 +15,7 @@
   let notando = false;
   let reloj = 0;
 
-  Menu.montar(3);
+  Menu.montar({ cantidades: [2, 3] });
   const enlace = Menu.crearEnlace({ juego: 'picas-y-fijas', partida: () => partida, Sala,
     alCambiar: () => { guardar(); pintar(); verificar(); },
     pintar: () => pintar() });

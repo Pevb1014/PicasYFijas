@@ -4,7 +4,7 @@
 // publica la lista; los invitados la copian. `clave` identifica a cada jugador.
 const Asientos = (() => {
   const { aleatorio } = typeof Codigos !== 'undefined' ? Codigos : require('./codigos.js');
-  const MAXIMO = 4;
+  const MAXIMO = 8;
 
   function crear({ codigo, anfitrion, nombre, jugadores }) {
     const clave = aleatorio(20);
