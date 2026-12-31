@@ -8,10 +8,11 @@
 //   pintar(mesa, partida)             con la mesa visible, que es null si faltan jugadores
 //   estado(mesa, partida) → texto
 //   alAbrir()                         (opcional) antes de mostrar la partida
+//   cada                              (opcional) milisegundos entre revisiones del reloj
 //   alSuelto(m)                       (opcional) datos sueltos de otro jugador
 // y, si se puede contra la máquina, Juego.jugarMaquina(mesa, j, nivel) y Juego.ESPERA[nivel].
 // Antes se llama a Menu.montar, con las cantidades y los modos.
-const AppMesa = ({ juego, leerOpciones, ajustar = () => {}, alAbrir = () => {}, pintar, estado, alSuelto }) => {
+const AppMesa = ({ juego, leerOpciones, ajustar = () => {}, alAbrir = () => {}, pintar, estado, alSuelto, cada = 250 }) => {
   const $ = id => document.getElementById(id);
   const NIVELES = { facil: 'fácil', normal: 'normal', dificil: 'difícil' };
   let partida = Menu.leer(juego, p => Array.isArray(p.acciones) && p.opciones && Juego.opcionesValidas(p.opciones)
@@ -62,15 +63,16 @@ const AppMesa = ({ juego, leerOpciones, ajustar = () => {}, alAbrir = () => {}, 
   function pintarTodo() {
     const p = partida, mesa = Sala.ver(p), fin = mesa?.fase === 'fin';
     enlace.pintar();
-    $('marcador').textContent = enLinea() ? `Sala ${p.sala.codigo}` : p.modo === 'maquina' ? `Nivel ${NIVELES[p.nivel]}` : '';
+    $('marcador').textContent = enLinea() ? `Sala ${p.sala.codigo}` : p.modo === 'maquina' && p.jugadores > 1 ? `Nivel ${NIVELES[p.nivel]}` : '';
     pintar(mesa, p);
     const texto = !mesa ? (enLinea() && yo() >= 0 ? 'La partida empieza sola cuando estén todos.' : '')
-      : mesa.fase === 'previa' ? '¡Prepárense! Ya va a empezar.' : estado(mesa, p);
+      : mesa.fase === 'previa' ? `${p.jugadores > 1 ? '¡Prepárense!' : '¡Prepárate!'} Ya va a empezar.` : estado(mesa, p);
     const espera = fin && !Sala.manda(p) ? ` ${nombreDe(0)} puede empezar la revancha.` : '';
     if ($('estado').textContent !== texto + espera) $('estado').textContent = texto + espera;
     $('estado').hidden = !texto;
     $('final').hidden = !fin;
     $('revancha').hidden = !Sala.manda(p);
+    if (p.jugadores === 1 || $('revancha').textContent === 'Jugar otra vez') $('revancha').textContent = p.jugadores === 1 ? 'Jugar otra vez' : 'Revancha';
     pintarTiempo();
   }
   function pintarTiempo() {
@@ -97,7 +99,7 @@ const AppMesa = ({ juego, leerOpciones, ajustar = () => {}, alAbrir = () => {}, 
     if (Sala.latir(partida)) actualizar();
     if (partida.modo === 'maquina') moverMaquinas();
     pintarTiempo();
-  }, 250);
+  }, cada);
 
   $('salir').onclick = $('otra').onclick = mostrarInicio;
   $('continuar').onclick = mostrarPartida;

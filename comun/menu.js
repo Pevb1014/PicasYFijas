@@ -13,10 +13,13 @@ const Menu = (() => {
   const MODOS = [['linea', 'En línea'], ['maquina', 'Con la máquina'], ['local', 'Multijugador local']];
 
   // cantidades: cuántos pueden jugar. Lo que no deja elegir nada, no se muestra.
-  function montar({ cantidades, modos = ['linea', 'maquina', 'local'] }) {
+  // porModo limita las cantidades de algún modo; una sola persona solo puede jugar en 'maquina'.
+  let limites = {};
+  function montar({ cantidades, modos = ['linea', 'maquina', 'local'], porModo = {} }) {
+    limites = porModo;
     $('opciones').innerHTML = `
       <fieldset${modos.length < 2 ? ' hidden' : ''}><legend>¿Cómo juegas?</legend>
-        ${radios('modo', MODOS.filter(([m]) => modos.includes(m)), modos.includes('maquina') ? 'maquina' : modos[0])}</fieldset>
+        ${radios('modo', MODOS.filter(([m]) => modos.includes(m)).map(([m, texto]) => [m, m === 'maquina' && cantidades[0] === 1 ? 'Solo o con la máquina' : texto]), modos.includes('maquina') ? 'maquina' : modos[0])}</fieldset>
       <fieldset id="en-linea" hidden><legend>Sala</legend>
         ${radios('sala', [['crear', 'Crear sala'], ['unir', 'Tengo un código']], 'crear')}
         <p class="nota" id="ayuda-linea" role="status"></p>
@@ -42,7 +45,7 @@ const Menu = (() => {
       try {
         const p = JSON.parse(window[almacen].getItem(clave));
         if (p && ['maquina', 'local', 'linea'].includes(p.modo) && Array.isArray(p.nombres) && Array.isArray(p.victorias)
-          && p.jugadores >= 2 && (p.modo !== 'linea' || p.sala.asientos) && esSana(p)) return p;
+          && p.jugadores >= (p.modo === 'maquina' ? 1 : 2) && (p.modo !== 'linea' || p.sala.asientos) && esSana(p)) return p;
       } catch { /* no hay partida o está dañada */ }
     }
     return null;
@@ -57,11 +60,14 @@ const Menu = (() => {
 
   function ajustarFormulario() {
     const modo = elegido('modo'), linea = modo === 'linea', unir = linea && $('sala-unir').checked;
+    const cuantos = [...document.getElementsByName('jugadores')], sirven = cuantos.filter(e => !limites[modo] || limites[modo].includes(Number(e.value)));
+    for (const e of cuantos) e.parentElement.hidden = !sirven.includes(e);
+    if (!sirven.some(e => e.checked)) sirven[0].checked = true;
     const nombres = modo === 'local' ? Number(elegido('jugadores')) : 1;
     $('en-linea').hidden = !linea;
     $('codigo').hidden = !unir;
-    $('cantidad').hidden = unir || document.getElementsByName('jugadores').length < 2; // en línea, lo decide quien crea la sala
-    $('niveles').hidden = modo !== 'maquina';
+    $('cantidad').hidden = unir || sirven.length < 2; // en línea, lo decide quien crea la sala
+    $('niveles').hidden = modo !== 'maquina' || elegido('jugadores') === '1';
     $('titulo-nombres').textContent = nombres > 1 ? 'Nombres' : 'Tu nombre';
     [...$('nombres').children].forEach((e, i) => {
       e.hidden = i >= nombres;

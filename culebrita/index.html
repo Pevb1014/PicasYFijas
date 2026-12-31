@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Culebrita</title>
+<meta name="description" content="Culebrita: come manzanas, crece y no choques. En solitario o de 2 a 4 culebras en el mismo tablero.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;900&family=Patrick+Hand&display=swap">
+<link rel="stylesheet" href="../comun/estilos.css">
+<link rel="stylesheet" href="../comun/mesa.css">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+
+<main id="inicio" hidden>
+  <section class="hoja ejemplo" aria-label="Ejemplo de dos culebras">
+    <svg id="muestra" viewBox="2 2 12 9" role="img" aria-label="Dos culebras buscando manzanas"></svg>
+    <ul><li><strong>Una manzana, un punto</strong> Cada una te hace más larga y más difícil de manejar.</li></ul>
+  </section>
+  <form id="config">
+    <a class="volver" href="../">Todos los juegos</a>
+    <h1>Culebrita</h1>
+    <p>Come manzanas para crecer, y no choques contra nadie, ni contra ti.</p>
+    <button type="button" id="continuar" class="grande" hidden>Continuar partida</button>
+    <div id="opciones"></div>
+    <div id="reglas">
+      <fieldset><legend>Velocidad</legend><div class="opciones">
+        <label><input type="radio" name="velocidad" id="velocidad-lenta" value="lenta"><span>Lenta</span></label>
+        <label><input type="radio" name="velocidad" id="velocidad-normal" value="normal" checked><span>Normal</span></label>
+        <label><input type="radio" name="velocidad" id="velocidad-rapida" value="rapida"><span>Rápida</span></label>
+      </div></fieldset>
+      <fieldset><legend>Bordes</legend><div class="opciones">
+        <label><input type="radio" name="paredes" id="paredes-si" value="si" checked><span>Chocan</span></label>
+        <label><input type="radio" name="paredes" id="paredes-no" value="no"><span>Se atraviesan</span></label>
+      </div></fieldset>
+      <fieldset id="reglas-tiempo"><legend>Tiempo</legend><div class="opciones">
+        <label><input type="radio" name="tiempo" id="tiempo-60" value="60"><span>1 min</span></label>
+        <label><input type="radio" name="tiempo" id="tiempo-120" value="120" checked><span>2 min</span></label>
+        <label><input type="radio" name="tiempo" id="tiempo-180" value="180"><span>3 min</span></label>
+      </div></fieldset>
+    </div>
+    <button class="grande" id="empezar">Nueva partida</button>
+    <p class="nota">En solitario juegas hasta chocar, por tu mejor marca. Entre varios, todas las culebras andan en el mismo tablero: quien choca pierde 3 puntos y vuelve a salir chiquita, y gana quien tenga más puntos al acabarse el tiempo. En multijugador local, W A S D contra las flechas.</p>
+  </form>
+</main>
+
+<main id="partida" hidden>
+  <header>
+    <button id="salir" class="suave">Menú</button>
+    <span id="marcador"></span>
+  </header>
+  <section id="cuaderno" class="hoja">
+    <div class="cinta"><span id="titulo"></span><span id="tiempo" role="timer"></span></div>
+    <div id="marco"><svg id="tablero" viewBox="0 0 20 20" role="img" aria-label="Tablero"></svg></div>
+    <div id="controles" hidden></div>
+    <button id="pausa" class="suave" hidden>Pausa</button>
+  </section>
+  <section class="panel">
+    <div id="puntos"></div>
+    <div id="invitacion" hidden></div>
+    <p id="conexion" role="status" hidden></p>
+    <p id="estado" role="status"></p>
+    <div id="final" hidden>
+      <button id="revancha" class="grande">Revancha</button>
+      <button id="otra" class="suave">Cambiar de partida</button>
+    </div>
+  </section>
+</main>
+
+<script src="../comun/codigos.js"></script>
+<script src="../comun/asientos.js"></script>
+<script src="../comun/conexion.js"></script>
+<script src="../comun/menu.js"></script>
+<script src="juego.js"></script>
+<script src="../comun/sala-anfitrion.js"></script>
+<script src="sala.js"></script>
+<script src="../comun/app-mesa.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

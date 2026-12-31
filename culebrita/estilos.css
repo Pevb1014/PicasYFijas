@@ -1,0 +1,16 @@
+/* Propio de Culebrita; lo común está en ../comun/estilos.css y ../comun/mesa.css */
+#marco{touch-action:none;user-select:none;-webkit-user-select:none;max-width:min(100%,62vh);margin:0 auto}
+#tablero{display:block;width:100%;border:4px solid var(--tinta);border-radius:8px;background:light-dark(#eef7e6,#16203f)}
+#tablero.abierto{border-style:dashed}
+#muestra{display:block;width:100%;margin-bottom:18px}
+.cuerpo{fill:none;stroke:var(--color);stroke-width:.78;stroke-linecap:round;stroke-linejoin:round}
+.ojo{fill:#fff}.pupila{fill:#111}
+.comida circle{fill:#e0303f}.comida path{fill:none;stroke:light-dark(#157a3c,#7fe0a0);stroke-width:.14;stroke-linecap:round}
+#controles{display:flex;justify-content:space-evenly;gap:16px;margin-top:14px}
+.cruz{display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(2,52px);gap:6px}
+.cruz button{padding:0;min-height:0;font-size:24px;font-weight:900;border-color:var(--color);color:var(--color);touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.cruz button:active{background:var(--fondo)}
+.d0{grid-area:1/2}.d1{grid-area:2/3}.d2{grid-area:2/2}.d3{grid-area:2/1}
+.cruz:not(:only-child){grid-template-columns:repeat(3,48px)}
+#pausa{width:100%;margin-top:12px}
+@media(hover:hover) and (min-width:701px){.cruz:only-child{display:none}}
