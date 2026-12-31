@@ -11,7 +11,7 @@
   let previa = -1; // línea señalada antes de dibujarla
   let reloj = 0;
 
-  Menu.montar(4);
+  Menu.montar({ cantidades: [2, 3, 4] });
   const enlace = Menu.crearEnlace({ juego: 'cuadritos', partida: () => partida, Sala,
     alCambiar: () => { guardar(); pintar(); },
     pintar: () => pintar() });
@@ -107,16 +107,9 @@
     $('estado').hidden = !estado;
     $('marcador').textContent = contraMaquina() ? `Nivel ${NIVELES[p.nivel]}` : enLinea() ? `Sala ${p.sala.codigo}` : '';
     $('puntos').hidden = p.fase === 'espera';
-    $('puntos').replaceChildren(...t.puntos.map((x, j) => {
-      const fila = document.createElement('p'), nombre = document.createElement('span'), ganadas = document.createElement('small'), puntos = document.createElement('b');
-      nombre.textContent = nombreDe(j);
-      ganadas.textContent = p.victorias[j] ? `${p.victorias[j]} ${p.victorias[j] === 1 ? 'partida ganada' : 'partidas ganadas'}` : '';
-      nombre.append(ganadas);
-      puntos.textContent = x;
-      fila.className = `j${j}${(p.fase === 'fin' ? p.ganadores.includes(j) : t.turno === j) ? ' activa' : ''}`;
-      fila.append(nombre, puntos);
-      return fila;
-    }));
+    Menu.pintarTarjetas(t.puntos.map((puntos, j) => ({ nombre: nombreDe(j), puntos,
+      detalle: p.victorias[j] ? `${p.victorias[j]} ${p.victorias[j] === 1 ? 'partida ganada' : 'partidas ganadas'}` : '',
+      activa: p.fase === 'fin' ? p.ganadores.includes(j) : t.turno === j })));
     $('final').hidden = p.fase !== 'fin';
   }
 

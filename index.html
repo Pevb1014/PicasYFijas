@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Juegos de cuaderno</title>
-<meta name="description" content="Juegos de papel y lápiz: Picas y Fijas y Cuadritos. En línea con un enlace, contra la máquina o en el mismo equipo.">
+<meta name="description" content="Juegos de papel y lápiz: Picas y Fijas, Cuadritos, Stop, Batalla naval y Triqui. En línea con un enlace, contra la máquina o en el mismo equipo.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script>
 // Los primeros enlaces de invitación de Picas y Fijas apuntaban a esta página.
@@ -37,6 +37,37 @@ if (/^#sala-/.test(location.hash)) location.replace('picas-y-fijas/' + location.
       </div>
       <h2>Cuadritos</h2>
       <span>Cierra más cuadritos que los demás. De 2 a 4 jugadores.</span>
+    </a>
+    <a class="hoja" href="stop/">
+      <div class="dibujo" aria-hidden="true">
+        <div class="renglones"><b>M</b><span>Mapache</span><span>Mango</span><span>Morado</span></div>
+      </div>
+      <h2>Stop</h2>
+      <span>Una letra y una palabra por categoría, contra el tiempo. De 2 a 8 jugadores, en línea.</span>
+    </a>
+    <a class="hoja" href="batalla-naval/">
+      <div class="dibujo" aria-hidden="true">
+        <svg viewBox="-3 -3 206 126">
+          <path class="b" d="M80 40h120v40H80z"/>
+          <path class="guia" d="M0 40h200M0 80h200M40 0v120M80 0v120M120 0v120M160 0v120"/>
+          <path class="lb" d="M90 50l20 20M110 50L90 70M130 50l20 20M150 50l-20 20"/>
+          <circle class="agua" cx="20" cy="20" r="7"/><circle class="agua" cx="60" cy="100" r="7"/><circle class="agua" cx="140" cy="20" r="7"/>
+          <path class="borde" d="M0 0h200v120H0z"/>
+        </svg>
+      </div>
+      <h2>Batalla naval</h2>
+      <span>Esconde tu flota y hunde la del rival. 2 jugadores.</span>
+    </a>
+    <a class="hoja" href="triqui/">
+      <div class="dibujo" aria-hidden="true">
+        <svg viewBox="-3 -3 126 126">
+          <path class="borde" d="M40 0v120M80 0v120M0 40h120M0 80h120"/>
+          <g class="grueso"><path class="la" d="M10 10l20 20M30 10L10 30M50 50l20 20M70 50L50 70M90 90l20 20M110 90l-20 20"/>
+          <circle class="lb" cx="100" cy="20" r="11"/><circle class="lb" cx="20" cy="60" r="11"/><circle class="lb" cx="60" cy="100" r="11"/></g>
+        </svg>
+      </div>
+      <h2>Triqui</h2>
+      <span>Tres en línea, o tic tac toe. 2 jugadores.</span>
     </a>
   </nav>
 </main>

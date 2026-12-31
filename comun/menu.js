@@ -10,21 +10,23 @@ const Menu = (() => {
   const radios = (nombre, opciones, marcada) => `<div class="opciones">${opciones.map(([valor, texto]) =>
     `<label><input type="radio" name="${nombre}" id="${nombre}-${valor}" value="${valor}"${valor === marcada ? ' checked' : ''}><span>${texto}</span></label>`).join('')}</div>`;
 
-  function montar(maximo) {
-    const cantidades = [2, 3, 4].filter(n => n <= maximo);
+  const MODOS = [['linea', 'En línea'], ['maquina', 'Con la máquina'], ['local', 'Mismo equipo']];
+
+  // cantidades: cuántos pueden jugar. Lo que no deja elegir nada, no se muestra.
+  function montar({ cantidades, modos = ['linea', 'maquina', 'local'] }) {
     $('opciones').innerHTML = `
-      <fieldset><legend>¿Cómo juegas?</legend>
-        ${radios('modo', [['linea', 'En línea'], ['maquina', 'Con la máquina'], ['local', 'Mismo equipo']], 'maquina')}</fieldset>
+      <fieldset${modos.length < 2 ? ' hidden' : ''}><legend>¿Cómo juegas?</legend>
+        ${radios('modo', MODOS.filter(([m]) => modos.includes(m)), modos.includes('maquina') ? 'maquina' : modos[0])}</fieldset>
       <fieldset id="en-linea" hidden><legend>Sala</legend>
         ${radios('sala', [['crear', 'Crear sala'], ['unir', 'Tengo un código']], 'crear')}
         <p class="nota" id="ayuda-linea" role="status"></p>
         <input id="codigo" maxlength="10" placeholder="Código recibido" aria-label="Código de sala que recibiste" autocomplete="off" autocapitalize="characters" spellcheck="false"></fieldset>
       <fieldset id="cantidad"><legend>Jugadores en total</legend>
-        ${radios('jugadores', cantidades.map(n => [n, n]), 2)}</fieldset>
+        ${radios('jugadores', cantidades.map(n => [n, n]), cantidades[0])}</fieldset>
       <fieldset id="niveles"><legend>Nivel</legend>
         ${radios('nivel', [['facil', 'Fácil'], ['normal', 'Normal'], ['dificil', 'Difícil']], 'normal')}</fieldset>
       <fieldset><legend id="titulo-nombres"></legend><div id="nombres">
-        ${cantidades.concat(1).sort().map(n => `<input id="nombre-${n}" maxlength="12" aria-label="Nombre del jugador ${n}" autocomplete="off">`).join('')}</div></fieldset>`;
+        ${Array.from({ length: Math.max(...cantidades) }, (_, i) => i + 1).map(n => `<input id="nombre-${n}" maxlength="12" aria-label="Nombre del jugador ${n}" autocomplete="off">`).join('')}</div></fieldset>`;
     $('invitacion').innerHTML = `
       <p>Código de sala: <strong id="codigo-sala"></strong></p>
       <button id="copiar" class="grande">Copiar enlace</button>
@@ -58,7 +60,7 @@ const Menu = (() => {
     const nombres = modo === 'local' ? Number(elegido('jugadores')) : 1;
     $('en-linea').hidden = !linea;
     $('codigo').hidden = !unir;
-    $('cantidad').hidden = unir; // lo decide quien crea la sala
+    $('cantidad').hidden = unir || document.getElementsByName('jugadores').length < 2; // en línea, lo decide quien crea la sala
     $('niveles').hidden = modo !== 'maquina';
     $('titulo-nombres').textContent = nombres > 1 ? 'Nombres' : 'Tu nombre';
     [...$('nombres').children].forEach((e, i) => {
@@ -153,7 +155,7 @@ const Menu = (() => {
         const otros = Asientos.nombres(s).filter((_, i) => i !== Asientos.yo(s));
         return `Hay ${s.asientos.length} de ${s.jugadores} jugadores${otros.length ? `: tú y ${enumerar(otros)}` : ''}. Deja esta página abierta mientras entran los demás.`;
       }
-      const ausentes = conexion.ausentes().map(c => Asientos.nombres(s)[s.asientos.findIndex(a => a.clave === c)]);
+      const ausentes = enlace.ausentes().map(j => Asientos.nombres(s)[j]);
       return ausentes.length ? `No recibo señal de ${enumerar(ausentes)}. Debe tener esta partida abierta en pantalla. Sigo intentando…` : '';
     }
 
@@ -173,7 +175,8 @@ const Menu = (() => {
         const s = partida().sala;
         conexion = Conexion.abrir({ juego, codigo: s.codigo,
           estado: () => Sala.publico(partida()),
-          otros: () => s.asientos.map(a => a.clave).filter(c => c !== s.clave),
+          // `fuera` marca los asientos con los que ya no se cuenta.
+          otros: () => s.asientos.filter((a, j) => a.clave !== s.clave && !s.fuera?.[j]).map(a => a.clave),
           alLatir: () => { if (situacion() !== texto) pintar(); },
           alMensaje: m => aplicar(p => {
             const pertenece = Sala.presentar(p, m);
@@ -184,6 +187,11 @@ const Menu = (() => {
       desconectar() {
         if (conexion) conexion.cerrar();
         conexion = null; ultimos = {}; texto = '';
+      },
+      // Asientos de quienes no dan señal hace rato.
+      ausentes() {
+        const s = partida()?.sala;
+        return s && conexion ? conexion.ausentes().map(c => s.asientos.findIndex(a => a.clave === c)) : [];
       },
       // Tras un cambio hecho en este dispositivo.
       sincronizar: () => aplicar(null, true),
@@ -208,5 +216,19 @@ const Menu = (() => {
   const nombreDe = (nombres, j, yo) => j !== yo ? nombres[j] || `Jugador ${j + 1}`
     : nombres[j] && !/^Jugador \d$/.test(nombres[j]) ? `${nombres[j]} (tú)` : 'Tú';
 
-  return { montar, leer, guardar, iniciar, ajustarFormulario, proponerCodigo, crearEnlace, enumerar, nombreDe };
+  // Una tarjeta por jugador, con su color. filas: [{ nombre, detalle, puntos, activa }]
+  function pintarTarjetas(filas) {
+    $('puntos').replaceChildren(...filas.map(({ nombre, detalle = '', puntos, activa }, j) => {
+      const fila = document.createElement('p'), izquierda = document.createElement('span'), menor = document.createElement('small'), valor = document.createElement('b');
+      izquierda.textContent = nombre;
+      menor.textContent = detalle;
+      izquierda.append(menor);
+      valor.textContent = puntos;
+      fila.className = `j${j}${activa ? ' activa' : ''}`;
+      fila.append(izquierda, valor);
+      return fila;
+    }));
+  }
+
+  return { pintarTarjetas, montar, leer, guardar, iniciar, ajustarFormulario, proponerCodigo, crearEnlace, enumerar, nombreDe };
 })();
