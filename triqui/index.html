@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Triqui</title>
-<meta name="description" content="Triqui para dos: tres marcas en línea y ganas. En línea, contra la máquina o en el mismo equipo.">
+<meta name="description" content="Triqui para 2 o 3: tres marcas en línea y ganas. En línea, contra la máquina o en multijugador local.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;900&family=Patrick+Hand&display=swap">
 <link rel="stylesheet" href="../comun/estilos.css">
@@ -19,11 +19,11 @@
   <form id="config">
     <a class="volver" href="../">Todos los juegos</a>
     <h1>Triqui</h1>
-    <p>Pon tres de tus marcas en línea antes que tu rival: horizontal, vertical o diagonal.</p>
+    <p>Pon tres de tus marcas en línea antes que tus rivales: horizontal, vertical o diagonal.</p>
     <button type="button" id="continuar" class="grande" hidden>Continuar partida</button>
     <div id="opciones"></div>
     <button class="grande" id="empezar">Nueva partida</button>
-    <p class="nota">En cada revancha cambia quién empieza.</p>
+    <p class="nota">Entre dos se juega en 3 × 3. Entre tres, en un tablero de 5 × 5 con X, O y triángulo: hay que tapar a dos rivales a la vez. En cada revancha cambia quién empieza.</p>
   </form>
 </main>
 
@@ -49,6 +49,7 @@
 <script src="../comun/asientos.js"></script>
 <script src="../comun/conexion.js"></script>
 <script src="../comun/menu.js"></script>
+<script src="../comun/lineas.js"></script>
 <script src="juego.js"></script>
 <script src="../comun/sala-turnos.js"></script>
 <script src="sala.js"></script>

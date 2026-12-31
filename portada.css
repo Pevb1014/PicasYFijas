@@ -28,3 +28,6 @@ nav h2{font-size:30px;font-weight:900;line-height:1.1;margin:0 0 6px}
 .orilla{fill:light-dark(#5fa565,#2f6b45)}.dibujo ellipse.agua{fill:light-dark(#3f9bd0,#1f6f9f)}
 .oro{fill:#ffcb2e;stroke:#c98a00;stroke-width:3}
 .dadito{fill:#fff;stroke:var(--tinta);stroke-width:3}.puntos{fill:#1b2f8f}
+.rejilla{fill:light-dark(#1b2f8f,#3b4fae)}
+.dibujo circle.disco{stroke:none}.dibujo .disco.la{fill:#2f86ee}.dibujo circle.disco.lb{fill:#e0303f}.dibujo .disco.hueco{fill:light-dark(#fff,#141b42)}
+.fdomino rect{fill:#fffdf5;stroke:var(--tinta);stroke-width:3}.dibujo .fdomino path{stroke:#1c2148;stroke-width:2.5}

@@ -10,7 +10,7 @@ const Menu = (() => {
   const radios = (nombre, opciones, marcada) => `<div class="opciones">${opciones.map(([valor, texto]) =>
     `<label><input type="radio" name="${nombre}" id="${nombre}-${valor}" value="${valor}"${valor === marcada ? ' checked' : ''}><span>${texto}</span></label>`).join('')}</div>`;
 
-  const MODOS = [['linea', 'En línea'], ['maquina', 'Con la máquina'], ['local', 'Mismo equipo']];
+  const MODOS = [['linea', 'En línea'], ['maquina', 'Con la máquina'], ['local', 'Multijugador local']];
 
   // cantidades: cuántos pueden jugar. Lo que no deja elegir nada, no se muestra.
   function montar({ cantidades, modos = ['linea', 'maquina', 'local'] }) {

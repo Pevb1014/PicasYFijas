@@ -1,0 +1,20 @@
+/* Propio de Dominó; lo común está en ../comun/estilos.css y ../comun/mesa.css */
+.ficha rect{fill:#fffdf5;stroke:#1c2148;stroke-width:.06}
+.ficha path{stroke:#1c2148;stroke-width:.05}
+.ficha circle{fill:#1c2148}
+.ficha.nueva rect{fill:#ffe48a}
+#cadena{border-radius:14px;background:light-dark(#2f8f5b,#1d5a3c);padding:8px;margin-bottom:8px}
+#cadena svg,#muestra svg{display:block;width:100%;max-height:46vh}
+#muestra{margin-bottom:20px;border-radius:14px;background:light-dark(#2f8f5b,#1d5a3c);padding:4px}
+#pozo{margin:0 0 10px;font-weight:700;font-size:15px;text-align:center}
+#mano{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+#mano button{width:44px;min-height:0;padding:0;border:0;border-radius:8px;background:none}
+#mano svg,.resto svg{display:block;width:100%}
+#mano button[aria-disabled=true]{opacity:.45}
+#mano.espera button{opacity:.8}
+#mano button.elegida{transform:translateY(-8px);outline:3px solid var(--fija);outline-offset:1px}
+@media(hover:hover){#mano button[aria-disabled=false]:hover{transform:translateY(-5px)}}
+#lados{display:flex;gap:8px;margin-top:12px}#lados button{flex:1}
+#robar,#destapar,#seguir{width:100%;min-height:52px;margin-top:12px;font-size:18px}
+.resto{margin-bottom:10px}.resto strong{color:var(--color)}
+.fichas{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.fichas svg{width:26px}

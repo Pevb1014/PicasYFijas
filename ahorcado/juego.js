@@ -1,7 +1,7 @@
 // Reglas de Ahorcado y estrategia de la máquina. No toca la página.
 //
 // Todos adivinan la misma palabra al mismo tiempo, cada uno con su muñeco. La pone un
-// jugador por turnos o el juego. En el mismo equipo adivinan juntos: cada letra vale
+// jugador por turnos o el juego. En multijugador local adivinan juntos: cada letra vale
 // para todos.
 const Juego = (() => {
   const P = typeof Palabras !== 'undefined' ? Palabras : require('../comun/palabras.js');
@@ -37,9 +37,10 @@ const Juego = (() => {
     plazo(m, 'poner', ahora);
   }
   function sacarPalabra(m, ahora) {
-    const todas = P.temas.flatMap(t => P.lista(t).map(palabra => [palabra, P.nombre(t)])).filter(([x]) => P.clave(x).length > 3);
-    const nuevas = todas.filter(([x]) => !m.usadas.includes(x));
-    empezar(m, ...P.alAzar(nuevas.length ? nuevas : todas), ahora);
+    // Primero el tema, para que los de listas largas no salgan más.
+    const tema = P.alAzar(P.temas), [palabra] = P.frescas(P.lista(tema).filter(x => P.clave(x).length > 3 && !m.usadas.includes(x)));
+    P.usar([palabra]);
+    empezar(m, palabra, P.nombre(tema), ahora);
   }
   function empezar(m, palabra, pista, ahora) {
     m.palabra = palabra;

@@ -136,7 +136,7 @@
       const elegido = nombre => Number(document.querySelector(`[name=${nombre}]:checked`).value);
       return { base: elegido('base'), vueltas: elegido('vueltas') };
     } });
-  // Quien juega: en el mismo equipo, a quien le toca.
+  // Quien juega: en multijugador local, a quien le toca.
   const jugar = accion => {
     if (girando) return;
     document.activeElement.blur();

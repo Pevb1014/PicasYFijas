@@ -1,14 +1,15 @@
 /* Propio de Batalla naval; lo común está en ../comun/estilos.css */
 #partida{height:auto;grid-template:auto auto 1fr/minmax(0,1.35fr) minmax(260px,1fr);align-items:start}
 #principal{grid-row:2/4}
-#secundaria{max-width:300px;width:100%}
+#secundaria{display:grid;grid-auto-columns:minmax(0,300px);grid-auto-flow:column;gap:14px;align-items:start}
+#secundaria h2{font-size:15px}#secundaria button{width:100%;margin-top:8px}
 .panel{align-self:start}
 h2{font-size:17px;font-weight:900;line-height:1.2;margin:0 0 8px;overflow-wrap:anywhere}
 .mar{position:relative;display:grid;grid-template:repeat(11,auto)/.7fr repeat(10,1fr);padding:2% 3% 3% 1%}
 #muestra{max-width:300px;margin-bottom:18px;padding:0}
 .mar span{display:grid;place-items:center;font-size:13px;font-weight:700;line-height:1;aspect-ratio:1}
 .mar span:nth-child(11n+1),.mar .rotulo{aspect-ratio:auto}
-#mar-secundario span{font-size:10px}
+#secundaria .mar span{font-size:10px}
 .celda{position:relative;aspect-ratio:1;min-height:0;padding:0;border:1px solid light-dark(#9fbfe6,#4a5aa6);border-radius:0;background:light-dark(#eaf3ff,#1d2859);cursor:default}
 #principal.activo button.celda{cursor:crosshair}
 /* Los barcos van encima de las celdas y debajo de las marcas de disparo */
@@ -35,5 +36,5 @@ h2{font-size:17px;font-weight:900;line-height:1.2;margin:0 0 8px;overflow-wrap:a
 @media(max-width:700px){
   #partida{grid-template:none/minmax(0,1fr);gap:12px}
   #principal{grid-row:auto}
-  #secundaria{max-width:230px;margin-inline:auto}
+  #secundaria{grid-auto-columns:minmax(0,230px);justify-content:center}
 }

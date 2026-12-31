@@ -95,10 +95,12 @@
     e.className = clase;
     return e;
   }
-  function detalle(g, conPuntos) {
+  const mayuscula = x => x[0].toUpperCase() + x.slice(1);
+  function detalle(g, conPuntos, categoria) {
     const partes = [nombres(g.autores)];
     if (g.estado === 'letra') partes.push(`no empieza por ${acta().letra}`);
     else if (g.autores.length > 1) partes.push('repetida');
+    if (g.estado !== 'letra' && Juego.enRepertorio(categoria, g.clave)) partes.push('en el repertorio');
     if (conPuntos && g.contra) partes.push(`${g.contra} de ${g.jurado} en contra`);
     return partes.join(' · ');
   }
@@ -115,7 +117,7 @@
       for (const g of grupos) {
         const fila = crear('div', '', 'palabra'), texto = crear('span', ''), voto = `${c}:${g.clave}`;
         if (g.estado === 'letra' || (conPuntos && g.estado === 'rechazada')) fila.classList.add('nula');
-        texto.append(crear('strong', g.palabra), crear('small', detalle(g, conPuntos)));
+        texto.append(crear('strong', g.palabra), crear('small', detalle(g, conPuntos, c)));
         fila.append(texto);
         if (conPuntos) fila.append(crear('b', g.puntos));
         else if (g.estado !== 'letra' && !g.autores.includes(yo())) {
@@ -134,7 +136,10 @@
         }
         caja.append(fila);
       }
-      if (vacias.length) caja.append(crear('p', `Sin respuesta: ${nombres(vacias)}`, 'vacias'));
+      if (vacias.length) {
+        const ejemplo = conPuntos && Juego.ejemplo(c, acta().letra, grupos.map(g => g.clave), p.sala.ronda);
+        caja.append(crear('p', `Sin respuesta: ${nombres(vacias)}.${ejemplo ? ` Servía: ${mayuscula(ejemplo)}.` : ''}`, 'vacias'));
+      }
       return caja;
     }));
   }
@@ -237,6 +242,11 @@
   $('continuar').onclick = mostrarPartida;
 
   const elegidas = () => [...document.querySelectorAll('[name=categoria]:checked')].map(e => e.value);
+  $('sorpresa').onclick = () => {
+    const ocho = Palabras.mezclar(Object.keys(Juego.CATEGORIAS)).slice(0, 8);
+    for (const e of document.getElementsByName('categoria')) e.checked = ocho.includes(e.value);
+    $('aviso-categorias').textContent = '';
+  };
   $('categorias').onchange = () => { $('aviso-categorias').textContent = ''; };
   Menu.iniciar({
     alElegir: o => {

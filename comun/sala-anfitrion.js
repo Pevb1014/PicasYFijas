@@ -4,7 +4,7 @@
 // aplica las acciones en el orden en que llegan, lleva el tiempo y publica lo visible.
 // Los demás envían sus acciones numeradas y las repiten hasta que el anfitrión las
 // confirma, así que un mensaje perdido o repetido no daña la partida.
-// Contra la máquina y en el mismo equipo es igual, pero sin enviar nada.
+// Contra la máquina y en multijugador local es igual, pero sin enviar nada.
 //
 // El juego aporta:
 //   opcionesValidas(o)
@@ -93,7 +93,7 @@ const SalaAnfitrion = (() => {
     // Los invitados solo hablan cuando hacen algo: no necesitan contestar cada mensaje.
     const callar = p => !p.sala.anfitrion;
 
-    // Acción de este dispositivo. En el mismo equipo se indica por quién.
+    // Acción de este dispositivo. En multijugador local se indica por quién.
     function hacer(p, a, j = yo(p)) {
       if (manda(p)) aplicar(p, j, a);
       else p.acciones.push({ n: ++p.contador, a });

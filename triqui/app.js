@@ -2,15 +2,15 @@
   const $ = id => document.getElementById(id);
   const CLAVE = 'triqui';
   const NIVELES = { facil: 'fácil', normal: 'normal', dificil: 'difícil' };
-  const MARCAS = ['<path d="M18 18L82 82M82 18L18 82"/>', '<circle cx="50" cy="50" r="34"/>'];
+  const { MARCAS, NOMBRES } = Lineas;
 
-  // Partida: { modo, nivel, jugadores: 2, nombres, inicia, jugadas, fase: 'espera'|'juego'|'fin',
-  //            ganadores, victorias, sala (solo en línea) }. El jugador 0 usa X y el 1 usa O.
-  let partida = Menu.leer(CLAVE, p => ['espera', 'juego', 'fin'].includes(p.fase) && [0, 1].includes(p.inicia)
-    && Juego.jugadasValidas(p.jugadas));
+  // Partida: { modo, nivel, jugadores: 2 o 3, nombres, inicia, jugadas, fase: 'espera'|'juego'|'fin',
+  //            ganadores, victorias, sala (solo en línea) }. Juegan con X, O y triángulo, en ese orden.
+  let partida = Menu.leer(CLAVE, p => ['espera', 'juego', 'fin'].includes(p.fase) && [2, 3].includes(p.jugadores) && p.inicia < p.jugadores
+    && Juego.jugadasValidas(p.jugadas, p.jugadores));
   let reloj = 0;
 
-  Menu.montar({ cantidades: [2] });
+  Menu.montar({ cantidades: [2, 3] });
   const enlace = Menu.crearEnlace({ juego: 'triqui', partida: () => partida, Sala,
     alCambiar: () => { guardar(); pintar(); },
     pintar: () => pintar() });
@@ -23,8 +23,8 @@
   const meToca = () => partida.fase === 'juego' && (partida.modo === 'local' || Juego.turno(partida) === yo());
   const nombreDe = j => Menu.nombreDe(partida.nombres, j, yo());
 
-  function nueva({ modo, nivel, nombres, inicia = 0, victorias = [0, 0] }) {
-    partida = { modo, nivel, jugadores: 2, nombres, inicia, victorias, jugadas: [], fase: 'juego', ganadores: [] };
+  function nueva({ modo, nivel, nombres, jugadores, inicia = 0, victorias = Array(jugadores).fill(0) }) {
+    partida = { modo, nivel, jugadores, nombres, inicia, victorias, jugadas: [], fase: 'juego', ganadores: [] };
     guardar();
     mostrarPartida();
   }
@@ -45,7 +45,7 @@
   }
   function programarMaquina() {
     clearTimeout(reloj);
-    if (contraMaquina() && partida.fase === 'juego' && Juego.turno(partida) === 1) {
+    if (contraMaquina() && partida.fase === 'juego' && Juego.turno(partida) > 0) {
       reloj = setTimeout(() => marcar(Juego.jugarMaquina(partida, partida.nivel)), 600);
     }
   }
@@ -59,28 +59,28 @@
 
   function textoEstado() {
     const p = partida;
-    if (p.fase === 'espera') return Asientos.yo(p.sala) < 0 ? '' : 'La partida empieza cuando entre tu rival.';
+    if (p.fase === 'espera') return Asientos.yo(p.sala) < 0 ? '' : `La partida empieza cuando ${p.jugadores > 2 ? 'entren todos' : 'entre tu rival'}.`;
     if (p.fase === 'fin') {
       const listos = enLinea() ? Asientos.adelantados(p.sala) : [], [g] = p.ganadores;
       const quien = p.ganadores.length > 1 ? '¡Empate!' : g === yo() ? '¡Ganaste!' : `¡Ganó ${nombreDe(g)}!`;
       return quien + (listos.length ? ` ${Menu.enumerar(listos)} ya está en la revancha.` : '');
     }
     const t = Juego.turno(p);
-    return t === yo() ? `Te toca. Juegas con ${'XO'[t]}.` : `Le toca a ${nombreDe(t)}.`;
+    return t === yo() ? `Te toca. Juegas con ${NOMBRES[t]}.` : `Le toca a ${nombreDe(t)}.`;
   }
 
-  const FILAS = ['arriba', 'en el centro', 'abajo'], COLUMNAS = ['izquierda', 'centro', 'derecha'];
   function pintarTablero(contenedor, casillas, etiqueta, activa) {
-    const ganadora = Juego.lineaGanadora(casillas) || [];
-    if (!contenedor.children.length) {
-      contenedor.append(...casillas.map(() => document.createElement(etiqueta)));
+    const ganadora = Juego.lineaGanadora(casillas) || [], lado = Math.sqrt(casillas.length);
+    if (contenedor.children.length !== casillas.length) {
+      contenedor.style.setProperty('--lado', lado);
+      contenedor.replaceChildren(...casillas.map(() => document.createElement(etiqueta)));
     }
     casillas.forEach((x, i) => {
       const e = contenedor.children[i], libre = activa && x === null;
-      e.className = `casilla${x === null ? '' : ` j${x}`}${libre ? ' libre' : ''}${ganadora.includes(i) ? ' gana' : ''}`;
+      e.className = `casilla${x === null ? '' : ` j${x}`}${libre ? ' libre' : ''}${ganadora.includes(i) ? ' gana' : ''}${(i + 1) % lado ? ' raya-d' : ''}${i < lado * (lado - 1) ? ' raya-b' : ''}`;
       const dibujo = x === null ? '' : `<svg viewBox="0 0 100 100" aria-hidden="true">${MARCAS[x]}</svg>`;
       if (e.innerHTML !== dibujo) e.innerHTML = dibujo;
-      e.setAttribute('aria-label', `${FILAS[Math.floor(i / 3)]}, ${COLUMNAS[i % 3]}: ${x === null ? 'libre' : 'XO'[x]}`);
+      e.setAttribute('aria-label', `Fila ${Math.floor(i / lado) + 1}, columna ${i % lado + 1}: ${x === null ? 'libre' : NOMBRES[x]}`);
       e.setAttribute('aria-disabled', !libre);
     });
   }
@@ -93,7 +93,7 @@
     $('estado').hidden = !estado;
     $('marcador').textContent = contraMaquina() ? `Nivel ${NIVELES[p.nivel]}` : enLinea() ? `Sala ${p.sala.codigo}` : '';
     $('puntos').hidden = p.fase === 'espera';
-    if (p.fase !== 'espera') Menu.pintarTarjetas([0, 1].map(j => ({ nombre: nombreDe(j), detalle: `Juega con ${'XO'[j]}`, puntos: p.victorias[j],
+    if (p.fase !== 'espera') Menu.pintarTarjetas(p.victorias.map((puntos, j) => ({ nombre: nombreDe(j), detalle: `Juega con ${NOMBRES[j]}`, puntos,
       activa: fin ? p.ganadores.includes(j) : Juego.turno(p) === j })));
     $('final').hidden = !fin;
   }
@@ -105,7 +105,7 @@
   $('salir').onclick = $('otra').onclick = mostrarInicio;
   $('continuar').onclick = mostrarPartida;
   $('revancha').onclick = () => {
-    if (!enLinea()) return nueva({ ...partida, inicia: 1 - partida.inicia });
+    if (!enLinea()) return nueva({ ...partida, inicia: (partida.inicia + 1) % partida.jugadores });
     Sala.nuevaRonda(partida);
     enlace.sincronizar();
   };

@@ -44,7 +44,7 @@ test('ahorcado: letras, fallos, puntos y rotación de quien pone', () => {
   assert.deepEqual([m.fase, m.autor], ['adivinar', -1], 'si no la pone a tiempo, la saca el juego');
 });
 
-test('ahorcado en el mismo equipo: adivinan juntos', () => {
+test('ahorcado en multijugador local: adivinan juntos', () => {
   const m = H.crearMesa({ opciones: { pone: 'turnos', vueltas: 1 }, jugadores: 3, modo: 'local' }, 0);
   H.accion(m, 0, { t: 'poner', palabra: 'oso' }, 0);
   for (const l of 'XOS') H.accion(m, -1, { t: 'letra', letra: l }, 0);
@@ -175,4 +175,15 @@ test('la sala ignora mensajes dañados', () => {
   const [[a, b]] = sala(SH, 2, { pone: 'turnos', vueltas: 1 }, { pone: 'juego', vueltas: 1 });
   for (const m of [null, 5, {}, { ...SH.publico(b), acciones: [{ n: 1 }] }, { ...SH.publico(b), acciones: 'x' }]) assert.equal(SH.presentar(a, m), false);
   for (const m of [{ ...SH.publico(a), opciones: null }, { ...SH.publico(a), opciones: { pone: 'x' } }]) assert.equal(SH.presentar(b, m), false);
+});
+
+test('palabras: no se repiten hasta que salen todas', () => {
+  const lista = P.lista('colores'), salieron = [];
+  for (let i = 0; i < lista.length; i++) {
+    const [x] = P.frescas(lista);
+    P.usar([x]);
+    salieron.push(x);
+  }
+  assert.equal(new Set(salieron).size, lista.length);
+  assert.equal(P.frescas(lista)[0], salieron[0], 'vuelve la más antigua');
 });

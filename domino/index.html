@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Dominó</title>
+<meta name="description" content="Dominó para 2 a 4 jugadores. En línea, contra la máquina o en multijugador local.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;900&family=Patrick+Hand&display=swap">
+<link rel="stylesheet" href="../comun/estilos.css">
+<link rel="stylesheet" href="../comun/mesa.css">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+
+<main id="inicio" hidden>
+  <section class="hoja ejemplo" aria-label="Ejemplo de una cadena">
+    <div id="muestra" aria-hidden="true"></div>
+    <ul>
+      <li><strong>Une números iguales</strong> En este ejemplo puedes poner una ficha con 2 a la izquierda o con 1 a la derecha.</li>
+    </ul>
+  </section>
+  <form id="config">
+    <a class="volver" href="../">Todos los juegos</a>
+    <h1>Dominó</h1>
+    <p>Une los números iguales y quédate sin fichas antes que los demás.</p>
+    <button type="button" id="continuar" class="grande" hidden>Continuar partida</button>
+    <div id="opciones"></div>
+    <div id="reglas">
+      <fieldset><legend>Se juega</legend><div class="opciones">
+        <label><input type="radio" name="meta" id="meta-0" value="0"><span>Una mano</span></label>
+        <label><input type="radio" name="meta" id="meta-50" value="50" checked><span>A 50 puntos</span></label>
+        <label><input type="radio" name="meta" id="meta-100" value="100"><span>A 100 puntos</span></label>
+      </div></fieldset>
+    </div>
+    <button class="grande" id="empezar">Nueva partida</button>
+    <p class="nota">Sale el doble más alto y, en las manos siguientes, quien ganó la anterior. Si no puedes poner, robas hasta poder; entre cuatro no hay pozo y pasas. Gana la mano quien se quede sin fichas, o quien tenga menos puntos si se tranca, y suma los puntos que les quedaron a los demás.</p>
+  </form>
+</main>
+
+<main id="partida" hidden>
+  <header>
+    <button id="salir" class="suave">Menú</button>
+    <span id="marcador"></span>
+  </header>
+  <section id="cuaderno" class="hoja">
+    <div class="cinta"><span id="titulo"></span><span id="tiempo" role="timer"></span></div>
+    <div id="cadena" role="img"></div>
+    <p id="pozo"></p>
+    <button id="destapar" class="grande" hidden></button>
+    <div id="mano" role="group" aria-label="Tus fichas" hidden></div>
+    <div id="lados" hidden><button id="lado-i"></button><button id="lado-d"></button></div>
+    <button id="robar" class="grande" hidden></button>
+    <div id="manos" hidden></div>
+    <button id="seguir" class="grande" hidden>Siguiente mano</button>
+  </section>
+  <section class="panel">
+    <div id="puntos"></div>
+    <div id="invitacion" hidden></div>
+    <p id="conexion" role="status" hidden></p>
+    <p id="estado" role="status"></p>
+    <div id="final" hidden>
+      <button id="revancha" class="grande">Revancha</button>
+      <button id="otra" class="suave">Cambiar de partida</button>
+    </div>
+  </section>
+</main>
+
+<script src="../comun/codigos.js"></script>
+<script src="../comun/asientos.js"></script>
+<script src="../comun/conexion.js"></script>
+<script src="../comun/menu.js"></script>
+<script src="juego.js"></script>
+<script src="../comun/sala-anfitrion.js"></script>
+<script src="sala.js"></script>
+<script src="../comun/app-mesa.js"></script>
+<script src="fichas.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

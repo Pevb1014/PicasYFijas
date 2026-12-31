@@ -23,7 +23,7 @@ const Juego = (() => {
     const direcciones = n === 10 ? FACILES : TODAS; // en las grandes también van al revés
     for (;;) {
       const celdas = Array(n * n).fill(''), puestas = [];
-      for (const texto of P.mezclar(P.lista(tema), azar)) {
+      for (const texto of P.frescas(P.lista(tema), azar)) {
         const clave = P.clave(texto);
         // Una palabra no puede estar dentro de otra.
         if (puestas.length === TAMANOS[n].palabras) break;
@@ -40,6 +40,7 @@ const Juego = (() => {
         }
       }
       if (puestas.length < TAMANOS[n].palabras) continue;
+      P.usar(puestas.map(x => x.texto));
       return { letras: celdas.map(x => x || P.alAzar([...RELLENO], azar)).join(''), palabras: puestas.sort((a, b) => a.clave < b.clave ? -1 : 1) };
     }
   }
