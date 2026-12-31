@@ -51,12 +51,16 @@
       </div>
     </fieldset>
     <fieldset id="en-linea" hidden>
-      <legend>Tu nombre y la sala</legend>
+      <legend>Sala</legend>
+      <div class="opciones">
+        <label><input type="radio" name="sala" id="sala-crear" value="crear" checked><span>Crear sala</span></label>
+        <label><input type="radio" name="sala" id="sala-unir" value="unir"><span>Tengo un código</span></label>
+      </div>
+      <p class="nota" id="ayuda-linea" role="status"></p>
       <div class="opciones">
         <input id="nombre-linea" maxlength="12" placeholder="Tu nombre" aria-label="Tu nombre" autocomplete="off">
-        <input id="codigo" maxlength="10" placeholder="Código, si tienes" aria-label="Código de sala, si tienes uno" autocomplete="off" autocapitalize="characters" spellcheck="false">
+        <input id="codigo" maxlength="10" placeholder="Código recibido" aria-label="Código de sala que recibiste" autocomplete="off" autocapitalize="characters" spellcheck="false">
       </div>
-      <p class="nota" id="ayuda-linea"></p>
     </fieldset>
     <button class="grande" id="empezar">Nueva partida</button>
     <p class="nota">Ambos juegan la misma cantidad de turnos. Si los dos aciertan en la misma ronda, es empate. El número puede empezar por 0.</p>

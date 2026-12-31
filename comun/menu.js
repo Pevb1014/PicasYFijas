@@ -8,7 +8,7 @@ const Menu = (() => {
     conectando: 'Conectando…',
     esperando: 'Esperando a que entre tu oponente. Deja esta página abierta.',
     buscando: 'Entrando a la sala…',
-    noexiste: 'No encuentro la sala. Quien la creó debe tener la página abierta. Sigo intentando…',
+    noexiste: 'No hay ninguna sala abierta con ese código. Quien la creó debe tener la página abierta. Si nadie la ha creado, vuelve al menú y elige "Crear sala". Sigo buscando…',
     perdido: 'Se perdió la conexión con tu oponente. Intento recuperarla…',
     sinservidor: 'No logro conectar. Revisa tu internet. Sigo intentando…',
     llena: 'Esta sala ya tiene dos jugadores. Vuelve al menú y crea otra.',
@@ -35,14 +35,18 @@ const Menu = (() => {
   }
 
   function ajustarFormulario() {
-    const linea = $('modo-linea').checked, codigo = Codigos.limpiar($('codigo').value);
+    const linea = $('modo-linea').checked, unir = $('sala-unir').checked;
     $('niveles').hidden = !$('modo-maquina').checked;
     $('nombres').hidden = !$('modo-dos').checked;
     $('en-linea').hidden = !linea;
-    $('empezar').textContent = !linea ? 'Nueva partida' : codigo ? 'Unirme a la sala' : 'Crear sala';
-    $('ayuda-linea').textContent = codigo && !Codigos.valido(codigo)
-      ? 'El código tiene 6 letras y números. Revísalo.'
-      : 'Sin código creas una sala nueva y recibes un enlace para invitar.';
+    $('codigo').hidden = !unir;
+    $('empezar').textContent = !linea ? 'Nueva partida' : unir ? 'Unirme a la sala' : 'Crear sala';
+    avisar(unir ? 'Escribe el código que te envió quien creó la sala.'
+      : 'Al crearla recibes un enlace y un código para enviarle a tu oponente.');
+  }
+  function avisar(texto, esError = false) {
+    $('ayuda-linea').textContent = texto;
+    $('ayuda-linea').classList.toggle('error', esError);
   }
 
   // Devuelve lo elegido, o null si falta corregir algo.
@@ -52,15 +56,19 @@ const Menu = (() => {
       return { modo, nivel: document.querySelector('[name=nivel]:checked').value,
         nombres: modo === 'maquina' ? ['Tú', 'Máquina'] : [1, 2].map(n => $(`nombre-${n}`).value.trim() || `Jugador ${n}`) };
     }
-    const codigo = Codigos.limpiar($('codigo').value);
-    if (codigo && !Codigos.valido(codigo)) { $('codigo').focus(); return null; }
+    const unir = $('sala-unir').checked, codigo = unir ? Codigos.limpiar($('codigo').value) : Codigos.nuevo();
+    if (!Codigos.valido(codigo)) {
+      avisar('Ese código no es válido. Los códigos los genera el juego y tienen 6 letras y números. Si no tienes uno, elige "Crear sala".', true);
+      $('codigo').focus();
+      return null;
+    }
     if (!window.Peer || !window.crypto?.subtle) {
-      $('ayuda-linea').textContent = 'Para jugar en línea, abre el juego desde una dirección https.';
+      avisar('Para jugar en línea, abre el juego desde una dirección https.', true);
       return null;
     }
     $('codigo').value = '';
-    return { modo: 'linea', codigo: codigo || Codigos.nuevo(), anfitrion: !codigo,
-      nombre: $('nombre-linea').value.trim() || (codigo ? 'Invitado' : 'Anfitrión') };
+    return { modo: 'linea', codigo, anfitrion: !unir,
+      nombre: $('nombre-linea').value.trim() || (unir ? 'Invitado' : 'Anfitrión') };
   }
 
   const base = () => location.href.split('#')[0];
@@ -91,6 +99,7 @@ const Menu = (() => {
 
   function proponerCodigo(codigo) {
     $('modo-linea').checked = true;
+    $('sala-unir').checked = true;
     $('codigo').value = codigo;
   }
 

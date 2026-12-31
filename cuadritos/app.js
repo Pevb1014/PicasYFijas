@@ -48,7 +48,7 @@
   }
   // Quien se une a una sala juega con el tamaño que eligió quien la creó.
   function ajustarTamanos() {
-    $('tamanos').hidden = $('modo-linea').checked && Boolean(Codigos.limpiar($('codigo').value));
+    $('tamanos').hidden = $('modo-linea').checked && $('sala-unir').checked;
   }
 
   function sincronizar(cambioPropio = false) {

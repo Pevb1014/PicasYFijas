@@ -67,3 +67,5 @@ header{grid-column:1/-1;display:flex;justify-content:space-between;align-items:c
 #enlace{width:100%;min-height:44px;padding:4px 10px;border:2px solid var(--borde);border-radius:10px;background:transparent}
 #conexion{padding:8px 12px;border:2px dashed var(--borde);border-radius:10px;font-size:15px}
 .volver{display:inline-block;color:inherit;font-weight:700;padding:8px 0;margin-bottom:4px}
+#ayuda-linea{margin-bottom:10px}
+#ayuda-linea.error{padding:10px 12px;font-size:16px;font-weight:700;color:var(--fija);background:var(--papel);border-radius:10px}
