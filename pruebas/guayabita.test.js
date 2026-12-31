@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const J = require('../guatavita/juego.js');
-const S = require('../guatavita/sala.js');
+const J = require('../guayabita/juego.js');
+const S = require('../guayabita/sala.js');
 const A = require('../comun/asientos.js');
 const red = require('./red.js');
 

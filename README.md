@@ -46,7 +46,7 @@ De 2 a 8 jugadores. Todos adivinan la misma palabra al mismo tiempo, cada uno co
 
 De 2 a 8 jugadores, en línea o contra la máquina. Todos buscan en la misma sopa y cada palabra es de quien la encuentre primero. Vale un punto por letra.
 
-## Guatavita
+## Guayabita
 
 De 2 a 8 jugadores, con un dado y dinero de mentira. Cada uno empieza con 20 bases y pone una en el pozo. En su turno lanza el dado:
 
@@ -68,6 +68,21 @@ De 2 a 4 jugadores, con las 28 fichas y 7 para cada uno. Se juega una sola mano 
 - Quien no puede poner roba hasta poder. Si no hay pozo, como entre cuatro, pasa.
 - Gana la mano quien se quede sin fichas y suma los puntos que les quedaron a los demás. Si se tranca, gana quien tenga menos puntos; con empate, nadie suma.
 
+## Teléfono Roto
+
+De 3 a 8 jugadores con micrófono, en línea o pasándose un mismo dispositivo.
+
+- El juego sortea el orden y una frase que solo ve el primero. La graba en 10 segundos como máximo.
+- Cada quien oye una sola vez lo que grabó el anterior, con la llamada dañada, espera 4 segundos y graba lo que entendió. En línea hay 45 segundos para escuchar y 60 para grabar; quien no alcance pierde el turno y la cadena sigue.
+- Al final se muestra la frase y se puede oír cada grabación, tal como se dijo y tal como la oyó el siguiente.
+- La dificultad cambia el daño: **Fácil** filtra un poco; **Normal** mezcla dos de ruido, velocidad y filtro; **Caótico** suena a radio, con cortes breves y a veces eco o cambio de velocidad. Son efectos de Web Audio, sin IA.
+
+Cómo viajan los audios: el dispositivo convierte la voz a un formato propio de 8 KB por segundo, que suena igual en todos los navegadores, y la entrega cifrada solo a quien le toca oírla. A los demás no les llega hasta el final. No quedan en ningún servidor propio: se guardan en la pestaña y se borran al empezar otra ronda, al salir después del final, a los 15 minutos de terminar o al cerrar la pestaña.
+
+Límites: quien creó la sala tiene la frase en su dispositivo, aunque no la vea, y nadie puede impedir que otra persona grabe la pantalla o el parlante. Los servidores MQTT son públicos y gratuitos, sin garantía de velocidad; si las grabaciones llegaran a demorarse, haría falta un servidor propio, sea MQTT o de archivos temporales.
+
+Para probarlo sin otras personas, elige «Multijugador local», o abre la sala en tres pestañas. El micrófono solo funciona en `https` o en `localhost`.
+
 ## Aros en el agua
 
 De 1 a 8 jugadores; dos en multijugador local. Es el juguete de los dos botones: cada uno empuja el agua de su lado para encholar ocho aros en tres palitos.
@@ -75,6 +90,15 @@ De 1 a 8 jugadores; dos en multijugador local. Es el juguete de los dos botones:
 - Un toque empuja un poco y varios seguidos, más. El aro encholado ya no se sale.
 - Cada jugador tiene su tanque. Gana quien enchole los ocho primero o quien lleve más al acabarse el tiempo (1, 2 o 3 minutos). En solitario no hay límite y se guarda el mejor tiempo.
 - La máquina no simula el agua: enchola uno cada cierto tiempo, según el nivel.
+
+## Pinball
+
+De 1 a 8 jugadores; de 2 a 4 en multijugador local, donde se turnan una bola. Son tres bolas por persona, en una mesa propia inspirada en los pinball de computador.
+
+- Se juega con los botones, tocando cada mitad de la mesa, o con Z y M o las flechas; espacio lanza.
+- Los planetas dan 100 puntos, los blancos 250 y las gomas 10. Tumbar los tres blancos de un lado da 2.500. Encender las tres luces de arriba multiplica todo, hasta por 5.
+- Durante los primeros 12 segundos en el campo, si la bola se cae vuelve al lanzador, una vez por bola.
+- En línea cada uno juega en su mesa y se ven los puntos de los demás. Gana quien sume más cuando todos terminen, o a los 8 minutos.
 
 ## Culebrita
 
@@ -123,7 +147,7 @@ Los navegadores se comunican por tres servidores [MQTT](https://mqtt.org) públi
 - Son servicios públicos sin garantía de disponibilidad, y algunas redes de empresa pueden bloquearlos.
 - En Picas y Fijas y en Batalla naval, el número o la flota no se envían hasta el final. Al empezar se comparte su hash, y al terminar se comprueba que nadie lo cambió ni dio respuestas falsas.
 
-- En Dibuja y adivina, Ahorcado, Sopa de letras, Guatavita, Dominó, Aros en el agua, Culebrita y Buscaminas dirige el dispositivo de quien crea la sala, así que esa persona no puede cerrar la partida. Cada fase tiene un límite de tiempo: si otro se va, la partida sigue. Las palabras secretas y las fichas de los demás no se muestran en pantalla, pero llegan a los dispositivos; alguien con conocimientos técnicos podría verlas.
+- En Dibuja y adivina, Ahorcado, Sopa de letras, Guayabita, Dominó, Teléfono Roto, Aros en el agua, Pinball, Culebrita y Buscaminas dirige el dispositivo de quien crea la sala, así que esa persona no puede cerrar la partida. Cada fase tiene un límite de tiempo: si otro se va, la partida sigue. Las palabras secretas y las fichas de los demás no se muestran en pantalla, pero llegan a los dispositivos; alguien con conocimientos técnicos podría verlas.
 
 Para usar otros servidores, define `window.SERVIDORES_SALA` con sus direcciones `wss://` antes de abrir una sala.
 

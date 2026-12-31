@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Teléfono Roto</title>
+<meta name="description" content="Teléfono Roto con mensajes de voz que se van deformando, para 3 a 8 jugadores, en línea o pasándose el celular.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;900&family=Patrick+Hand&display=swap">
+<link rel="stylesheet" href="../comun/estilos.css">
+<link rel="stylesheet" href="../comun/mesa.css">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+
+<main id="inicio" hidden>
+  <section class="hoja ejemplo" aria-label="Ejemplo de una cadena">
+    <ol class="cadena-muestra">
+      <li class="j0"><strong>Ana lee</strong>«La llama llamó a la cama»</li>
+      <li class="j1"><strong>Beto entiende</strong>«La dama llamó a la rama»</li>
+      <li class="j2"><strong>Caro termina con</strong>«La rana ya no me ama»</li>
+    </ol>
+  </section>
+  <form id="config">
+    <a class="volver" href="../">Todos los juegos</a>
+    <h1>Teléfono Roto</h1>
+    <p>Pasa el mensaje de voz y descubre en qué se convirtió.</p>
+    <button type="button" id="continuar" class="grande" hidden>Continuar partida</button>
+    <div id="opciones"></div>
+    <div id="reglas">
+      <fieldset><legend>Qué tan mala es la llamada</legend><div class="opciones">
+        <label><input type="radio" name="dificultad" id="dificultad-facil" value="facil"><span>Fácil</span></label>
+        <label><input type="radio" name="dificultad" id="dificultad-normal" value="normal" checked><span>Normal</span></label>
+        <label><input type="radio" name="dificultad" id="dificultad-caotico" value="caotico"><span>Caótico</span></label>
+      </div></fieldset>
+    </div>
+    <button class="grande" id="empezar">Nueva partida</button>
+    <p class="nota">El primero lee una frase y la graba. Los demás oyen una sola vez, con interferencia, y graban lo que entendieron, en 10 segundos como máximo. Al final se descubre toda la cadena.</p>
+    <p class="nota aviso-voz">Necesitas micrófono. Quienes estén en la partida oirán tu voz. Las grabaciones se borran al empezar otra ronda, al salir después del final o a los 15 minutos de terminar.</p>
+  </form>
+</main>
+
+<main id="partida" hidden>
+  <header>
+    <button id="salir" class="suave">Menú</button>
+    <span id="marcador"></span>
+  </header>
+  <section id="cuaderno" class="hoja">
+    <div class="cinta"><span id="titulo"></span><span id="tiempo" role="timer"></span></div>
+    <ol id="cadena" aria-label="Orden de la cadena"></ol>
+    <div id="escena">
+      <div id="dibujo" aria-hidden="true"><svg viewBox="0 0 120 80"><g class="ondas"><path d="M78 26q10 14 0 28M90 17q17 23 0 46M102 8q24 32 0 64"/></g><path class="vaso" d="M20 18h40l-6 44H26z"/><path class="borde-vaso" d="M17 18h46"/></svg></div>
+      <blockquote id="frase" hidden></blockquote>
+      <div id="medidor" hidden><p id="cuenta" role="timer"></p><div id="nivel"><i></i></div><div id="avance"><i></i></div></div>
+      <p id="aviso" role="alert" hidden></p>
+      <button type="button" id="destapar" class="grande" hidden></button>
+      <button type="button" id="escuchar" class="grande" hidden>Escuchar una sola vez</button>
+      <button type="button" id="grabar" class="grande" hidden></button>
+      <button type="button" id="parar" class="grande" hidden>Terminar de grabar</button>
+      <button type="button" id="enviar" class="grande" hidden>Pasar el mensaje</button>
+      <button type="button" id="repetir" class="suave" hidden>Grabar otra vez</button>
+      <button type="button" id="saltar" class="suave" hidden>No puedo grabar: pasar mi turno</button>
+    </div>
+    <div id="revelacion" hidden>
+      <button type="button" id="todo" class="grande">Oír toda la cadena</button>
+      <ol id="tramos"></ol>
+      <p id="caduco" hidden>Las grabaciones de esta ronda ya se borraron.</p>
+    </div>
+  </section>
+  <section class="panel">
+    <div id="puntos"></div>
+    <div id="invitacion" hidden></div>
+    <p id="conexion" role="status" hidden></p>
+    <p id="estado" role="status"></p>
+    <div id="final" hidden>
+      <button id="revancha" class="grande">Otra ronda</button>
+      <button id="otra" class="suave">Cambiar de partida</button>
+    </div>
+  </section>
+</main>
+
+<script src="../comun/codigos.js"></script>
+<script src="../comun/asientos.js"></script>
+<script src="../comun/conexion.js"></script>
+<script src="../comun/menu.js"></script>
+<script src="frases.js"></script>
+<script src="codec.js"></script>
+<script src="distorsion.js"></script>
+<script src="sonido.js"></script>
+<script src="entregas.js"></script>
+<script src="juego.js"></script>
+<script src="../comun/sala-anfitrion.js"></script>
+<script src="sala.js"></script>
+<script src="../comun/app-mesa.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

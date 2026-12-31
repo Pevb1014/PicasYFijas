@@ -19,7 +19,7 @@ const Menu = (() => {
     limites = porModo;
     $('opciones').innerHTML = `
       <fieldset${modos.length < 2 ? ' hidden' : ''}><legend>¿Cómo juegas?</legend>
-        ${radios('modo', MODOS.filter(([m]) => modos.includes(m)).map(([m, texto]) => [m, m === 'maquina' && cantidades[0] === 1 ? 'Solo o con la máquina' : texto]), modos.includes('maquina') ? 'maquina' : modos[0])}</fieldset>
+        ${radios('modo', MODOS.filter(([m]) => modos.includes(m)).map(([m, texto]) => [m, m !== 'maquina' || cantidades[0] > 1 ? texto : porModo.maquina?.length === 1 ? 'Solo' : 'Solo o con la máquina']), modos.includes('maquina') ? 'maquina' : modos[0])}</fieldset>
       <fieldset id="en-linea" hidden><legend>Sala</legend>
         ${radios('sala', [['crear', 'Crear sala'], ['unir', 'Tengo un código']], 'crear')}
         <p class="nota" id="ayuda-linea" role="status"></p>
@@ -146,7 +146,7 @@ const Menu = (() => {
   // ultimos[clave] es el último estado recibido de cada jugador.
   // Si existe Sala.callar(p) y da verdadero, los cambios que llegan de otros no se contestan.
   // alCambiar() se llama cuando hay que guardar y volver a pintar.
-  function crearEnlace({ juego, partida, Sala, alCambiar, pintar, alSuelto }) {
+  function crearEnlace({ juego, partida, Sala, alCambiar, pintar, alSuelto, alDirecto }) {
     let conexion = null, ultimos = {}, texto = '';
 
     function situacion() {
@@ -184,7 +184,7 @@ const Menu = (() => {
           estado: () => Sala.publico(partida()),
           // `fuera` marca los asientos con los que ya no se cuenta.
           otros: () => s.asientos.filter((a, j) => a.clave !== s.clave && !s.fuera?.[j]).map(a => a.clave),
-          alSuelto,
+          alSuelto, alDirecto,
           alLatir: () => { if (situacion() !== texto) pintar(); },
           alMensaje: m => aplicar(p => {
             const pertenece = Sala.presentar(p, m);
@@ -202,6 +202,7 @@ const Menu = (() => {
         return s && conexion ? conexion.ausentes().map(c => s.asientos.findIndex(a => a.clave === c)) : [];
       },
       enviarSuelto: m => { if (conexion) conexion.enviarSuelto(m); },
+      enviarA: (clave, m) => { if (conexion) conexion.enviarA(clave, m); },
       // Tras un cambio hecho en este dispositivo.
       sincronizar: () => aplicar(null, true),
       // Muestra la invitación y los avisos de conexión. Sin sala, los oculta.

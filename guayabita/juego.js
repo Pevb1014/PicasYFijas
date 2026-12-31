@@ -1,4 +1,4 @@
-// Reglas de Guatavita y estrategia de la máquina. No toca la página.
+// Reglas de Guayabita y estrategia de la máquina. No toca la página.
 //
 // Todos ponen una base en el pozo. En su turno, cada uno lanza el dado:
 //   1        pone una base en el pozo

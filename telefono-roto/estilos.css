@@ -1,0 +1,42 @@
+/* Propio de Teléfono Roto; lo común está en ../comun/estilos.css y ../comun/mesa.css */
+.aviso-voz{margin-top:10px!important;padding:10px 12px;border:2px dashed var(--borde);border-radius:10px}
+.cadena-muestra{list-style:none;margin:0;padding:0;display:grid;gap:26px;font:400 25px/1.2 "Patrick Hand",cursive}
+.cadena-muestra li{position:relative;padding:12px 14px;border:3px solid var(--color);border-radius:14px;background:var(--papel)}
+.cadena-muestra strong{font:700 15px/1.3 Nunito,sans-serif;color:var(--color)}
+.cadena-muestra li:nth-child(2){margin-left:24px}.cadena-muestra li:nth-child(3){margin-left:48px}
+.cadena-muestra li+li::before,#tramos li+li::before{content:"";position:absolute;left:28px;bottom:100%;height:29px;border-left:4px dotted var(--color)}
+
+#cadena{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px;padding:0}
+#cadena li{flex:1 1 76px;padding:6px 8px;border:2px solid var(--color);border-radius:10px;background:var(--papel);font-weight:700;font-size:14px;line-height:1.25;overflow-wrap:anywhere}
+#cadena small{display:block;font-weight:500;font-size:13px;min-height:1.25em}
+#cadena .falta{border-style:dashed;opacity:.65}#cadena .paso{opacity:.5}
+#cadena .hecho{background:var(--fondo)}
+#cadena .ahora{box-shadow:0 0 0 3px var(--color)}
+
+#escena{display:grid;gap:12px}
+#dibujo{justify-self:center;width:min(60%,190px)}
+#dibujo svg{display:block;width:100%}
+#dibujo path{fill:none;stroke:var(--tinta);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+#dibujo .vaso{fill:light-dark(#ffd3d8,#8a3350);stroke:var(--fija)}#dibujo .borde-vaso{stroke:var(--fija);stroke-width:8}
+.ondas{opacity:.15}
+#dibujo[data-que=suena] .ondas,#dibujo[data-que=graba] .ondas{animation:onda .9s ease-in-out infinite alternate}
+@keyframes onda{from{opacity:.25}to{opacity:1}}
+#frase{margin:0;padding:14px;text-align:center;font:400 30px/1.2 "Patrick Hand",cursive;color:var(--tinta);background:var(--papel);border:3px solid var(--borde);border-radius:14px}
+#cuenta{margin:0 0 8px;text-align:center;font:400 34px/1 "Patrick Hand",cursive;color:var(--fija)}
+#nivel,#avance{height:14px;margin-bottom:8px;border-radius:7px;background:var(--linea);overflow:hidden}
+#nivel i,#avance i{display:block;height:100%;transform:scaleX(0);transform-origin:left}
+#nivel i{background:light-dark(#157a3c,#7fe0a0);transition:transform .08s linear}
+#avance{height:8px}#avance i{background:var(--fija);transition:transform .25s linear}
+#aviso,#caduco{margin:0;padding:10px 12px;font-weight:700;color:var(--fija);background:var(--papel);border:2px solid var(--fija);border-radius:10px}
+#escena button{width:100%;min-height:52px}
+
+#revelacion{display:grid;gap:18px}
+#tramos{list-style:none;margin:0;padding:0;display:grid;gap:26px}
+#tramos li{position:relative;display:flex;flex-wrap:wrap;gap:8px;padding:12px;border:3px solid var(--color);border-radius:14px;background:var(--papel);animation:aparece .5s both}
+#tramos li.inicial{--color:var(--borde)}
+#tramos strong{flex:1 0 100%;color:var(--color);overflow-wrap:anywhere}
+#tramos q{font:400 28px/1.2 "Patrick Hand",cursive;color:var(--tinta);quotes:"«" "»"}
+#tramos button{flex:1 1 130px;border-color:var(--color)}
+#tramos button[aria-pressed=true]{background:var(--color);color:var(--papel)}
+@keyframes aparece{from{opacity:0;transform:translateY(-18px) scale(.96)}}
+@media(prefers-reduced-motion:reduce){#tramos li,#dibujo .ondas{animation:none!important}.ondas{opacity:.6}}

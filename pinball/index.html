@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Pinball</title>
+<meta name="description" content="Pinball con dos paletas y tres bolas, en solitario o de 2 a 8 jugadores a ver quién suma más.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;900&family=Patrick+Hand&display=swap">
+<link rel="stylesheet" href="../comun/estilos.css">
+<link rel="stylesheet" href="../comun/mesa.css">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+
+<main id="inicio" hidden>
+  <section class="hoja ejemplo" aria-label="Ejemplo de la mesa">
+    <canvas id="muestra" width="640" height="1120" role="img" aria-label="Mesa de pinball con planetas y dos paletas"></canvas>
+    <ul><li><strong>Las tres luces de arriba</strong> Enciéndelas y todo valdrá más, hasta por 5.</li></ul>
+  </section>
+  <form id="config">
+    <a class="volver" href="../">Todos los juegos</a>
+    <h1>Pinball</h1>
+    <p>Dos paletas, una bola y muchos puntos. No la dejes caer.</p>
+    <button type="button" id="continuar" class="grande" hidden>Continuar partida</button>
+    <div id="opciones"></div>
+    <div id="reglas"></div>
+    <button class="grande" id="empezar">Nueva partida</button>
+    <p class="nota">Cada quien tiene tres bolas. Si se te cae apenas la lanzas, el salvavidas te la devuelve una vez. Tumbar los tres blancos de un lado da 2.500 puntos y otro salvavidas. En línea, cada uno juega en su mesa, y en multijugador local se turnan una bola. Con teclado: Z y M o las flechas para las paletas, y espacio para lanzar.</p>
+  </form>
+</main>
+
+<main id="partida" hidden>
+  <header>
+    <button id="salir" class="suave">Menú</button>
+    <span id="marcador"></span>
+  </header>
+  <section id="cuaderno" class="hoja">
+    <div class="cinta"><span id="titulo"></span><span id="cuenta"></span><span id="tiempo" role="timer"></span></div>
+    <canvas id="mesa" width="640" height="1120" role="img" aria-label="Mesa de pinball"></canvas>
+    <div id="controles" hidden>
+      <button type="button" id="lanzar" class="grande" hidden>Lanzar</button>
+      <button type="button" id="izquierda" class="lado">Izquierda</button>
+      <button type="button" id="derecha" class="lado">Derecha</button>
+    </div>
+  </section>
+  <section class="panel">
+    <div id="puntos"></div>
+    <div id="invitacion" hidden></div>
+    <p id="conexion" role="status" hidden></p>
+    <p id="estado" role="status"></p>
+    <div id="final" hidden>
+      <button id="revancha" class="grande">Revancha</button>
+      <button id="otra" class="suave">Cambiar de partida</button>
+    </div>
+  </section>
+</main>
+
+<script src="../comun/codigos.js"></script>
+<script src="../comun/asientos.js"></script>
+<script src="../comun/conexion.js"></script>
+<script src="../comun/menu.js"></script>
+<script src="mesa.js"></script>
+<script src="juego.js"></script>
+<script src="../comun/sala-anfitrion.js"></script>
+<script src="sala.js"></script>
+<script src="../comun/app-mesa.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

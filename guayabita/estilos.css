@@ -1,8 +1,8 @@
-/* Propio de Guatavita; lo común está en ../comun/estilos.css y ../comun/mesa.css */
-#laguna{position:relative;display:grid;place-items:center;width:min(100%,340px);aspect-ratio:1.75;margin:0 auto 14px;overflow:hidden;border-radius:50%;
-  background:radial-gradient(closest-side,light-dark(#3f9bd0,#1f6f9f) 0 62%,light-dark(#2b7fb8,#185a86) 63% 86%,light-dark(#5fa565,#2f6b45) 87%);border:4px solid light-dark(#3b7c45,#22553a)}
-#laguna p{position:relative;margin:0;padding:4px 18px 6px;text-align:center;font-weight:900;line-height:1.1;color:#fff;background:#0d2c4ecc;border-radius:12px}
-#laguna b{display:block;font:400 38px/1 "Patrick Hand",cursive;color:#ffd84a}
+/* Propio de Guayabita; lo común está en ../comun/estilos.css y ../comun/mesa.css */
+#guayaba{position:relative;display:grid;place-items:center;width:min(100%,340px);aspect-ratio:1.75;margin:0 auto 14px;overflow:hidden;border-radius:50%;
+  background:radial-gradient(closest-side,light-dark(#ee5f78,#a83350) 0 58%,light-dark(#ff97a3,#c4506a) 60% 82%,light-dark(#ffe3c9,#e0b79a) 84% 89%,light-dark(#9cc64a,#5f8a2c) 91%);border:5px solid light-dark(#6f9a2b,#3f6420)}
+#guayaba p{position:relative;margin:0;padding:4px 18px 6px;text-align:center;font-weight:900;line-height:1.1;color:#fff;background:#5c1230d9;border-radius:12px}
+#guayaba b{display:block;font:400 38px/1 "Patrick Hand",cursive;color:#ffd84a}
 #monedas{position:absolute;inset:0}
 #monedas i{position:absolute;width:20px;height:20px;margin:-10px;border-radius:50%;background:#ffcb2e;border:3px solid #c98a00}
 #dados{display:flex;justify-content:center;align-items:center;gap:14px;min-height:84px;margin-bottom:14px;font-weight:700}

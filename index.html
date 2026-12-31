@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Juegos de cuaderno</title>
-<meta name="description" content="Juegos de papel y lápiz: Picas y Fijas, Cuadritos, Stop, Dibuja y adivina, Ahorcado, Sopa de letras, Guatavita, Cuatro en línea, Dominó, Aros en el agua, Culebrita, Buscaminas, Batalla naval, Triqui y Súper Triqui. En línea con un enlace, contra la máquina o en multijugador local.">
+<meta name="description" content="Juegos de papel y lápiz: Picas y Fijas, Cuadritos, Stop, Dibuja y adivina, Ahorcado, Sopa de letras, Guayabita, Cuatro en línea, Dominó, Teléfono Roto, Aros en el agua, Pinball, Culebrita, Buscaminas, Batalla naval, Triqui y Súper Triqui. En línea con un enlace, contra la máquina o en multijugador local.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script>
 // Los primeros enlaces de invitación de Picas y Fijas apuntaban a esta página.
@@ -76,15 +76,15 @@ if (/^#sala-/.test(location.hash)) location.replace('picas-y-fijas/' + location.
       <h2>Sopa de letras</h2>
       <span>Todos buscan en la misma sopa: la palabra es de quien la encuentre primero. De 2 a 8 jugadores.</span>
     </a>
-    <a class="hoja" href="guatavita/">
+    <a class="hoja" href="guayabita/">
       <div class="dibujo" aria-hidden="true">
         <svg viewBox="-3 -3 206 126">
-          <ellipse class="orilla" cx="78" cy="62" rx="76" ry="48"/><ellipse class="agua" cx="78" cy="62" rx="62" ry="37"/>
+          <path class="hojita" d="M88 14q14-18 34-10q-8 20-34 10z"/><ellipse class="cascara" cx="78" cy="64" rx="74" ry="50"/><ellipse class="pulpa" cx="78" cy="64" rx="63" ry="40"/><ellipse class="corazon" cx="78" cy="64" rx="44" ry="26"/>
           <g class="oro"><circle cx="50" cy="52" r="8"/><circle cx="72" cy="74" r="8"/><circle cx="84" cy="46" r="8"/><circle cx="40" cy="70" r="8"/><circle cx="100" cy="66" r="8"/><circle cx="62" cy="38" r="8"/></g>
           <rect class="dadito" x="130" y="48" width="64" height="64" rx="13"/><g class="puntos"><circle cx="146" cy="64" r="6"/><circle cx="162" cy="80" r="6"/><circle cx="178" cy="96" r="6"/></g>
         </svg>
       </div>
-      <h2>Guatavita</h2>
+      <h2>Guayabita</h2>
       <span>Lanza el dado, apuesta y llévate el pozo, con dinero de mentira. De 2 a 8 jugadores.</span>
     </a>
     <a class="hoja" href="cuatro/">
@@ -107,6 +107,15 @@ if (/^#sala-/.test(location.hash)) location.replace('picas-y-fijas/' + location.
       <h2>Dominó</h2>
       <span>Une los números y quédate sin fichas. De 2 a 4 jugadores.</span>
     </a>
+    <a class="hoja" href="telefono-roto/">
+      <div class="dibujo" aria-hidden="true">
+        <svg viewBox="-3 -3 206 126">
+          <path class="hilo" d="M46 66C76 104 124 104 154 66"/><path class="vasito la" d="M4 34L46 50V82L4 98Z"/><path class="la" d="M4 28V104"/><path class="vasito lb" d="M196 34L154 50V82L196 98Z"/><path class="lb" d="M196 28V104"/><path class="ruido" d="M78 48l10-18 10 30 10-30 12 18"/>
+        </svg>
+      </div>
+      <h2>Teléfono Roto</h2>
+      <span>Pasa el mensaje de voz y mira en qué termina. De 3 a 8 jugadores, con micrófono.</span>
+    </a>
     <a class="hoja" href="aros/">
       <div class="dibujo" aria-hidden="true">
         <svg viewBox="-3 -3 206 126">
@@ -115,6 +124,16 @@ if (/^#sala-/.test(location.hash)) location.replace('picas-y-fijas/' + location.
       </div>
       <h2>Aros en el agua</h2>
       <span>Empuja el agua con dos botones y enchola los aros. De 1 a 8 jugadores.</span>
+    </a>
+    <a class="hoja" href="pinball/">
+      <div class="dibujo" aria-hidden="true">
+        <svg viewBox="-3 -3 206 126">
+          <path class="noche" d="M30 120V60a70 58 0 0 1 140 0V120Z"/><circle class="pl1" cx="72" cy="46" r="13"/><circle class="pl2" cx="126" cy="42" r="13"/><circle class="pl3" cx="100" cy="72" r="11"/>
+          <path class="paletica" d="M58 98L88 110M142 98L114 84"/><circle class="bolita" cx="124" cy="74" r="6"/>
+        </svg>
+      </div>
+      <h2>Pinball</h2>
+      <span>Dos paletas, tres bolas y muchos puntos. De 1 a 8 jugadores.</span>
     </a>
     <a class="hoja" href="culebrita/">
       <div class="dibujo" aria-hidden="true">

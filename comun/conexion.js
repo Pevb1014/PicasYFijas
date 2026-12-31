@@ -47,7 +47,8 @@ const Conexion = (() => {
   // otros() son las claves de los demás jugadores que ya se conocen.
   // alMensaje(m) recibe el estado de otro jugador. alLatir() avisa que pudo cambiar la conexión.
   // alSuelto(m) recibe lo que otro envió con enviarSuelto: datos pequeños y frecuentes que se pueden perder.
-  function abrir({ juego, codigo, estado, otros, alMensaje, alLatir, alSuelto = () => {} }) {
+  // alDirecto(m), opcional, recibe lo que otro envió con enviarA: a los demás dispositivos no les llega.
+  function abrir({ juego, codigo, estado, otros, alMensaje, alLatir, alSuelto = () => {}, alDirecto = null }) {
     const inicio = Date.now(), vistos = {};
     let clientes = [], secreto = null, cerrada = false;
 
@@ -57,22 +58,24 @@ const Conexion = (() => {
       ausentes: () => otros().filter(c => !(Date.now() - vistos[c] < SIN_SENAL)),
       enviar: () => publicar(!otros().length || conexion.ausentes().length > 0),
       enviarSuelto: m => transmitir({ suelto: { ...m, clave: estado().clave } }),
+      enviarA: (clave, m) => transmitir({ directo: { ...m, clave: estado().clave } }, `${secreto?.tema}/${clave}`),
       cerrar,
     };
 
     // `responde` pide que los demás contesten enseguida. Una respuesta nunca lo pide,
     // para que dos jugadores no se contesten sin parar.
     const publicar = responde => transmitir({ responde, estado: estado() });
-    async function transmitir(objeto) {
+    async function transmitir(objeto, tema) {
       if (!secreto || cerrada) return;
       const datos = await cifrar(secreto.clave, objeto);
-      if (!cerrada) for (const c of clientes) if (c.connected) c.publish(secreto.tema, datos);
+      if (!cerrada) for (const c of clientes) if (c.connected) c.publish(tema || secreto.tema, datos);
     }
 
     async function recibir(bytes) {
       let m;
       try { m = await descifrar(secreto.clave, bytes); } catch { return; }
       if (cerrada) return;
+      if (m?.directo) return alDirecto?.(m.directo);
       if (m?.suelto && m.suelto.clave !== estado().clave) return alSuelto(m.suelto);
       if (!m?.estado || m.estado.clave === estado().clave) return;
       vistos[m.estado.clave] = Date.now();
@@ -89,7 +92,7 @@ const Conexion = (() => {
         secreto = { clave, tema: `juegos-de-cuaderno/2/${canal}` };
         clientes = (window.SERVIDORES_SALA || SERVIDORES).map(url => {
           const c = mqtt.connect(url, { reconnectPeriod: 4000, connectTimeout: 10000, keepalive: 30 });
-          c.on('connect', () => c.subscribe(secreto.tema, () => { alLatir(); conexion.enviar(); }));
+          c.on('connect', () => c.subscribe(alDirecto ? [secreto.tema, `${secreto.tema}/${estado().clave}`] : secreto.tema, () => { alLatir(); conexion.enviar(); }));
           c.on('message', (_, bytes) => recibir(bytes));
           c.on('close', () => { if (!cerrada) alLatir(); });
           c.on('error', () => {}); // reintenta solo; hayServidor() dice si alguno funciona
