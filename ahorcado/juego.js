@@ -4,6 +4,7 @@
 // jugador por turnos o el juego. En multijugador local adivinan juntos: cada letra vale
 // para todos.
 const Juego = (() => {
+  const A = typeof Asientos !== 'undefined' ? Asientos : require('../comun/asientos.js');
   const P = typeof Palabras !== 'undefined' ? Palabras : require('../comun/palabras.js');
   const FALLOS = 6, ABC = 'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ';
   // En milisegundos, y solo en línea.
@@ -13,7 +14,7 @@ const Juego = (() => {
 
   function crearMesa({ opciones, jugadores, modo, anterior }, ahora) {
     const m = { fase: 'previa', limite: 0, modo, pone: opciones.pone, total: jugadores * opciones.vueltas, ronda: 0,
-      inicio: anterior ? (anterior.inicio + 1) % jugadores : 0, autor: -1, palabra: '', pista: '', tableros: [], usadas: anterior?.usadas || [],
+      inicio: anterior ? (anterior.inicio + 1) % jugadores : modo === 'linea' ? A.sortear(jugadores) : 0, autor: -1, palabra: '', pista: '', tableros: [], usadas: anterior?.usadas || [],
       puntos: Array(jugadores).fill(0), ganados: Array(jugadores).fill(0), ganadores: [], victorias: anterior?.victorias || Array(jugadores).fill(0) };
     if (modo === 'linea') m.limite = ahora + TIEMPOS.previa;
     else siguiente(m, ahora);

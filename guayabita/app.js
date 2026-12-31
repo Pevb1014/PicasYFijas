@@ -1,11 +1,16 @@
 {
   const $ = id => document.getElementById(id);
-  const GIRO = matchMedia('(prefers-reduced-motion:reduce)').matches ? 250 : 900; // milisegundos que rueda el dado
+  const GIRO = matchMedia('(prefers-reduced-motion:reduce)').matches ? 250 : 1350; // milisegundos que rueda el dado
   const CARAS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
   let mostrada = null; // mesa que se ve: mientras rueda el dado es la anterior, para no contar el resultado
-  let girando = 0, cara = 1;
+  // Dónde está cada cara en el cubo, y cómo girarlo [en X, en Y] para dejarla de frente.
+  const LADOS = { 1: '', 6: 'rotateY(180deg)', 2: 'rotateY(90deg)', 5: 'rotateY(-90deg)', 3: 'rotateX(90deg)', 4: 'rotateX(-90deg)' };
+  const FRENTE = { 1: [0, 0], 6: [0, 180], 2: [0, -90], 5: [0, 90], 3: [-90, 0], 4: [90, 0] };
+  let girando = 0;
+  let dibujados = ''; // los dados que ya están en pantalla
   let visto = 0; // último suceso que ya se animó
   let turnoApuesta = 0;
+  let confirmar = 0; // hasta cuándo un segundo toque termina la partida
 
   Menu.montar({ cantidades: [2, 3, 4, 5, 6, 7, 8] });
   const crear = (etiqueta, texto, clase = '') => Object.assign(document.createElement(etiqueta), { textContent: texto, className: clase });
@@ -14,7 +19,7 @@
   function dado(n, clase = '') {
     const e = crear('div', '', `dado ${n === 1 ? 'uno' : ''} ${clase}`);
     e.setAttribute('role', 'img');
-    e.setAttribute('aria-label', clase.includes('girando') ? 'Dado rodando' : `Dado: ${n}`);
+    e.setAttribute('aria-label', `Dado: ${n}`);
     e.append(...CARAS[n].map(c => {
       const punto = document.createElement('i');
       punto.style.gridArea = `${Math.floor(c / 3) + 1} / ${c % 3 + 1}`;
@@ -23,20 +28,45 @@
     return e;
   }
 
+  // Un cubo que entra saltando, rebota y se detiene mostrando n.
+  function lanzado(n) {
+    const caja = crear('div', '', 'tiro'), sombra = crear('i', '', 'sombra'), salto = crear('div', '', 'salto'), cubo = crear('div', '', 'cubo');
+    caja.setAttribute('role', 'img');
+    caja.setAttribute('aria-label', 'Dado rodando');
+    cubo.append(...Object.entries(LADOS).map(([k, giro]) => {
+      const lado = dado(Number(k));
+      lado.removeAttribute('role');
+      lado.removeAttribute('aria-label');
+      lado.style.transform = `${giro} translateZ(38px)`;
+      return lado;
+    }));
+    salto.append(cubo);
+    caja.append(sombra, salto);
+    const [x, y] = FRENTE[n], al = Math.random, vueltas = (a, b) => 360 * (a + Math.floor(al() * b)), cae = 'cubic-bezier(.5,0,.9,.6)', sube = 'cubic-bezier(.1,.4,.5,1)';
+    const giro = (a, b, c) => `rotateZ(${c}deg) rotateX(${a}deg) rotateY(${b}deg)`;
+    const opciones = { duration: GIRO, fill: 'both' };
+    // Gira rápido en el aire y pierde impulso con cada rebote.
+    const X = x + vueltas(2, 2), Y = y - vueltas(1, 2), Z = 120 + al() * 120, inclina = al() * 16 - 8;
+    const va = (f, z) => giro(x + (X - x) * f, y + (Y - y) * f, inclina + z * f);
+    cubo.animate([
+      { offset: 0, transform: va(1, Z) }, { offset: 0.34, transform: va(0.46, Z) }, { offset: 0.6, transform: va(0.17, Z) },
+      { offset: 0.78, transform: va(0.045, Z) }, { offset: 0.9, transform: va(0, Z) }, { offset: 1, transform: giro(x, y, 0) },
+    ], opciones);
+    const en = (dx, dy, offset, easing = 'linear') => ({ offset, easing, transform: `translate(${dx}px,${dy}px)` });
+    salto.animate([en(-120, -95, 0, cae), en(-62, 0, 0.34, sube), en(-38, -48, 0.47, cae), en(-18, 0, 0.6, sube), en(-9, -17, 0.69, cae), en(-3, 0, 0.78, sube), en(-1, -4, 0.84, cae), en(0, 0, 0.9), en(0, 0, 1)], opciones);
+    const piso = (dx, k, offset) => ({ offset, opacity: k, transform: `translateX(${dx}px) scale(${1.5 - k / 2})` });
+    sombra.animate([piso(-120, 0.1, 0), piso(-62, 1, 0.34), piso(-38, 0.4, 0.47), piso(-18, 1, 0.6), piso(-9, 0.7, 0.69), piso(-3, 1, 0.78), piso(0, 1, 1)], opciones);
+    return caja;
+  }
+
   const numero = mesa => mesa?.historia.at(-1)?.n || 0;
   const lanzo = h => h && h.tipo !== 'pasa';
   function rodar() {
-    const fin = Date.now() + GIRO;
-    clearInterval(girando);
-    girando = setInterval(() => {
-      if (Date.now() < fin) {
-        cara = cara % 6 + 1;
-        return pintarDados(Sala.ver(app.partida()));
-      }
-      clearInterval(girando);
+    clearTimeout(girando);
+    girando = setTimeout(() => {
       girando = 0;
       app.pintar();
-    }, 90);
+    }, GIRO);
   }
 
   function pintar(mesa) {
@@ -47,7 +77,7 @@
     }
     if (!girando) mostrada = mesa && structuredClone(mesa);
     const m = mostrada, jugando = ['lanzar', 'decidir'].includes(m?.fase);
-    $('titulo').textContent = m ? `Vuelta ${m.vuelta} de ${m.total}` : '';
+    $('titulo').textContent = m ? `Vuelta ${m.vuelta}${m.total ? ` de ${m.total}` : ''}` : '';
     $('pozo').textContent = pesos(m?.pozo || 0);
     pintarMonedas(m ? Math.min(30, Math.ceil(m.pozo / m.base)) : 0);
     pintarDados(mesa);
@@ -57,11 +87,23 @@
     $('apostar').hidden = !(mio && m.fase === 'decidir');
     if (!$('apostar').hidden) prepararApuesta(m);
 
+    pintarParada(mesa);
+
     $('puntos').hidden = !m;
     if (m) Menu.pintarTarjetas(m.puntos.map((puntos, j) => ({ nombre: app.nombreDe(j), puntos: pesos(puntos),
       detalle: !puntos ? 'Sin dinero' : '', activa: jugando ? m.turno === j : m.ganadores.includes(j) })));
     // La jugada más reciente ya se cuenta en el estado.
     $('historia').replaceChildren(...(m?.historia || []).slice(0, -1).toReversed().slice(0, 5).map(h => crear('li', narrar(h), `j${h.j}`)));
+  }
+  // Solo sin límite de vueltas. En línea deben querer todos; si no, basta con confirmarlo.
+  function pintarParada(mesa) {
+    $('parada').hidden = !mesa || mesa.total !== 0 || !['previa', 'lanzar', 'decidir'].includes(mesa.fase);
+    if ($('parada').hidden) return;
+    const quieren = mesa.quierenParar.flatMap((si, j) => si ? [j] : []), faltan = mesa.quierenParar.flatMap((si, j) => si || mesa.ausentes[j] ? [] : [j]);
+    const texto = quieren.length ? `Para terminar ya: ${app.nombres(quieren)}. Falta: ${app.nombres(faltan)}.` : '';
+    if ($('quieren').textContent !== texto) $('quieren').textContent = texto;
+    $('quieren').hidden = !texto;
+    $('parar').textContent = mesa.quierenParar[app.yo()] ? 'Mejor sigo jugando' : Date.now() < confirmar ? 'Toca otra vez para terminar' : quieren.length ? 'Yo también quiero terminar' : 'Terminar la partida';
   }
   function pintarMonedas(cuantas) {
     const caja = $('monedas');
@@ -75,10 +117,12 @@
     }));
   }
   function pintarDados(mesa) {
-    const h = mesa?.historia.at(-1);
+    const h = mesa?.historia.at(-1), clave = `${Boolean(mesa)}-${h?.n}-${Boolean(girando)}`;
+    if (clave === dibujados) return; // repintar cortaría la animación
+    dibujados = clave;
     if (!h) return $('dados').replaceChildren(crear('span', mesa ? 'El dado aparece aquí.' : ''));
     const partes = h.previo ? [dado(h.previo, 'previo'), crear('span', girando ? 'necesita más' : h.dado > h.previo ? 'es menor que' : h.dado === h.previo ? 'es igual a' : 'es mayor que')] : [];
-    $('dados').replaceChildren(...partes, dado(girando ? cara : h.dado, girando ? 'girando' : ''));
+    $('dados').replaceChildren(...partes, girando && GIRO > 300 ? lanzado(h.dado) : dado(h.dado));
   }
 
   function prepararApuesta(m) {
@@ -124,14 +168,18 @@
   function estado() {
     const m = mostrada;
     if (girando) return 'Rueda el dado…';
-    if (m.fase === 'fin') return app.ganador(m);
+    if (m.fase === 'fin') {
+      const todo = m.ganadores.length === 1 && !m.pozo && m.puntos.filter(Boolean).length === 1;
+      return `${app.ganador(m)}${todo ? ' Se acabó: todo el dinero quedó en una sola mano.' : ''}`;
+    }
     const h = m.historia.at(-1), nombre = app.nombreDe(m.turno), mio = m.turno === app.yo();
     const sigue = m.fase === 'lanzar' ? (mio ? 'Te toca lanzar.' : `Le toca a ${nombre}.`) : m.fase === 'decidir' ? (mio ? '¿Apuestas?' : `${nombre} decide si apuesta.`) : 'Se acabó la partida.';
     return `${h ? `${narrar(h)} ` : ''}${sigue}`;
   }
 
   const app = AppMesa({ juego: 'guayabita', pintar, estado,
-    alAbrir: () => { clearInterval(girando); girando = 0; mostrada = null; turnoApuesta = 0; },
+    alAbrir: () => { clearTimeout(girando); girando = 0; dibujados = ''; mostrada = null; turnoApuesta = confirmar = 0; },
+    ajustar: () => { $('sin-limite').hidden = !$('vueltas-0').checked; },
     leerOpciones: () => {
       const elegido = nombre => Number(document.querySelector(`[name=${nombre}]:checked`).value);
       return { base: elegido('base'), vueltas: elegido('vueltas') };
@@ -145,6 +193,14 @@
 
   $('lanzar').onclick = () => jugar({ t: 'lanzar' });
   $('pasar').onclick = () => jugar({ t: 'pasar' });
+  $('parar').onclick = () => {
+    const mesa = Sala.ver(app.partida()), yo = app.yo();
+    if (app.partida().modo === 'linea') return app.hacer({ t: 'parar', si: !mesa.quierenParar[yo] });
+    if (Date.now() < confirmar) return app.hacer({ t: 'parar', si: true }, 0);
+    confirmar = Date.now() + 4000;
+    app.pintar();
+    setTimeout(() => app.pintar(), 4050);
+  };
   $('monto').oninput = pintarApuesta;
   $('apostar').onsubmit = e => {
     e.preventDefault();

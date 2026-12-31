@@ -15,14 +15,14 @@ const SalaTurnos = (() => {
     function crear(opciones) {
       const sala = { ...A.crear(opciones), anteriores: [] };
       return { modo: 'linea', nivel: '', jugadores: sala.jugadores, nombres: A.nombres(sala), victorias: [],
-        ...elegidos(opciones), inicia: 0, jugadas: [], fase: 'espera', ganadores: [], sala };
+        ...elegidos(opciones), inicia: A.inicia(sala), jugadas: [], fase: 'espera', ganadores: [], sala };
     }
 
     function nuevaRonda(p) {
       const s = p.sala;
       s.anteriores = p.jugadas;
       s.ronda++;
-      return Object.assign(p, { inicia: (s.ronda - 1) % p.jugadores, jugadas: [], fase: 'juego', ganadores: [] });
+      return Object.assign(p, { inicia: A.inicia(s), jugadas: [], fase: 'juego', ganadores: [] });
     }
 
     const publico = p => ({ ...A.publico(p.sala), ...elegidos(p), jugadas: p.jugadas, anteriores: p.sala.anteriores });
@@ -35,6 +35,7 @@ const SalaTurnos = (() => {
         if (m.asientos) Object.assign(p, elegidos(m));
         p.jugadores = p.sala.jugadores;
         p.nombres = A.nombres(p.sala);
+        p.inicia = A.inicia(p.sala);
         p.victorias = Array(p.jugadores).fill(0);
         if (A.completa(p.sala)) p.fase = 'juego';
       }

@@ -37,7 +37,8 @@
         <label><input type="radio" name="vueltas" id="vueltas-5" value="5"><span>5</span></label>
         <label><input type="radio" name="vueltas" id="vueltas-10" value="10" checked><span>10</span></label>
         <label><input type="radio" name="vueltas" id="vueltas-20" value="20"><span>20</span></label>
-      </div></fieldset>
+        <label><input type="radio" name="vueltas" id="vueltas-0" value="0"><span>Sin límite</span></label>
+      </div><p class="nota" id="sin-limite" hidden>Se juega hasta que alguien se quede con todo el dinero o hasta que todos quieran terminar.</p></fieldset>
     </div>
     <button class="grande" id="empezar">Nueva partida</button>
     <p class="nota">Cada uno empieza con 20 bases y pone una en el pozo. Solo puedes apostar lo que tengas para pagar, y si sacas el mismo número, pierdes. Cuando el pozo queda vacío, todos ponen otra base. Quien se queda sin dinero sigue lanzando: un 6 lo salva. El dinero es de mentira.</p>
@@ -68,6 +69,10 @@
     <p id="conexion" role="status" hidden></p>
     <p id="estado" role="status"></p>
     <ol id="historia" aria-label="Últimas jugadas"></ol>
+    <div id="parada" hidden>
+      <p id="quieren" role="status"></p>
+      <button type="button" id="parar" class="suave"></button>
+    </div>
     <div id="final" hidden>
       <button id="revancha" class="grande">Revancha</button>
       <button id="otra" class="suave">Cambiar de partida</button>

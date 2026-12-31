@@ -65,3 +65,28 @@ test('en línea: cuenta cada aro una vez, aunque se pierdan mensajes, y revancha
   repartir();
   assert.ok(ps.every(p => p.mesa.puntos.every(x => !x)), 'un aviso viejo no cuenta');
 });
+
+test('los encholados se mueven con los chorros, no se salen y vuelven a su lugar', () => {
+  const t = Agua.crear(), puestos = [[0, 0], [0, 1], [0, 2], [1, 0], [1, 1], [2, 0]];
+  puestos.forEach(([palito, puesto], i) => Object.assign(t.aros[i], { palito, puesto, x: Agua.PALITOS[palito].x }));
+  t.encholados = 6;
+  correr(t, 2);
+  const quietos = t.aros.slice(0, 6), y0 = quietos.map(a => a.y);
+  puestos.forEach(([, puesto], i) => assert.ok(Math.abs(y0[i] - (Agua.FONDO - 5 - puesto * Agua.GRUESO)) < 0.5));
+  Agua.pulsar(t, 0);
+  const sube = quietos.map(() => 0), ladea = quietos.map(() => 0);
+  const revisar = () => quietos.forEach((a, i) => {
+    sube[i] = Math.max(sube[i], y0[i] - a.y);
+    ladea[i] = Math.max(ladea[i], Math.abs(a.giro));
+    assert.ok(a.y > Agua.PALITOS[a.palito].punta + 5 && Math.abs(a.x - Agua.PALITOS[a.palito].x) <= 9, 'sigue en su palito');
+    const encima = quietos.find(b => b.palito === a.palito && b.puesto === a.puesto + 1);
+    assert.ok(!encima || a.y - encima.y > Agua.GRUESO - 0.01, 'no se atraviesan');
+  });
+  for (let i = 0; i < 60; i++) { correr(t, 1 / 60); revisar(); }
+  console.log('Un toque a la izquierda sube:', sube.map(x => x.toFixed(0)).join(' '), 'ladea:', ladea.map(x => x.toFixed(2)).join(' '));
+  assert.ok(sube[0] > 5 && ladea[0] > 0.1 && ladea[3] > 0.03);
+  for (let i = 0; i < 1200; i++) { if (i % 12 === 0) { Agua.pulsar(t, 0); Agua.pulsar(t, 1); } correr(t, 1 / 60); revisar(); }
+  assert.ok(t.aros.slice(0, 6).every((a, i) => a.palito === puestos[i][0]));
+  correr(t, 6);
+  quietos.forEach((a, i) => assert.ok(Math.abs(a.y - y0[i]) < 0.5 && Math.abs(a.giro) < 0.02));
+});

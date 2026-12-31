@@ -5,6 +5,9 @@ const S = require('../cuadritos/sala.js');
 const A = require('../comun/asientos.js');
 const red = require('./red.js');
 
+// Aquí empieza siempre el primer asiento; el sorteo se prueba en quien-empieza.test.js.
+require('../comun/asientos.js').sortear = () => 0;
+
 const crear = (jugadores, cuantos = jugadores) => Array.from({ length: cuantos }, (_, i) =>
   S.crear({ codigo: 'ABCDEF', anfitrion: i === 0, nombre: `J${i}`, jugadores: i ? 2 : jugadores, n: i ? 5 : 7 }));
 const turno = p => J.tablero(p.n, p.inicia, p.jugadas, p.jugadores).turno;

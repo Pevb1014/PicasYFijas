@@ -29,7 +29,7 @@ const SalaSecretos = (() => {
     function crear(opciones) {
       const sala = { ...A.crear(opciones), ...ronda(), anterior: null };
       return { modo: 'linea', nivel: '', jugadores: sala.jugadores, nombres: A.nombres(sala),
-        victorias: Array(sala.jugadores).fill(0), inicia: 0, ...partida(sala.jugadores), sala };
+        victorias: Array(sala.jugadores).fill(0), inicia: A.inicia(sala), ...partida(sala.jugadores), sala };
     }
 
     const revelado = s => ({ ronda: s.ronda, secreto: s.secreto, sal: s.sal });
@@ -39,7 +39,7 @@ const SalaSecretos = (() => {
       s.anterior = revelado(s);
       s.ronda++;
       Object.assign(s, ronda());
-      return Object.assign(p, partida(p.jugadores), { inicia: (s.ronda - 1) % p.jugadores });
+      return Object.assign(p, partida(p.jugadores), { inicia: A.inicia(s) });
     }
 
     async function elegirSecreto(p, secreto) {
@@ -63,6 +63,7 @@ const SalaSecretos = (() => {
       const s = p.sala;
       if (!A.recibir(s, m)) return false;
       p.nombres = A.nombres(s);
+      p.inicia = A.inicia(s);
       if (p.jugadores !== s.jugadores) { // el invitado se entera aquí de cuántos juegan
         p.jugadores = s.jugadores;
         p.victorias = Array(p.jugadores).fill(0);

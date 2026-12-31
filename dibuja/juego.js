@@ -4,6 +4,7 @@
 // entre dos serían puntos iguales siempre, así que juegan en equipo.
 // El dibujo no pasa por la mesa: lo publica quien dibuja (ver propioValido).
 const Juego = (() => {
+  const A = typeof Asientos !== 'undefined' ? Asientos : require('../comun/asientos.js');
   const P = typeof Palabras !== 'undefined' ? Palabras : require('../comun/palabras.js');
   const TIEMPOS = { previa: 5000, elegir: 25000, resultado: 8000 };
   const DURACIONES = [60, 90, 120], MENSAJES = 40;
@@ -12,7 +13,7 @@ const Juego = (() => {
 
   function crearMesa({ opciones, jugadores, anterior }, ahora) {
     return { fase: 'previa', limite: ahora + TIEMPOS.previa, equipo: jugadores === 2, tiempo: opciones.tiempo * 1000,
-      total: jugadores * opciones.vueltas, ronda: 0, inicio: anterior ? (anterior.inicio + 1) % jugadores : 0,
+      total: jugadores * opciones.vueltas, ronda: 0, inicio: anterior ? (anterior.inicio + 1) % jugadores : A.sortear(jugadores),
       serie: anterior?.serie || 0, // no se repite ni en la revancha: identifica cada dibujo
       dibuja: -1, palabra: '', ayudas: [], aciertos: [], mensajes: [], numero: 0, logradas: 0,
       puntos: Array(jugadores).fill(0), ganados: Array(jugadores).fill(0), ganadores: [], victorias: anterior?.victorias || Array(jugadores).fill(0) };
