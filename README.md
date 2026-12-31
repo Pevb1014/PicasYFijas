@@ -45,6 +45,16 @@ De 2 a 8 jugadores. Todos adivinan la misma palabra al mismo tiempo, cada uno co
 
 De 2 a 8 jugadores, en línea o contra la máquina. Todos buscan en la misma sopa y cada palabra es de quien la encuentre primero. Vale un punto por letra.
 
+## Guatavita
+
+De 2 a 8 jugadores, con un dado y dinero de mentira. Cada uno empieza con 20 bases y pone una en el pozo. En su turno lanza el dado:
+
+- **1**: pone una base en el pozo.
+- **6**: toma una base del pozo.
+- **De 2 a 5**: puede apostar todo el pozo o una parte y lanzar otra vez. Si saca un número mayor, gana lo apostado; si es igual o menor, lo pone en el pozo.
+
+Solo se puede apostar lo que se alcanza a pagar. Si el pozo queda vacío, todos ponen otra base. Quien se queda sin dinero sigue lanzando y puede volver con un 6. Al completar las vueltas gana quien tenga más dinero; lo que quede en el pozo no es de nadie. En línea, el dado lo lanza el dispositivo de quien creó la sala.
+
 ## Batalla naval
 
 Para 2. Cada uno esconde cinco barcos (de 5, 4, 3, 3 y 2 celdas) en un mar de 10×10. Quien acierta dispara otra vez, y gana quien hunde primero toda la flota rival.
@@ -73,7 +83,7 @@ Los navegadores se comunican por tres servidores [MQTT](https://mqtt.org) públi
 - Son servicios públicos sin garantía de disponibilidad, y algunas redes de empresa pueden bloquearlos.
 - En Picas y Fijas y en Batalla naval, el número o la flota no se envían hasta el final. Al empezar se comparte su hash, y al terminar se comprueba que nadie lo cambió ni dio respuestas falsas.
 
-- En Dibuja y adivina, Ahorcado y Sopa de letras dirige el dispositivo de quien crea la sala, así que esa persona no puede cerrar la partida. Cada fase tiene un límite de tiempo: si otro se va, la partida sigue. Las palabras secretas no se muestran en pantalla, pero pasan por ese dispositivo; alguien con conocimientos técnicos podría verlas.
+- En Dibuja y adivina, Ahorcado, Sopa de letras y Guatavita dirige el dispositivo de quien crea la sala, así que esa persona no puede cerrar la partida. Cada fase tiene un límite de tiempo: si otro se va, la partida sigue. Las palabras secretas no se muestran en pantalla, pero pasan por ese dispositivo; alguien con conocimientos técnicos podría verlas.
 
 Para usar otros servidores, define `window.SERVIDORES_SALA` con sus direcciones `wss://` antes de abrir una sala.
 

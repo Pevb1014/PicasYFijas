@@ -7,10 +7,11 @@
 //   ajustar(modo)                     (opcional) cuando cambia el formulario
 //   pintar(mesa, partida)             con la mesa visible, que es null si faltan jugadores
 //   estado(mesa, partida) → texto
+//   alAbrir()                         (opcional) antes de mostrar la partida
 //   alSuelto(m)                       (opcional) datos sueltos de otro jugador
 // y, si se puede contra la máquina, Juego.jugarMaquina(mesa, j, nivel) y Juego.ESPERA[nivel].
 // Antes se llama a Menu.montar, con las cantidades y los modos.
-const AppMesa = ({ juego, leerOpciones, ajustar = () => {}, pintar, estado, alSuelto }) => {
+const AppMesa = ({ juego, leerOpciones, ajustar = () => {}, alAbrir = () => {}, pintar, estado, alSuelto }) => {
   const $ = id => document.getElementById(id);
   const NIVELES = { facil: 'fácil', normal: 'normal', dificil: 'difícil' };
   let partida = Menu.leer(juego, p => Array.isArray(p.acciones) && p.opciones && Juego.opcionesValidas(p.opciones)
@@ -50,6 +51,7 @@ const AppMesa = ({ juego, leerOpciones, ajustar = () => {}, pintar, estado, alSu
   }
   function mostrarPartida() {
     proximas = [];
+    alAbrir();
     $('inicio').hidden = true;
     $('partida').hidden = false;
     if (enLinea()) enlace.conectar();
@@ -106,7 +108,7 @@ const AppMesa = ({ juego, leerOpciones, ajustar = () => {}, pintar, estado, alSu
   };
 
   return {
-    partida: () => partida, yo, nombreDe, hacer, guardar, actualizar, enlace,
+    partida: () => partida, yo, nombreDe, hacer, guardar, actualizar, enlace, pintar: pintarTodo,
     nombres: lista => Menu.enumerar(lista.map(nombreDe)),
     // Texto del final, con empates.
     ganador: ({ ganadores: g }) => g.length > 1 ? `¡Empate entre ${Menu.enumerar(g.map(nombreDe))}!` : g[0] === yo() ? '¡Ganaste!' : `¡Ganó ${nombreDe(g[0])}!`,

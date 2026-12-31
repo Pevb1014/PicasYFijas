@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Guatavita</title>
+<meta name="description" content="Guatavita, el juego del dado y el pozo, para 2 a 8 jugadores con dinero de mentira. En línea, contra la máquina o en el mismo equipo.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;900&family=Patrick+Hand&display=swap">
+<link rel="stylesheet" href="../comun/estilos.css">
+<link rel="stylesheet" href="../comun/mesa.css">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+
+<main id="inicio" hidden>
+  <section class="hoja ejemplo" aria-label="Qué hace cada número">
+    <div id="muestra" aria-hidden="true"></div>
+    <ul>
+      <li><strong class="f">Sacas 1</strong> Pones una base en el pozo.</li>
+      <li><strong class="p">Sacas 6</strong> Tomas una base del pozo.</li>
+      <li><strong>Sacas de 2 a 5</strong> Puedes apostar todo el pozo o una parte. Lanzas otra vez: con un número mayor ganas lo apostado; si no, lo pones en el pozo.</li>
+    </ul>
+  </section>
+  <form id="config">
+    <a class="volver" href="../">Todos los juegos</a>
+    <h1>Guatavita</h1>
+    <p>Lanza el dado, arriesga y llévate el pozo de la laguna. Gana quien termine con más dinero.</p>
+    <button type="button" id="continuar" class="grande" hidden>Continuar partida</button>
+    <div id="opciones"></div>
+    <div id="reglas">
+      <fieldset><legend>Valor de la base</legend><div class="opciones">
+        <label><input type="radio" name="base" id="base-100" value="100"><span>$100</span></label>
+        <label><input type="radio" name="base" id="base-500" value="500"><span>$500</span></label>
+        <label><input type="radio" name="base" id="base-1000" value="1000" checked><span>$1.000</span></label>
+      </div></fieldset>
+      <fieldset><legend>Vueltas</legend><div class="opciones">
+        <label><input type="radio" name="vueltas" id="vueltas-5" value="5"><span>5</span></label>
+        <label><input type="radio" name="vueltas" id="vueltas-10" value="10" checked><span>10</span></label>
+        <label><input type="radio" name="vueltas" id="vueltas-20" value="20"><span>20</span></label>
+      </div></fieldset>
+    </div>
+    <button class="grande" id="empezar">Nueva partida</button>
+    <p class="nota">Cada uno empieza con 20 bases y pone una en el pozo. Solo puedes apostar lo que tengas para pagar, y si sacas el mismo número, pierdes. Cuando el pozo queda vacío, todos ponen otra base. Quien se queda sin dinero sigue lanzando: un 6 lo salva. El dinero es de mentira.</p>
+  </form>
+</main>
+
+<main id="partida" hidden>
+  <header>
+    <button id="salir" class="suave">Menú</button>
+    <span id="marcador"></span>
+  </header>
+  <section id="cuaderno" class="hoja">
+    <div class="cinta"><span id="titulo"></span><span id="tiempo" role="timer"></span></div>
+    <div id="laguna"><div id="monedas" aria-hidden="true"></div><p>Pozo<b id="pozo"></b></p></div>
+    <div id="dados"></div>
+    <button id="lanzar" class="grande" hidden>Lanzar el dado</button>
+    <form id="apostar" hidden>
+      <p id="ayuda-apuesta"></p>
+      <div id="rapidas"></div>
+      <input type="range" id="monto" aria-label="Cuánto apostar">
+      <button class="grande" id="confirmar"></button>
+      <button type="button" class="suave" id="pasar">No apostar</button>
+    </form>
+  </section>
+  <section class="panel">
+    <div id="puntos"></div>
+    <div id="invitacion" hidden></div>
+    <p id="conexion" role="status" hidden></p>
+    <p id="estado" role="status"></p>
+    <ol id="historia" aria-label="Últimas jugadas"></ol>
+    <div id="final" hidden>
+      <button id="revancha" class="grande">Revancha</button>
+      <button id="otra" class="suave">Cambiar de partida</button>
+    </div>
+  </section>
+</main>
+
+<script src="../comun/codigos.js"></script>
+<script src="../comun/asientos.js"></script>
+<script src="../comun/conexion.js"></script>
+<script src="../comun/menu.js"></script>
+<script src="juego.js"></script>
+<script src="../comun/sala-anfitrion.js"></script>
+<script src="sala.js"></script>
+<script src="../comun/app-mesa.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
