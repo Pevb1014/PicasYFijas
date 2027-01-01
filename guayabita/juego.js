@@ -9,15 +9,21 @@
 // y `montos`, con lo que empezó: gana quien más haya ganado, no quien trajo más.
 // Al terminar, lo que quede en el pozo se reparte por igual, para que las cuentas cuadren.
 //
+// En línea el dado no lo lanza quien dirige: sale de un número que revela cada dispositivo
+// (ver comun/sorteo.js). Mientras llegan, la fase es 'dado'. Cada uno comprueba por su
+// cuenta el dado, lo apostado y el dinero de todos (ver revisar).
+//
 // Termina al completar las vueltas o cuando alguien se queda con todo. Sin límite de
 // vueltas (0), también cuando todos quieren dejar de jugar; en línea no se espera a quien
 // dejó pasar su turno.
 const Juego = (() => {
+  const D = typeof Sorteo !== 'undefined' ? Sorteo : require('../comun/sorteo.js');
   const A = typeof Asientos !== 'undefined' ? Asientos : require('../comun/asientos.js');
   const BASES = [100, 500, 1000], VUELTAS = [5, 10, 20, 0], INICIAL = 20; // bases con las que empieza cada uno
   // En milisegundos. Los de lanzar y decidir solo cuentan en línea; `ausente` es para
   // quien dejó pasar su turno anterior.
-  const TIEMPOS = { previa: 5000, lanzar: 25000, decidir: 30000, ausente: 5000, cierre: 3500 };
+  const TIEMPOS = { previa: 5000, lanzar: 25000, decidir: 30000, ausente: 5000, cierre: 3500,
+    sorteo: 8000, lento: 1500 }; // espera del número de cada uno; `lento`, si no envió el anterior
   const HISTORIA = 12;
 
   // De a 100, para que siempre alcance justo para las apuestas de cualquier base.
@@ -27,17 +33,24 @@ const Juego = (() => {
   // En `montos` va lo de cada uno, o null para empezar con 20 bases. En línea lo envía cada jugador.
   const opcionesValidas = o => BASES.includes(o.base) && VUELTAS.includes(o.vueltas)
     && (o.montos === undefined || (Array.isArray(o.montos) && o.montos.every(x => x === null || montoValido(x))));
-  const propioValido = x => Boolean(x) && montoValido(x.monto);
+  const propioValido = x => Boolean(x) && (x.monto === undefined || montoValido(x.monto)) && (x.ancla === undefined || D.esValor(x.ancla));
   const masNuevo = () => false; // el monto no se cambia después de entrar
 
   function crearMesa({ opciones, jugadores, modo, anterior, propios = [] }, ahora) {
-    const montos = Array.from({ length: jugadores }, (_, j) => (propioValido(propios[j]) ? propios[j].monto : opciones.montos?.[j]) || opciones.base * INICIAL);
+    const montos = Array.from({ length: jugadores }, (_, j) => (propioValido(propios[j]) && propios[j].monto) || opciones.montos?.[j] || opciones.base * INICIAL);
+    const anclas = propios.map(x => (propioValido(x) && x.ancla) || null);
     const inicio = anterior ? (anterior.inicio + 1) % jugadores : modo === 'linea' ? A.sortear(jugadores) : 0;
     const m = { fase: 'previa', limite: 0, modo, base: opciones.base, total: opciones.vueltas, vuelta: 1, inicio, turno: inicio, pozo: 0, dado: 0,
       montos, puntos: [...montos], repartido: 0,
       saldo: anterior?.saldo || Array(jugadores).fill(0), partidas: anterior?.partidas || 0, // cuentas sumando las revanchas
       ausentes: Array(jugadores).fill(false), quierenParar: Array(jugadores).fill(false),
-      numero: anterior?.numero || 0, historia: [], ganadores: [], victorias: anterior?.victorias || Array(jugadores).fill(0) };
+      numero: anterior?.numero || 0, historia: [],
+      // Del sorteo: el último número revelado por cada uno, cuántos sorteos van, a quiénes no
+      // se alcanzó a esperar, el que está en curso y la prueba del último.
+      cadenas: anterior ? anterior.cadenas : modo === 'linea' && anclas.some(Boolean) ? anclas.map(valor => valor && { n: 0, valor }) : null,
+      tiros: anterior?.tiros || 0, faltas: anterior?.faltas || Array(jugadores).fill(0), lentos: Array(jugadores).fill(false), tiro: null, prueba: null,
+      serie: (anterior?.serie || 0) + 1,
+      ganadores: [], victorias: anterior?.victorias || Array(jugadores).fill(0) };
     ponerBases(m);
     if (modo === 'linea') m.limite = ahora + TIEMPOS.previa;
     else plazo(m, 'lanzar', ahora);
@@ -80,7 +93,7 @@ const Juego = (() => {
   function terminarTurno(m, ahora) {
     m.dado = 0;
     const ultimo = (m.turno + 1) % m.puntos.length === m.inicio && m.vuelta === m.total;
-    if (ultimo || (!m.pozo && m.puntos.filter(Boolean).length < 2)) return cerrar(m, ahora);
+    if (ultimo || m.tiros > D.LARGO - 2 || (!m.pozo && m.puntos.filter(Boolean).length < 2)) return cerrar(m, ahora);
     if (!m.pozo) {
       ponerBases(m);
       m.historia.at(-1).repuso = true;
@@ -91,8 +104,40 @@ const Juego = (() => {
   }
 
   const lanzarDado = azar => 1 + Math.floor(azar() * 6);
-  function lanzar(m, ahora, azar) {
-    const dado = lanzarDado(azar);
+  // Lanza el dado: el primero del turno, o el segundo si trae lo apostado.
+  function lanzar(m, ahora, azar, monto = 0) {
+    const pedido = { j: m.turno, previo: monto ? m.dado : 0, monto };
+    if (!m.cadenas) return caer(m, pedido, lanzarDado(azar), ahora);
+    m.fase = 'dado';
+    m.tiro = { n: ++m.tiros, ...pedido, valores: m.puntos.map(() => null) };
+    m.limite = ahora + (faltan(m).every(j => m.lentos[j]) ? TIEMPOS.lento : TIEMPOS.sorteo);
+  }
+  const faltan = m => m.tiro.valores.flatMap((v, j) => m.cadenas[j] && !v ? [j] : []);
+  function aportar(m, j, a, ahora) {
+    if (m.fase !== 'dado' || a.n !== m.tiro.n || !m.cadenas[j] || m.tiro.valores[j] || !D.sigue(m.cadenas[j], a.n, a.valor)) return false;
+    m.tiro.valores[j] = a.valor;
+    m.lentos[j] = false;
+    const quedan = faltan(m);
+    if (!quedan.length) sortear(m, ahora);
+    else if (quedan.every(k => m.lentos[k])) m.limite = Math.min(m.limite, ahora + TIEMPOS.lento);
+    return true;
+  }
+  function sortear(m, ahora) {
+    const { n, j, previo, monto, valores } = m.tiro, dado = D.cara(n, valores);
+    for (const k of faltan(m)) { m.faltas[k]++; m.lentos[k] = true; }
+    valores.forEach((valor, k) => { if (valor) m.cadenas[k] = { n, valor }; });
+    m.prueba = { n, j, previo, monto, valores, dado };
+    m.tiro = null;
+    caer(m, { j, previo, monto }, dado, ahora);
+    pararSiQuieren(m, ahora);
+  }
+  function caer(m, { j, previo, monto }, dado, ahora) {
+    if (monto) {
+      const gana = dado > previo;
+      mover(m, j, gana ? -monto : monto);
+      anotar(m, { tipo: gana ? 'gana' : 'pierde', previo, dado, monto });
+      return terminarTurno(m, ahora);
+    }
     if (dado === 1) anotar(m, { tipo: 'pone', dado, monto: mover(m, m.turno, m.base) });
     else if (dado === 6) anotar(m, { tipo: 'toma', dado, monto: mover(m, m.turno, -m.base) });
     else {
@@ -111,8 +156,9 @@ const Juego = (() => {
   }
 
   function accion(m, j, a, ahora, azar = Math.random) {
+    if (a.t === 'aporte') return aportar(m, j, a, ahora);
     if (a.t === 'parar') {
-      if (m.total || !['previa', 'lanzar', 'decidir'].includes(m.fase) || typeof a.si !== 'boolean' || m.quierenParar[j] === a.si) return false;
+      if (m.total || !['previa', 'lanzar', 'decidir', 'dado'].includes(m.fase) || typeof a.si !== 'boolean' || m.quierenParar[j] === a.si) return false;
       m.quierenParar[j] = a.si;
       pararSiQuieren(m, ahora);
       return true;
@@ -126,10 +172,8 @@ const Juego = (() => {
     if (m.fase !== 'decidir') return false;
     if (a.t === 'pasar') pasar(m, ahora);
     else if (a.t === 'apostar' && apuestaValida(m, a.monto)) {
-      const dado = lanzarDado(azar), gana = dado > m.dado;
-      mover(m, j, gana ? -a.monto : a.monto);
-      anotar(m, { tipo: gana ? 'gana' : 'pierde', previo: m.dado, dado, monto: a.monto });
-      terminarTurno(m, ahora);
+      m.ausentes[j] = false;
+      lanzar(m, ahora, azar, a.monto);
     } else return false;
     m.ausentes[j] = false;
     return true;
@@ -161,6 +205,7 @@ const Juego = (() => {
     if (m.fase === 'cierre') {
       terminar(m);
     } else if (m.fase === 'previa') plazo(m, 'lanzar', ahora);
+    else if (m.fase === 'dado') sortear(m, ahora);
     else {
       // No jugó a tiempo: se lanza por esa persona, o pasa sin apostar.
       m.ausentes[m.turno] = true;
@@ -169,7 +214,86 @@ const Juego = (() => {
     }
     return true;
   }
-  const visible = m => m; // todo está a la vista
+  // Todo está a la vista, menos los números que ya llegaron para el dado que se sortea.
+  const visible = m => m.tiro ? { ...m, tiro: { ...m.tiro, valores: undefined, dio: m.tiro.valores.map(Boolean) } } : m;
+
+  // ---- Lo que hace cada dispositivo en el sorteo ----
+  function alEntrar() {
+    const semilla = D.nueva();
+    return { privado: { semilla, dado: 0, ultimo: 0, cuando: Date.now(), apuesta: 0, probado: 0, comprobados: 0, sospecha: '' }, propio: { ancla: D.valor(semilla, 0) } };
+  }
+  const igual = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const pedidoDe = ({ n, j, previo, monto }) => ({ n, j, previo, monto });
+  // Compara lo que publica quien dirige con lo que este dispositivo calcula. Lo primero
+  // que no cuadre queda en yo.sospecha.
+  function revisar(m, j, yo, propio) {
+    const sospechar = (mal, que) => { if (mal && !yo.sospecha) yo.sospecha = que; };
+    sospechar(!m.cadenas[j] || m.cadenas[j].valor !== D.valor(yo.semilla, m.cadenas[j].n), 'dado');
+    sospechar(propio?.monto && m.montos[j] !== propio.monto, 'cuentas');
+    // Nadie puede cambiar de números a mitad de camino.
+    if (yo.cadenas) yo.cadenas.forEach((c, k) => { const x = m.cadenas[k]; if (!igual(c, x)) sospechar(!c || !x || !D.sigue(c, x.n, x.valor), 'dado'); });
+    yo.cadenas = structuredClone(m.cadenas);
+
+    // Ni los montos ni lo acumulado de las partidas anteriores, y no puede aparecer ni perderse dinero.
+    const total = l => l.reduce((a, b) => a + b, 0), fijo = { base: m.base, montos: m.montos };
+    sospechar(yo.fijo && !igual(yo.fijo, fijo), 'cuentas');
+    yo.fijo = structuredClone(fijo);
+    sospechar(total(m.puntos) + m.pozo !== total(m.montos), 'cuentas');
+    if (m.serie === 1 || yo.final?.serie === m.serie - 1) {
+      const antes = m.serie === 1 ? m.montos.map(() => 0) : yo.final.saldo;
+      sospechar(!igual(m.saldo, m.fase === 'fin' ? antes.map((x, k) => x + neto(m, k)) : antes), 'cuentas');
+    }
+    if (m.fase === 'fin') yo.final = structuredClone({ serie: m.serie, saldo: m.saldo });
+
+    const p = m.prueba;
+    if (!p && m.fase !== 'fin') {
+      const debe = { base: m.base, puntos: [...m.montos], pozo: 0 };
+      ponerBases(debe);
+      sospechar(!igual([debe.puntos, debe.pozo], [m.puntos, m.pozo]), 'cuentas');
+    }
+    if (p && p.n > yo.probado) {
+      yo.probado = p.n;
+      sospechar(D.cara(p.n, p.valores) !== p.dado || p.valores.some((v, k) => v && !igual(m.cadenas[k], { n: p.n, valor: v })), 'dado');
+      yo.espera = null;
+      if (yo.pedido?.n === p.n) {
+        sospechar(!igual(yo.pedido, pedidoDe(p)), 'cuentas');
+        yo.comprobados++;
+        yo.espera = yo.antes;
+        caer(yo.espera, p, p.dado, 0);
+      }
+    }
+    // El dinero de todos solo se mueve con el dado y al repartir el pozo del final.
+    if (p && yo.espera && yo.espera.serie === m.serie) {
+      const debe = structuredClone(yo.espera);
+      if (m.fase === 'fin') terminar(debe);
+      sospechar(!igual([debe.puntos, debe.pozo, debe.saldo], [m.puntos, m.pozo, m.saldo]), 'cuentas');
+    }
+    if (m.tiro) {
+      const nuevo = pedidoDe(m.tiro);
+      if (yo.pedido?.n === nuevo.n) sospechar(!igual(yo.pedido, nuevo), 'cuentas');
+      else {
+        // Lo apostado es lo que se pidió en este dispositivo, y contra el dado que había salido.
+        if (nuevo.j === j && nuevo.monto) sospechar(yo.apuesta !== nuevo.monto, 'cuentas');
+        if (nuevo.monto && yo.espera && yo.probado === nuevo.n - 1) sospechar(yo.espera.dado !== nuevo.previo, 'dado');
+        yo.apuesta = 0;
+        yo.pedido = nuevo;
+        yo.antes = structuredClone({ ...m, tiro: null });
+      }
+    }
+  }
+  function automatica(m, j, yo, propio) {
+    if (!m?.cadenas || j < 0) return null;
+    revisar(m, j, yo, propio);
+    const n = m.tiro ? m.tiro.n : m.tiros, ahora = Date.now();
+    // Revelar un número descubre los anteriores: no se aceptan saltos más rápidos que el juego.
+    const salto = n - yo.ultimo > 2 + (ahora - yo.cuando) / 1000;
+    if ((salto || n < yo.ultimo) && !yo.sospecha) yo.sospecha = 'dado';
+    if (salto || n < yo.ultimo) return null;
+    if (n !== yo.ultimo) Object.assign(yo, { ultimo: n, cuando: ahora });
+    if (!m.tiro || yo.dado >= n || !m.cadenas[j]) return null;
+    yo.dado = n;
+    return { t: 'aporte', n, valor: D.valor(yo.semilla, n) };
+  }
 
   // ---- Máquina ----
   const ESPERA = { facil: 2600, normal: 2600, dificil: 2600 };
@@ -190,6 +314,6 @@ const Juego = (() => {
     return m.dado === 2 ? apostar(Math.max(m.base, m.puntos[j] / 3)) : { t: 'pasar' };
   }
 
-  return { BASES, VUELTAS, INICIAL, MONTO, TIEMPOS, ESPERA, opcionesValidas, propioValido, masNuevo, neto, pagos, crearMesa, paso, maximo, accion, latir, visible, jugarMaquina };
+  return { BASES, VUELTAS, INICIAL, MONTO, TIEMPOS, ESPERA, opcionesValidas, propioValido, masNuevo, alEntrar, automatica, neto, pagos, crearMesa, paso, maximo, accion, latir, visible, jugarMaquina };
 })();
 if (typeof module !== 'undefined') module.exports = Juego;

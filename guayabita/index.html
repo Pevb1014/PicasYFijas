@@ -44,7 +44,7 @@
       <div id="montos"></div>
       <p class="nota">Si lo dejas vacío, son 20 bases. Al final salen las cuentas de quién le paga a quién, por si juegan con dinero real: la página no cobra ni paga nada.</p></fieldset>
     <button class="grande" id="empezar">Nueva partida</button>
-    <p class="nota">Cada uno pone una base en el pozo. Solo puedes apostar lo que tengas para pagar, y si sacas el mismo número, pierdes. Cuando el pozo queda vacío, todos ponen otra base. Quien se queda sin dinero sigue lanzando: un 6 lo salva. Lo que quede en el pozo al terminar se reparte por igual.</p>
+    <p class="nota">Cada uno pone una base en el pozo. Solo puedes apostar lo que tengas para pagar, y si sacas el mismo número, pierdes. Cuando el pozo queda vacío, todos ponen otra base. Quien se queda sin dinero sigue lanzando: un 6 lo salva. Lo que quede en el pozo al terminar se reparte por igual. En línea, el dado se sortea entre los dispositivos de todos, para que nadie pueda escogerlo.</p>
   </form>
 </main>
 
@@ -76,6 +76,7 @@
       <p id="quieren" role="status"></p>
       <button type="button" id="parar" class="suave"></button>
     </div>
+    <p id="alerta" role="alert" hidden></p>
     <div id="cuentas" hidden></div>
     <div id="final" hidden>
       <button id="revancha" class="grande">Revancha</button>
@@ -88,6 +89,7 @@
 <script src="../comun/asientos.js"></script>
 <script src="../comun/conexion.js"></script>
 <script src="../comun/menu.js"></script>
+<script src="../comun/sorteo.js"></script>
 <script src="juego.js"></script>
 <script src="../comun/sala-anfitrion.js"></script>
 <script src="sala.js"></script>

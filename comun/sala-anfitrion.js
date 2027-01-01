@@ -15,6 +15,10 @@
 //   propioValido(x) (opcional): dato que cada jugador publica por su cuenta, como un dibujo.
 //     El que se conoce antes de empezar llega a crearMesa en `propios`, por asiento
 //   masNuevo(a, b) (opcional): si el dato a debe reemplazar a b
+//   alEntrar() (opcional) → { privado, propio }: lo que este dispositivo guarda para sí
+//     (p.privado) y lo que le agrega a su dato propio al entrar a una sala
+//   automatica(mesa, j, privado, propio) (opcional) → acción que este dispositivo envía
+//     solo al ver la mesa, o null. Puede anotar en `privado`
 const SalaAnfitrion = (() => {
   const A = typeof Asientos !== 'undefined' ? Asientos : require('./asientos.js');
 
@@ -28,6 +32,11 @@ const SalaAnfitrion = (() => {
       if (modo === 'linea') {
         p.sala = { ...A.crear({ jugadores, ...datos }), oido: {} };
         p.nombres = A.nombres(p.sala);
+        if (J.alEntrar) {
+          const mio = J.alEntrar();
+          p.privado = mio.privado;
+          p.propio = { ...p.propio, ...mio.propio };
+        }
       } else p.mesa = nuevaMesa(p, null);
       return p;
     }
@@ -78,6 +87,13 @@ const SalaAnfitrion = (() => {
       p.version++;
     }
     function avanzar(p, ultimos) {
+      dirigir(p, ultimos);
+      const a = p.privado && J.automatica?.(ver(p), A.yo(p.sala), p.privado, p.propio);
+      if (!a) return;
+      hacer(p, a);
+      p.avisar = true;
+    }
+    function dirigir(p, ultimos) {
       const s = p.sala;
       if (!s.anfitrion) return;
       if (!p.mesa && A.completa(s)) {
@@ -93,7 +109,11 @@ const SalaAnfitrion = (() => {
       });
     }
     // Los invitados solo hablan cuando hacen algo: no necesitan contestar cada mensaje.
-    const callar = p => !p.sala.anfitrion;
+    function callar(p) {
+      const habla = p.sala.anfitrion || p.avisar;
+      p.avisar = false;
+      return !habla;
+    }
 
     // Acción de este dispositivo. En multijugador local se indica por quién.
     function hacer(p, a, j = yo(p)) {
