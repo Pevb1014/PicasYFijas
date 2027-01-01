@@ -27,6 +27,9 @@
     <p>Lanza el dado, arriesga y llévate el pozo. Gana quien más dinero gane.</p>
     <button type="button" id="continuar" class="grande" hidden>Continuar partida</button>
     <div id="opciones"></div>
+    <fieldset id="dinero"><legend id="titulo-dinero"></legend>
+      <div id="montos"></div>
+      <p class="nota" id="nota-dinero"></p></fieldset>
     <div id="reglas">
       <fieldset><legend>Valor de la base</legend><div class="opciones">
         <label><input type="radio" name="base" id="base-100" value="100"><span>$100</span></label>
@@ -40,11 +43,8 @@
         <label><input type="radio" name="vueltas" id="vueltas-0" value="0"><span>Sin límite</span></label>
       </div><p class="nota" id="sin-limite" hidden>Se juega hasta que alguien se quede con todo el dinero o hasta que todos quieran terminar.</p></fieldset>
     </div>
-    <fieldset id="dinero"><legend id="titulo-dinero"></legend>
-      <div id="montos"></div>
-      <p class="nota">Si lo dejas vacío, son 20 bases. Al final salen las cuentas de quién le paga a quién, por si juegan con dinero real: la página no cobra ni paga nada.</p></fieldset>
     <button class="grande" id="empezar">Nueva partida</button>
-    <p class="nota">Cada uno pone una base en el pozo. Solo puedes apostar lo que tengas para pagar, y si sacas el mismo número, pierdes. Cuando el pozo queda vacío, todos ponen otra base. Quien se queda sin dinero sigue lanzando: un 6 lo salva. Lo que quede en el pozo al terminar se reparte por igual. En línea, el dado se sortea entre los dispositivos de todos, para que nadie pueda escogerlo.</p>
+    <p class="nota">Cada uno pone una base en el pozo. Solo puedes apostar lo que tengas para pagar, y si sacas el mismo número, pierdes. Cuando el pozo queda vacío, todos ponen otra base. Quien se queda sin dinero puede agregar más o seguir lanzando: un 6 lo salva. Lo que quede en el pozo al terminar se reparte por igual. En línea, el dado se sortea entre los dispositivos de todos, para que nadie pueda escogerlo.</p>
   </form>
 </main>
 
@@ -72,6 +72,14 @@
     <p id="conexion" role="status" hidden></p>
     <p id="estado" role="status"></p>
     <ol id="historia" aria-label="Últimas jugadas"></ol>
+    <form id="agregar" hidden>
+      <button type="button" id="abrir-agregar" class="suave" aria-expanded="false" aria-controls="campos-agregar">Agregar dinero</button>
+      <div id="campos-agregar" hidden>
+        <select id="quien-agrega" aria-label="Quién agrega dinero"></select>
+        <input type="number" inputmode="numeric" id="cuanto-agrega" placeholder="Cuánto" aria-label="Cuánto dinero agregar" required>
+        <button id="confirmar-agregar">Agregar</button>
+      </div>
+    </form>
     <div id="parada" hidden>
       <p id="quieren" role="status"></p>
       <button type="button" id="parar" class="suave"></button>

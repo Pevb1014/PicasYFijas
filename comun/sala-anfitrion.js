@@ -19,6 +19,7 @@
 //     (p.privado) y lo que le agrega a su dato propio al entrar a una sala
 //   automatica(mesa, j, privado, propio) (opcional) → acción que este dispositivo envía
 //     solo al ver la mesa, o null. Puede anotar en `privado`
+//   alHacer(privado, a) (opcional): toma nota de lo que se pidió en este dispositivo
 const SalaAnfitrion = (() => {
   const A = typeof Asientos !== 'undefined' ? Asientos : require('./asientos.js');
 
@@ -117,6 +118,7 @@ const SalaAnfitrion = (() => {
 
     // Acción de este dispositivo. En multijugador local se indica por quién.
     function hacer(p, a, j = yo(p)) {
+      if (p.privado) J.alHacer?.(p.privado, a);
       if (manda(p)) aplicar(p, j, a);
       else p.acciones.push({ n: ++p.contador, a });
     }
