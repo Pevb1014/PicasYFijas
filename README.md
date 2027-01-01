@@ -54,7 +54,9 @@ De 2 a 8 jugadores, con un dado. Cada uno pone con cuánto dinero empieza (o 20 
 - **6**: toma una base del pozo.
 - **De 2 a 5**: puede apostar todo el pozo o una parte y lanzar otra vez. Si saca un número mayor, gana lo apostado; si es igual o menor, lo pone en el pozo.
 
-Solo se puede apostar lo que se alcanza a pagar. Si el pozo queda vacío, todos ponen otra base. Quien se queda sin dinero sigue lanzando y puede volver con un 6. Al completar las vueltas gana quien más dinero haya ganado, aunque otro haya empezado con más; lo que quede en el pozo se reparte por igual. Al final salen las cuentas de quién le paga a quién, sumando las revanchas; la página no mueve dinero. Se juega a 5, 10 o 20 vueltas, o sin límite: hasta que alguien se quede con todo el dinero, incluido el pozo, o hasta que todos quieran terminar (en línea no se espera a quien dejó pasar su turno). En línea, el dado lo lanza el dispositivo de quien creó la sala.
+Solo se puede apostar lo que se alcanza a pagar. Si el pozo queda vacío, todos ponen otra base. Quien se queda sin dinero sigue lanzando y puede volver con un 6. Al completar las vueltas gana quien más dinero haya ganado, aunque otro haya empezado con más; lo que quede en el pozo se reparte por igual. Al final salen las cuentas de quién le paga a quién, sumando las revanchas; la página no mueve dinero. Se juega a 5, 10 o 20 vueltas, o sin límite: hasta que alguien se quede con todo el dinero, incluido el pozo, o hasta que todos quieran terminar (en línea no se espera a quien dejó pasar su turno). 
+
+En línea el dado se sortea entre todos los dispositivos (`comun/sorteo.js`): cada uno fija sus números al entrar, publicando solo una huella SHA-256, y revela uno en cada lanzamiento. El dado sale de mezclarlos, así que nadie puede escogerlo ni saberlo antes de apostar. Cada dispositivo comprueba además el dado, lo apostado y el dinero de todos, y avisa si algo no coincide. Si el número de alguien no llega en 8 segundos se lanza sin él, y al final se dice cuántas veces pasó: por ahí alguien con conocimientos técnicos podría descartar un resultado, pero queda a la vista.
 
 ## Cuatro en línea
 

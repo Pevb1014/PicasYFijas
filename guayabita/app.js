@@ -98,11 +98,12 @@
       if (mostrada && lanzo(mesa.historia.at(-1))) rodar();
     }
     if (!girando) mostrada = mesa && structuredClone(mesa);
-    const m = mostrada, jugando = ['lanzar', 'decidir'].includes(m?.fase);
+    const m = mostrada, jugando = ['lanzar', 'decidir', 'dado'].includes(m?.fase);
     $('titulo').textContent = m ? `Vuelta ${m.vuelta}${m.total ? ` de ${m.total}` : ''}` : '';
     $('pozo').textContent = pesos(m?.pozo || 0);
     pintarMonedas(m ? Math.min(30, Math.ceil(m.pozo / m.base)) : 0);
     pintarDados(mesa);
+    $('tiempo').style.visibility = mesa?.fase === 'dado' ? 'hidden' : '';
 
     const mio = jugando && !girando && (app.yo() < 0 || m.turno === app.yo());
     $('lanzar').hidden = !(mio && m.fase === 'lanzar');
@@ -115,6 +116,7 @@
     if (m) Menu.pintarTarjetas(m.puntos.map((puntos, j) => ({ nombre: app.nombreDe(j), puntos: pesos(puntos),
       detalle: m.fase === 'fin' ? conSigno(Juego.neto(m, j)) : !puntos ? 'Sin dinero' : distintos(m) ? `Inicio: ${pesos(m.montos[j])}` : '', activa: jugando ? m.turno === j : m.ganadores.includes(j) })));
     pintarCuentas(m);
+    pintarAlerta();
     // La jugada más reciente ya se cuenta en el estado.
     $('historia').replaceChildren(...(m?.historia || []).slice(0, -1).toReversed().slice(0, 5).map(h => crear('li', narrar(h), `j${h.j}`)));
   }
@@ -130,11 +132,23 @@
       e.append(crear('b', pesos(monto)));
       return e;
     }));
-    $('cuentas').replaceChildren(crear('h2', m.partidas > 1 ? `Cuentas de las ${m.partidas} partidas` : 'Cuentas'), pagos.length ? lista : crear('p', 'Quedaron a mano: nadie debe nada.'));
+    $('cuentas').replaceChildren(crear('h2', m.partidas > 1 ? `Cuentas de las ${m.partidas} partidas` : 'Cuentas'), pagos.length ? lista : crear('p', 'Quedaron a mano: nadie debe nada.'), crear('p', comprobacion(m), 'nota'));
+  }
+  // Lo que este dispositivo comprobó por su cuenta: ver revisar en juego.js.
+  const ALERTAS = { dado: 'el dado no salió del sorteo entre todos', cuentas: 'las apuestas o las cuentas no coinciden' };
+  function pintarAlerta() {
+    const que = app.partida().privado?.sospecha, texto = que ? `Ojo: según tu dispositivo, ${ALERTAS[que]}. Revisen antes de pagar.` : '';
+    if ($('alerta').textContent !== texto) $('alerta').textContent = texto;
+    $('alerta').hidden = !texto;
+  }
+  function comprobacion(m) {
+    const yo = app.partida().privado, faltas = (m.faltas || []).flatMap((x, j) => x ? [`${app.nombreDe(j)} (${x})`] : []);
+    if (!m.cadenas || !yo || yo.sospecha) return '';
+    return `Tu dispositivo comprobó ${yo.comprobados} de ${m.tiros} lanzamientos y todo coincide.${faltas.length ? ` Lanzamientos en los que no alcanzó a participar el dispositivo de alguien: ${Menu.enumerar(faltas)}.` : ''}`;
   }
   // Solo sin límite de vueltas. En línea deben querer todos; si no, basta con confirmarlo.
   function pintarParada(mesa) {
-    $('parada').hidden = !mesa || mesa.total !== 0 || !['previa', 'lanzar', 'decidir'].includes(mesa.fase);
+    $('parada').hidden = !mesa || mesa.total !== 0 || !['previa', 'lanzar', 'decidir', 'dado'].includes(mesa.fase);
     if ($('parada').hidden) return;
     const quieren = mesa.quierenParar.flatMap((si, j) => si ? [j] : []), faltan = mesa.quierenParar.flatMap((si, j) => si || mesa.ausentes[j] ? [] : [j]);
     const texto = quieren.length ? `Para terminar ya: ${app.nombres(quieren)}. Falta: ${app.nombres(faltan)}.` : '';
@@ -154,9 +168,13 @@
     }));
   }
   function pintarDados(mesa) {
-    const h = mesa?.historia.at(-1), clave = `${Boolean(mesa)}-${h?.n}-${Boolean(girando)}`;
+    const h = mesa?.historia.at(-1), sorteo = mesa?.fase === 'dado' && !girando, clave = `${Boolean(mesa)}-${h?.n}-${Boolean(girando)}-${sorteo}`;
     if (clave === dibujados) return; // repintar cortaría la animación
     dibujados = clave;
+    if (sorteo) {
+      const { previo } = mesa.tiro;
+      return $('dados').replaceChildren(...(previo ? [dado(previo, 'previo'), crear('span', 'necesita más')] : []), dado(previo || 5, 'agita'));
+    }
     if (!h) return $('dados').replaceChildren(crear('span', mesa ? 'El dado aparece aquí.' : ''));
     const partes = h.previo ? [dado(h.previo, 'previo'), crear('span', girando ? 'necesita más' : h.dado > h.previo ? 'es menor que' : h.dado === h.previo ? 'es igual a' : 'es mayor que')] : [];
     $('dados').replaceChildren(...partes, girando && GIRO > 300 ? lanzado(h.dado) : dado(h.dado));
@@ -205,6 +223,7 @@
   function estado() {
     const m = mostrada;
     if (girando) return 'Rueda el dado…';
+    if (m.fase === 'dado') return 'Sorteando el dado entre todos los dispositivos…';
     if (m.fase === 'fin') {
       const todo = m.ganadores.length === 1 && !m.repartido && m.puntos.filter(Boolean).length === 1;
       return `${app.ganador(m)}${todo ? ' Se acabó: todo el dinero quedó en una sola mano.' : m.repartido ? ` Los ${pesos(m.repartido)} del pozo se repartieron por igual.` : ''}`;
@@ -229,6 +248,7 @@
   const jugar = accion => {
     if (girando) return;
     document.activeElement.blur();
+    if (accion.monto && app.partida().privado) app.partida().privado.apuesta = accion.monto;
     app.hacer(accion, app.yo() < 0 ? mostrada.turno : undefined);
   };
 
