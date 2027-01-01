@@ -10,6 +10,8 @@ require('../comun/asientos.js').sortear = () => 0;
 
 const nueva = (jugadores = 2, modo = 'local', vueltas = 5) => J.crearMesa({ opciones: { base: 100, vueltas }, jugadores, modo }, 0);
 const dado = n => () => (n - 0.5) / 6;
+// Si alguien se queda con todo, nadie agrega más.
+const acaba = m => { if (m.fase === 'quiebra') J.accion(m, 0, { t: 'parar', si: true }, 0); return m.fase === 'cierre'; };
 const suma = m => m.pozo + m.puntos.reduce((a, b) => a + b);
 
 test('1 pone una base y 6 la toma', () => {
@@ -60,7 +62,7 @@ test('la partida termina, el dinero se conserva y las máquinas juegan legal', (
   const ganadas = { facil: 0, normal: 0, dificil: 0 };
   for (let k = 0; k < 900; k++) {
     const niveles = ['facil', 'normal', 'dificil'], m = nueva(3, 'maquina', 10), giro = k % 3;
-    for (let i = 0; m.fase !== 'cierre'; i++) {
+    for (let i = 0; !acaba(m); i++) {
       assert.ok(i < 100 && J.accion(m, m.turno, J.jugarMaquina(m, m.turno, niveles[(m.turno + giro) % 3]), 0));
       assert.ok(suma(m) === 6000 && m.pozo >= 0 && m.puntos.every(x => x >= 0 && x % 10 === 0));
     }
@@ -82,7 +84,7 @@ test('en línea: mensajes perdidos, alguien que no juega y revancha', () => {
   vencer();
   while (ps[0].mesa.fase !== 'cierre') {
     const p = ps[ps[0].mesa.turno];
-    if (p === ps[2]) vencer(); // nunca juega
+    if (p === ps[2] || ps[0].mesa.fase === 'quiebra') vencer(); // el tercero nunca juega
     else { S.hacer(p, J.jugarMaquina(p.mesa, A.yo(p.sala), 'facil')); repartir(); }
   }
   assert.deepEqual(ps[0].mesa.ausentes, [false, false, true]);
@@ -98,7 +100,7 @@ test('sin límite: sigue hasta que alguien se queda con todo', () => {
   for (let k = 0; k < 300; k++) {
     const n = 2 + k % 3, m = nueva(n, 'maquina', 0);
     let i = 0;
-    for (; m.fase !== 'cierre'; i++) {
+    for (; !acaba(m); i++) {
       assert.ok(i < 200000, 'no termina');
       J.accion(m, m.turno, J.jugarMaquina(m, m.turno, ['facil', 'normal', 'dificil'][k % 3]), 0);
     }
@@ -162,7 +164,7 @@ test('las cuentas siempre quedan en cero, con montos y partidas al azar', () => 
     let m = null;
     for (let ronda = 0; ronda < 2; ronda++) {
       m = J.crearMesa({ opciones, jugadores: n, modo: 'maquina', anterior: m }, 0);
-      while (m.fase !== 'cierre') assert.ok(J.accion(m, m.turno, J.jugarMaquina(m, m.turno, ['facil', 'normal', 'dificil'][m.turno % 3]), 0));
+      while (!acaba(m)) assert.ok(J.accion(m, m.turno, J.jugarMaquina(m, m.turno, ['facil', 'normal', 'dificil'][m.turno % 3]), 0));
       J.latir(m, 1e6);
       assert.equal(suma(m), total);
     }
@@ -186,4 +188,50 @@ test('en línea cada quien envía su monto y no puede cambiarlo; los inválidos 
   S.revancha(ps[0]);
   assert.deepEqual(ps[0].mesa.montos, espera);
   for (const malo of [0, -100, 150, 1e9, '100', null]) assert.ok(!J.opcionesValidas({ base: 100, vueltas: 5, montos: [malo === null ? undefined : malo] }), String(malo));
+});
+
+test('se puede agregar dinero en cualquier momento, y cuenta como puesto, no como ganado', () => {
+  const m = J.crearMesa({ opciones: { base: 1000, vueltas: 5, montos: [5000, 20000] }, jugadores: 2, modo: 'local' }, 0);
+  const agregar = (j, monto, serie = 1) => J.accion(m, j, { t: 'agregar', monto, serie }, 0);
+  for (const malo of [0, -100, 150, 1.5, '100', null, NaN, J.MONTO.max]) assert.ok(!agregar(0, malo), String(malo));
+  assert.ok(!agregar(0, 1000, 2), 'era para otra partida');
+  assert.ok(agregar(1, 3000), 'no hace falta que sea su turno');
+  assert.deepEqual([m.puntos, m.montos, J.neto(m, 1)], [[4000, 22000], [5000, 23000], -1000]);
+  m.pozo += 20000;
+  m.montos[1] += 20000;
+  J.accion(m, 0, { t: 'lanzar' }, 0, dado(2));
+  assert.equal(J.maximo(m), 4000);
+  assert.ok(agregar(0, 10000) && J.maximo(m) === 14000);
+  J.accion(m, 0, { t: 'apostar', monto: 14000 }, 0, dado(6));
+  assert.equal(J.neto(m, 0), 13000);
+  // La revancha empieza con lo puesto al principio.
+  m.fase = 'cierre';
+  J.latir(m, 1e6);
+  assert.deepEqual(J.crearMesa({ opciones: { base: 1000, vueltas: 5, montos: [5000, 20000] }, jugadores: 2, modo: 'local', anterior: m }, 0).montos, [5000, 20000]);
+  assert.ok(!agregar(0, 1000), 'ya terminó');
+});
+
+test('si uno se queda con todo, los demás pueden agregar y seguir', () => {
+  const quiebra = (modo, vueltas = 0) => {
+    const m = nueva(2, modo, vueltas);
+    m.fase = 'decidir';
+    Object.assign(m, { dado: 2, pozo: 200, puntos: [3800, 0] });
+    J.accion(m, 0, { t: 'apostar', monto: 200 }, 0, dado(6));
+    return m;
+  };
+  const m = quiebra('linea');
+  assert.deepEqual([m.fase, m.limite, m.puntos], ['quiebra', J.TIEMPOS.quiebra, [4000, 0]]);
+  assert.ok(!J.accion(m, 0, { t: 'lanzar' }, 0) && !J.accion(m, 0, { t: 'pasar' }, 0));
+  J.accion(m, 0, { t: 'agregar', monto: 500, serie: 1 }, 0);
+  assert.equal(m.fase, 'quiebra', 'quien agregó ya tenía');
+  J.accion(m, 1, { t: 'agregar', monto: 1000, serie: 1 }, 0);
+  assert.deepEqual([m.fase, m.turno, m.pozo, m.puntos], ['lanzar', 1, 200, [4400, 900]]);
+  const nadie = quiebra('linea', 5);
+  J.latir(nadie, nadie.limite);
+  J.latir(nadie, nadie.limite);
+  assert.deepEqual([nadie.fase, nadie.ganadores], ['fin', [0]]);
+  const local = quiebra('local', 5);
+  assert.equal(local.limite, 0, 'en un solo dispositivo no hay afán');
+  assert.ok(J.accion(local, 0, { t: 'parar', si: true }, 0) && local.fase === 'cierre');
+  assert.equal(quiebra('maquina').fase, 'cierre', 'las máquinas no agregan');
 });

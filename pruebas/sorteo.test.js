@@ -32,27 +32,35 @@ test('las seis caras salen por igual y dependen del número de cada uno', () => 
 });
 
 // Partida en línea con el reloj controlado. `cambiar` altera lo que publica quien dirige.
-function mesa(t, n, { vueltas = 5, perder, cambiar } = {}) {
+// Con `agregan`, cada tanto alguien pone más dinero, sobre todo cuando uno se queda con todo.
+function mesa(t, n, { vueltas = 5, perder, cambiar, agregan, montos } = {}) {
   let ahora = 1e6;
   t.mock.method(Date, 'now', () => ahora);
   const ps = Array.from({ length: n }, (_, i) => S.crear({ modo: 'linea', codigo: 'ABCDEF', anfitrion: !i, nombre: `J${i}`, jugadores: n,
-    opciones: { base: 1000, vueltas }, propio: { monto: 5000 * (i + 1) } }));
+    opciones: { base: 1000, vueltas }, propio: { monto: montos?.[i] || 5000 * (i + 1) } }));
   const Falsa = { ...S, publico: p => { const m = structuredClone(S.publico(p)); if (p === ps[0] && m.mesa) cambiar?.(m.mesa); return m; } };
   const r = red(Falsa, ps, perder);
-  const mover = (p, a) => { if (a.monto) p.privado.apuesta = a.monto; S.hacer(p, a); };
-  return { ps, r, mover,
+  const mover = (p, a) => S.hacer(p, a);
+  const x = { ps, r, mover, agregados: 0, quiebras: 0,
     pasa(ms) { ahora += ms; S.latir(ps[0]); },
     listos() { for (let i = 0; i < 60 && !ps.every(p => p.mesa); i++) r.repartir(1); this.pasa(J.TIEMPOS.previa); r.repartir(perder ? 15 : 2); },
     jugar() {
       for (let i = 0; i < 3000 && ps[0].mesa.fase !== 'fin'; i++) {
         const m = ps[0].mesa, p = ps.find(x => S.yo(x) === m.turno);
+        if (agregan) for (const q of ps) {
+          const v = S.ver(q), j = S.yo(q);
+          if (v && J.puedeAgregar(v) && Math.random() < (v.fase === 'quiebra' ? 0.3 : 0.004)) { mover(q, { t: 'agregar', monto: 100 * (1 + Math.floor(Math.random() * 15)), serie: v.serie }); x.agregados++; }
+        }
         if (m.fase === 'cierre') this.pasa(J.TIEMPOS.cierre);
         else if (S.ver(p).fase === m.fase && S.ver(p).numero === m.numero && !p.acciones.length) { const a = J.jugarMaquina(S.ver(p), m.turno, 'facil'); if (a) mover(p, a); }
         r.repartir(1);
+        if (m.fase === 'quiebra' && !x.en) x.quiebras++;
+        x.en = m.fase === 'quiebra';
         this.pasa(200);
       }
       for (let i = 0; i < 40; i++) r.repartir(1);
     } };
+  return x;
 }
 
 test('partidas completas: todos comprueban cada dado y nada les extraña', t => {
@@ -73,6 +81,26 @@ test('partidas completas: todos comprueban cada dado y nada les extraña', t => 
       x.pasa(J.TIEMPOS.previa);
     }
   }
+});
+
+test('agregar dinero, quebrar y seguir no despierta sospechas, ni perdiendo mensajes', t => {
+  let agregados = 0, quiebras = 0;
+  for (let k = 0; k < 24; k++) {
+    const n = k % 4 === 3 ? 3 : 2, x = mesa(t, n, { vueltas: 20, agregan: true, montos: [1000, 1100, 1000], perder: k % 2 ? () => Math.random() < 0.3 : undefined });
+    x.listos();
+    x.jugar();
+    agregados += x.agregados;
+    quiebras += x.quiebras;
+    const m = x.ps[0].mesa;
+    assert.equal(m.fase, 'fin');
+    assert.equal(m.saldo.reduce((a, b) => a + b), 0);
+    for (const p of x.ps) {
+      assert.deepEqual([p.mesa.fase, p.privado.sospecha, p.mesa.montos], ['fin', '', m.montos]);
+      assert.ok(m.agregado[S.yo(p)] <= (p.privado.agregue?.monto || 0));
+    }
+  }
+  console.log('Dinero agregado', agregados, 'veces; quiebras:', quiebras);
+  assert.ok(agregados > 20 && quiebras > 0, `${agregados} ${quiebras}`);
 });
 
 test('quien dirige no publica los números que van llegando, y recargar no cambia nada', t => {
@@ -122,6 +150,8 @@ test('los demás dispositivos descubren las trampas de quien dirige', t => {
     'cambiar un monto': ['cuentas', m => { if (m.tiros > 1) { m.montos[0] -= 1000; m.montos[1] += 1000; } }],
     'cambiar las cuentas del final': ['cuentas', m => { if (m.fase === 'fin') { m.saldo[0] += 500; m.saldo[1] -= 500; } }],
     'cambiar lo acumulado en la revancha': ['cuentas', m => { if (m.serie === 2) { m.saldo[0] += 500; m.saldo[1] -= 500; } }],
+    'agregar a nombre de otro': ['cuentas', m => { if (m.tiros > 1) for (const l of [m.agregado, m.montos, m.puntos]) l[1] += 1000; }],
+    'agregar sin decirlo': ['cuentas', m => { if (m.tiros > 1) for (const l of [m.montos, m.puntos]) l[0] += 1000; }],
     'cambiar la apuesta': ['cuentas', m => { for (const x of [m.tiro, m.prueba]) if (x?.monto > 100) x.monto -= 100; }],
   };
   for (const [nombre, [que, cambiar]] of Object.entries(trampas)) {

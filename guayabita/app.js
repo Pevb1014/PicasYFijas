@@ -25,14 +25,17 @@
   }));
   function ajustarDinero(modo) {
     const elegido = nombre => document.querySelector(`[name=${nombre}]:checked`).value;
-    const local = modo === 'local', cuantos = local ? Number(elegido('jugadores')) : 1, unir = modo === 'linea' && $('sala-unir').checked;
-    $('titulo-dinero').textContent = local ? 'Con cuánto dinero empieza cada uno' : modo === 'maquina' ? 'Con cuánto dinero empiezan' : 'Con cuánto dinero empiezas';
+    const local = modo === 'local', cuantos = local ? Number(elegido('jugadores')) : 1;
+    $('titulo-dinero').textContent = local ? 'Dinero de cada jugador' : 'Tu dinero para apostar';
+    $('nota-dinero').textContent = modo === 'maquina' ? 'Las máquinas empiezan con lo mismo. Puedes agregar más durante la partida.'
+      : `${local ? 'Cada uno pone lo que quiera' : 'Cada jugador pone el suyo, no tiene que ser igual'}, de $100 en $100, y puede agregar más durante la partida. Al final salen las cuentas de quién le paga a quién: la página no cobra ni paga nada.`;
     [...$('montos').children].forEach((caja, i) => {
       const [nombre, campo] = caja.children;
       caja.hidden = campo.disabled = i >= cuantos;
       nombre.hidden = !local;
       nombre.textContent = $(`nombre-${i + 1}`).value.trim() || `Jugador ${i + 1}`;
-      campo.placeholder = unir ? '20 bases' : pesos(Number(elegido('base')) * Juego.INICIAL);
+      campo.required = modo !== 'maquina'; // cada quien decide cuánto pone
+      campo.placeholder = campo.required ? 'Ejemplo: 20000' : pesos(Number(elegido('base')) * Juego.INICIAL);
       campo.setAttribute('aria-label', local ? `Dinero de ${nombre.textContent}` : 'Dinero para empezar');
     });
   }
@@ -110,11 +113,12 @@
     $('apostar').hidden = !(mio && m.fase === 'decidir');
     if (!$('apostar').hidden) prepararApuesta(m);
 
+    pintarAgregar(m);
     pintarParada(mesa);
 
     $('puntos').hidden = !m;
     if (m) Menu.pintarTarjetas(m.puntos.map((puntos, j) => ({ nombre: app.nombreDe(j), puntos: pesos(puntos),
-      detalle: m.fase === 'fin' ? conSigno(Juego.neto(m, j)) : !puntos ? 'Sin dinero' : distintos(m) ? `Inicio: ${pesos(m.montos[j])}` : '', activa: jugando ? m.turno === j : m.ganadores.includes(j) })));
+      detalle: m.fase === 'fin' ? conSigno(Juego.neto(m, j)) : m.montos && (m.modo !== 'maquina' || distintos(m)) ? `Puso ${pesos(m.montos[j])}` : !puntos ? 'Sin dinero' : '', activa: jugando ? m.turno === j : m.ganadores.includes(j) })));
     pintarCuentas(m);
     pintarAlerta();
     // La jugada más reciente ya se cuenta en el estado.
@@ -146,9 +150,29 @@
     if (!m.cadenas || !yo || yo.sospecha) return '';
     return `Tu dispositivo comprobó ${yo.comprobados} de ${m.tiros} lanzamientos y todo coincide.${faltas.length ? ` Lanzamientos en los que no alcanzó a participar el dispositivo de alguien: ${Menu.enumerar(faltas)}.` : ''}`;
   }
-  // Solo sin límite de vueltas. En línea deben querer todos; si no, basta con confirmarlo.
+  // Dinero que se suma durante la partida. En un solo dispositivo se dice de quién es.
+  let agregando = false;
+  const sinDinero = m => m.puntos.flatMap((x, j) => x ? [] : [j]);
+  function pintarAgregar(m) {
+    $('agregar').hidden = !m || !Juego.puedeAgregar(m);
+    if ($('agregar').hidden) { agregando = false; return; }
+    const local = app.yo() < 0, abierto = agregando || (m.fase === 'quiebra' && (local || !m.puntos[app.yo()]));
+    $('campos-agregar').hidden = !abierto;
+    $('abrir-agregar').hidden = abierto && !agregando;
+    $('abrir-agregar').textContent = abierto ? 'No agregar' : 'Agregar dinero';
+    $('abrir-agregar').setAttribute('aria-expanded', abierto);
+    const lista = $('quien-agrega');
+    lista.hidden = !local;
+    if (local && lista.dataset.de !== `${m.serie}-${m.numero}-${m.fase}`) {
+      lista.dataset.de = `${m.serie}-${m.numero}-${m.fase}`;
+      lista.replaceChildren(...m.puntos.map((_, j) => Object.assign(crear('option', app.nombreDe(j)), { value: j })));
+      lista.value = m.fase === 'quiebra' ? sinDinero(m)[0] : m.turno;
+    }
+    Object.assign($('cuanto-agrega'), { min: Juego.MONTO.min, step: Juego.MONTO.paso, max: Math.max(0, Juego.topeAgregar(m, local ? Number(lista.value) : app.yo())) });
+  }
+  // Solo sin límite de vueltas, o si alguien se quedó con todo. En línea deben querer todos; si no, basta con confirmarlo.
   function pintarParada(mesa) {
-    $('parada').hidden = !mesa || mesa.total !== 0 || !['previa', 'lanzar', 'decidir', 'dado'].includes(mesa.fase);
+    $('parada').hidden = !mesa || !Juego.puedeParar(mesa) || (mesa.fase === 'quiebra' && Boolean(girando));
     if ($('parada').hidden) return;
     const quieren = mesa.quierenParar.flatMap((si, j) => si ? [j] : []), faltan = mesa.quierenParar.flatMap((si, j) => si || mesa.ausentes[j] ? [] : [j]);
     const texto = quieren.length ? `Para terminar ya: ${app.nombres(quieren)}. Falta: ${app.nombres(faltan)}.` : '';
@@ -182,8 +206,8 @@
 
   function prepararApuesta(m) {
     const tope = Juego.maximo(m), paso = Juego.paso(m), ganan = [3, 4, 5, 6].filter(x => x > m.dado);
-    if (turnoApuesta === numero(m)) return pintarApuesta();
-    turnoApuesta = numero(m);
+    if (turnoApuesta === `${numero(m)}-${tope}`) return pintarApuesta();
+    turnoApuesta = `${numero(m)}-${tope}`;
     $('ayuda-apuesta').textContent = `Sacaste ${m.dado}. Si apuestas, ganas con ${ganan.length > 1 ? `${ganan.slice(0, -1).join(', ')} o ${ganan.at(-1)}` : ganan[0]}.`;
     Object.assign($('monto'), { min: paso, max: tope, step: paso });
     const mitad = Math.max(paso, Math.floor(tope / 2 / paso) * paso);
@@ -220,6 +244,11 @@
     }[tipo];
     return texto + (repuso ? ' El pozo quedó vacío y todos pusieron otra base.' : '');
   }
+  function quiebra(m) {
+    const sin = sinDinero(m);
+    if (sin.includes(app.yo())) return 'Te quedaste sin dinero. Agrega más para seguir, o termina la partida.';
+    return `${app.nombres(sin)} ${sin.length > 1 ? 'se quedaron' : 'se quedó'} sin dinero. Si ${sin.length > 1 ? 'alguien agrega' : 'agrega'} más, siguen jugando.`;
+  }
   function estado() {
     const m = mostrada;
     if (girando) return 'Rueda el dado…';
@@ -230,11 +259,11 @@
     }
     const h = m.historia.at(-1), nombre = app.nombreDe(m.turno), mio = m.turno === app.yo();
     const sigue = m.fase === 'lanzar' ? (mio ? 'Te toca lanzar.' : `Le toca a ${nombre}.`) : m.fase === 'decidir' ? (mio ? '¿Apuestas?' : `${nombre} decide si apuesta.`) : 'Se acabó la partida.';
-    return `${h ? `${narrar(h)} ` : ''}${sigue}`;
+    return `${h ? `${narrar(h)} ` : ''}${m.fase === 'quiebra' ? quiebra(m) : sigue}`;
   }
 
   const app = AppMesa({ juego: 'guayabita', pintar, estado,
-    alAbrir: () => { clearTimeout(girando); girando = 0; dibujados = ''; mostrada = null; turnoApuesta = confirmar = 0; },
+    alAbrir: () => { clearTimeout(girando); girando = 0; dibujados = ''; mostrada = null; turnoApuesta = confirmar = 0; agregando = false; $('cuanto-agrega').value = ''; },
     ajustar: modo => { $('sin-limite').hidden = !$('vueltas-0').checked; ajustarDinero(modo); },
     leerPropio: modo => modo === 'linea' && montoDe(0) ? { monto: montoDe(0) } : null,
     leerOpciones: modo => {
@@ -248,7 +277,6 @@
   const jugar = accion => {
     if (girando) return;
     document.activeElement.blur();
-    if (accion.monto && app.partida().privado) app.partida().privado.apuesta = accion.monto;
     app.hacer(accion, app.yo() < 0 ? mostrada.turno : undefined);
   };
 
@@ -257,10 +285,27 @@
   $('parar').onclick = () => {
     const mesa = Sala.ver(app.partida()), yo = app.yo();
     if (app.partida().modo === 'linea') return app.hacer({ t: 'parar', si: !mesa.quierenParar[yo] });
-    if (Date.now() < confirmar) return app.hacer({ t: 'parar', si: true }, 0);
+    if (Date.now() < confirmar) {
+      confirmar = 0;
+      return app.hacer({ t: 'parar', si: true }, 0);
+    }
     confirmar = Date.now() + 4000;
     app.pintar();
     setTimeout(() => app.pintar(), 4050);
+  };
+  $('abrir-agregar').onclick = () => {
+    agregando = !agregando;
+    app.pintar();
+    if (agregando) $('cuanto-agrega').focus();
+  };
+  $('quien-agrega').onchange = () => app.pintar();
+  $('agregar').onsubmit = e => {
+    e.preventDefault();
+    const monto = Number($('cuanto-agrega').value), { serie } = Sala.ver(app.partida());
+    agregando = false;
+    $('cuanto-agrega').value = '';
+    document.activeElement.blur();
+    app.hacer({ t: 'agregar', monto, serie }, app.yo() < 0 ? Number($('quien-agrega').value) : undefined);
   };
   $('monto').oninput = pintarApuesta;
   $('apostar').onsubmit = e => {
